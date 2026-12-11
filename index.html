@@ -844,7 +844,7 @@ const ITIPOS=[['Tesouro Direto','RF','#5ac8fa',13.5],['CDB, LCI e LCA','RF','#4d
  ['Ações','RV','#ff9f3a',15],['Fundos imobiliários (FIIs)','RV','#f99be8',12],['ETFs','RV','#f2c14e',14],['Fundos de investimento','RV','#c08cf0',12],['Exterior e BDRs','RV','#ff6b6b',12],['Criptomoedas','RV','#a3a3a3',15],['Outros','RV','#8a9a97',10]];
 const IT=Object.fromEntries(ITIPOS.map(x=>[x[0],x]));
 const GN={RF:'Renda fixa',RV:'Renda variável'},GC={RF:'#5ac8fa',RV:'#ff9f3a'};
-const BRAPI_TOKEN='';
+const BRAPI_TOKEN='49CxxYws1ubxZx4g8wZ7xL';
 const QT=t=>['Ações','Fundos imobiliários (FIIs)','ETFs','Exterior e BDRs'].includes(t);
 let QC={};try{QC=JSON.parse(localStorage.getItem('pi-quotes')||'{}')}catch(e){}
 const qSave=()=>{try{localStorage.setItem('pi-quotes',JSON.stringify(QC))}catch(e){}};
