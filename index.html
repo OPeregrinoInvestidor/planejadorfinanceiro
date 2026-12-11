@@ -394,7 +394,7 @@ if(!S.months){S.months={};if((S.inc&&S.inc.length)||(S.exp&&S.exp.length)||(S.de
 delete S.inc;delete S.exp;delete S.debts;
 S={...EMPTY(),...S,v:3,ref:thisMonth(),gTaxa:S.gTaxa??S.sim?.taxa??13.6};delete S.sim;
 return migCats(S)}
-const SUPA_URL='',SUPA_KEY='';
+const SUPA_URL='https://scninmlzjckxxxqnoexh.supabase.co',SUPA_KEY='sb_publishable_qK40kBRCi107TTQsalO2lw_R7MLKZE1';
 let LKcur=LK,S;
 try{S=JSON.parse(localStorage.getItem(LK))}catch(e){}
 S=normalize(S);
