@@ -196,6 +196,17 @@ details.man .addlog{margin:8px 0 0}
 .mock .mt{display:flex;align-items:center;gap:4px;padding:0 6px}.mock .mt i{width:16px;height:6px;border-radius:3px;opacity:.7}
 .mock .mb{padding:7px;display:grid;gap:5px;align-content:start}.mock .mb i{height:6px;border-radius:3px;display:block}
 .th small{font-weight:400;color:var(--mut);font-size:13px}
+.avbox{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.avprev{border-radius:18px;background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--pine),#fff 18%));aspect-ratio:1;display:grid;place-items:center;position:sticky;top:90px}
+.avprev svg{width:78%;height:78%}
+.avopts{display:grid;gap:18px}.avopts b{display:block;margin-bottom:8px}
+.avk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.avk button{display:grid;justify-items:center;gap:2px;padding:6px 4px 8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;min-height:0}
+.avk button svg{width:56px;height:70px;border-radius:10px;background:var(--sky)}
+.avk button.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun);background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.chips button.on{border-color:var(--pine2);background:var(--pine2);color:var(--on)}
+@media(max-width:720px){.avbox{grid-template-columns:minmax(0,1fr)}.avprev{position:static;max-width:260px;width:100%;justify-self:center}}
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sw button{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:2px solid var(--line)}
 .sw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -436,6 +447,9 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
       </div>
     </div>
   </div>
+  <h3 style="margin:clamp(28px,4vw,44px) 0 6px;font-size:24px">Seu peregrino</h3>
+  <p class="note" style="margin:0 0 16px">Escolha quem sobe a montanha com você na página inicial.</p>
+  <div class="avbox"><div class="avprev" id="avPrev"></div><div class="avopts" id="avOpts"></div></div>
   <h3 style="margin:clamp(28px,4vw,44px) 0 6px;font-size:24px">Aparência</h3>
   <p class="note" style="margin:0 0 16px">Escolha um tema pronto ou monte o seu. A mudança vale na hora e fica salva na sua conta.</p>
   <div class="themes" id="themes"></div>
@@ -754,14 +768,13 @@ function renderHome(){
   const tr=$('#trail'),Ln=tr.getTotalLength();
   const items=[{n:'Reserva',p:r.p,a:r.meta}];for(const g of S.goals)if(g.alvo)items.push({n:g.n||'Meta',p:Math.min(1,g.guard/g.alvo),a:g.alvo});
   const totA=items.reduce((t,i)=>t+i.a,0),me=totA?items.reduce((t,i)=>t+i.p*i.a,0)/totA:0;
-  let marks='',tags='';const used=[];
+  let marks='',tags='';const q=tr.getPointAtLength(Ln*Math.max(.03,me)),used=[{x:q.x,y:q.y-12},{x:q.x,y:q.y-38},{x:q.x,y:q.y-56}];
   for(const it of items){if(!it.a)continue;const pt=tr.getPointAtLength(Ln*Math.max(.02,it.p));
     marks+=`<g transform="translate(${pt.x} ${pt.y})"><line x1="0" y1="0" x2="0" y2="-26" stroke="#f3e3bd" stroke-width="2.5"/><path d="M1 -26 L20 -20 L1 -14Z" fill="#ffb000"/><ellipse cx="0" cy="1" rx="5" ry="2" fill="#0b2b27" opacity=".5"/></g>`;
     let ty=pt.y-30;while(used.some(u=>Math.abs(u.y-ty)<26&&Math.abs(u.x-pt.x)<150))ty-=26;used.push({x:pt.x,y:ty});
     tags+=`<span class="tag" style="left:${pt.x/6.4}%;top:${ty/4}%">${esc(it.n)} ${esc(pct(it.p*100))}</span>`}
-  const q=tr.getPointAtLength(Ln*Math.max(.03,me));
-  marks+=`<g transform="translate(${q.x} ${q.y})"><ellipse cx="0" cy="2" rx="9" ry="3" fill="#0b2b27" opacity=".5"/><line x1="8" y1="2" x2="11" y2="-30" stroke="#5a3a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M-6 0 L-4 -18 Q0 -22 4 -18 L6 0Z" fill="#7a4b24"/><path d="M-4 -18 Q0 -22 4 -18 L4 -8 L-4 -8Z" fill="#94602f"/><circle cx="0" cy="-24" r="5" fill="#f2c9a0"/><path d="M-8 -26 L8 -26 L4 -30 L-4 -30Z" fill="#3b2a14"/></g>`;
-  tags+=`<span class="tag me" style="left:${q.x/6.4}%;top:${(q.y-34)/4}%">Você ${esc(pct(me*100))}</span>`;
+  marks+=`<g transform="translate(${q.x} ${q.y}) scale(.72)">${avatarSVG(S.perfil&&S.perfil.av)}</g>`;
+  tags+=`<span class="tag me" style="left:${q.x/6.4}%;top:${(q.y-54)/4}%">Você ${esc(pct(me*100))}</span>`;
   $('#marks').innerHTML=marks;$('#tags').innerHTML=tags;renderHist();
 }
 
@@ -996,7 +1009,43 @@ $('#authTabs').onclick=e=>{const b=e.target.closest('[data-am]');if(b)authMode(b
 $('#aForgot').onclick=()=>authMode(am==='esqueci'?'entrar':'esqueci');
 $('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}lock(false);showWho()};
 $('#aEye').onclick=()=>{const i=$('#aPass'),s=i.type==='password';i.type=s?'text':'password';$('#aEye').textContent=s?'Ocultar':'Mostrar';$('#aEye').setAttribute('aria-label',s?'Ocultar senha':'Mostrar senha')};
-{const s=document.querySelector('.scene svg').cloneNode(true);s.querySelectorAll('[id]').forEach(e=>{if(e.tagName!=='linearGradient')e.removeAttribute('id')});s.setAttribute('viewBox','0 10 640 390');s.setAttribute('preserveAspectRatio','xMidYMax slice');s.insertAdjacentHTML('beforeend','<g transform="translate(400 262)"><ellipse cx="0" cy="2" rx="9" ry="3" fill="#0b2b27" opacity=".5"/><line x1="8" y1="2" x2="11" y2="-30" stroke="#5a3a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M-6 0 L-4 -18 Q0 -22 4 -18 L6 0Z" fill="#7a4b24"/><circle cx="0" cy="-24" r="5" fill="#f2c9a0"/><path d="M-8 -26 L8 -26 L4 -30 L-4 -30Z" fill="#3b2a14"/></g>');$('#authArt').appendChild(s)}
+/* ---------- avatar do peregrino ---------- */
+const AVK=[['homem','Homem'],['mulher','Mulher'],['tigre','Tigre'],['urso','Urso'],['raposa','Raposa'],['coruja','Coruja'],['cachorro','Cachorro'],['gato','Gato'],['leao','Leão']];
+const AVPELE=['#f6d7b8','#f2c9a0','#d9a273','#a86b42','#6b4226'];
+const AVCAB=[['curto','Curto'],['longo','Longo'],['preso','Preso'],['careca','Careca']];
+const AVCC=['#1f1a17','#3b2a14','#7a4b24','#d9b45a','#b5462a','#a7adb2'];
+const AVROUPA=['#7a4b24','#2f6f62','#2b4c7e','#8a2f45','#c98a1a','#5b3d8a','#3f4a52'];
+const AVPELO={tigre:['#f28c28','#f1ece2'],urso:['#8b5a2b','#3a2c22','#f1ece2'],raposa:['#e8742c','#b9b4ae'],coruja:['#8a6a4a','#a7a29b','#efe9df'],cachorro:['#c89b6d','#6e4a2e','#2a2420','#f1ece2'],gato:['#9aa0a6','#e8913a','#2a2420','#f1ece2'],leao:['#e0a94a','#c98a3a']};
+const AVDEF={k:'homem',pele:'#f2c9a0',cab:'curto',cc:'#3b2a14',roupa:'#7a4b24',pelo:{},caj:true,moc:true,cha:true};
+const avOf=a=>({...AVDEF,...(a||{}),pelo:{...((a&&a.pelo)||{})}});
+const avPelo=a=>{const L=AVPELO[a.k];return L?(L.includes(a.pelo[a.k])?a.pelo[a.k]:L[0]):a.pele};
+function avHead(a){const k=a.k,f=avPelo(a),D='#1d1a17',W='#fff7ea',lt=`color-mix(in srgb,${f},#fff 55%)`,dk=`color-mix(in srgb,${f},#000 35%)`,eyes=(y=-47,r=1.3)=>`<circle cx="-2" cy="${y}" r="${r}" fill="${D}"/><circle cx="4.5" cy="${y}" r="${r}" fill="${D}"/>`;
+  if(k==='homem'||k==='mulher'){const c=a.cc,cab=a.cab;let back='',top='';
+    if(cab==='longo')back=`<path d="M-10 -47 Q-11 -59 0 -59 Q11 -59 10 -47 L11 -31 Q0 -28 -11 -31Z" fill="${c}"/>`;
+    if(cab!=='careca')top=`<path d="M-9.5 -45 Q-10 -58 0 -58 Q10 -58 9.5 -47 Q6 -52 -1 -51.5 Q-6 -51 -9.5 -45Z" fill="${c}"/>`;
+    if(cab==='preso')top+=`<circle cx="-9" cy="-55" r="4.5" fill="${c}"/>`;
+    return back+`<rect x="-3" y="-40" width="6" height="5" fill="${a.pele}"/><circle cx="0" cy="-47" r="9.5" fill="${a.pele}"/><circle cx="-9" cy="-46" r="2.2" fill="${a.pele}"/>`+top+eyes()+`<path d="M0 -42.5 Q2.5 -40.5 5 -42.5" stroke="${D}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`+(k==='mulher'&&cab!=='careca'?`<circle cx="7" cy="-44.5" r="1.4" fill="#e88" opacity=".5"/>`:'')}
+  if(k==='tigre')return `<circle cx="-7.5" cy="-55" r="3.6" fill="${f}"/><circle cx="8" cy="-55" r="3.6" fill="${f}"/><circle cx="-7.5" cy="-55" r="1.7" fill="${W}"/><circle cx="8" cy="-55" r="1.7" fill="${W}"/><circle cx="0" cy="-47" r="10" fill="${f}"/><path d="M-2 -57 l1 4 M2 -57 l-0.5 4 M6 -56 l-1.5 3.5 M-9.5 -48 l3.5 1 M-9.8 -44.5 l3.5 0 M9.8 -48 l-3.5 1 M9.8 -44.5 l-3.5 0" stroke="${D}" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="1.5" cy="-42.5" rx="5.5" ry="4" fill="${W}"/>`+eyes(-48.5)+`<path d="M0 -45 L3 -45 L1.5 -43.2Z" fill="#d46a6a"/>`;
+  if(k==='leao')return `<circle cx="0" cy="-47" r="14" fill="${dk}"/>`+[0,1,2,3,4,5,6,7,8,9].map(i=>{const t=i/10*Math.PI*2;return `<circle cx="${(13*Math.cos(t)).toFixed(1)}" cy="${(-47+13*Math.sin(t)).toFixed(1)}" r="4" fill="${dk}"/>`}).join('')+`<circle cx="-6.5" cy="-55" r="2.6" fill="${f}"/><circle cx="7.5" cy="-55" r="2.6" fill="${f}"/><circle cx="0.5" cy="-47" r="9" fill="${f}"/><ellipse cx="1.5" cy="-42.5" rx="5" ry="3.6" fill="${lt}"/>`+eyes(-48.5)+`<path d="M-0.2 -45 L3.2 -45 L1.5 -43.2Z" fill="${D}"/>`;
+  if(k==='urso')return `<circle cx="-7.5" cy="-55" r="4.2" fill="${f}"/><circle cx="8" cy="-55" r="4.2" fill="${f}"/><circle cx="-7.5" cy="-55" r="2" fill="${lt}"/><circle cx="8" cy="-55" r="2" fill="${lt}"/><circle cx="0" cy="-47" r="10" fill="${f}"/><ellipse cx="1.5" cy="-42.8" rx="5" ry="3.8" fill="${lt}"/>`+eyes(-48.5)+`<ellipse cx="1.5" cy="-44.4" rx="1.9" ry="1.3" fill="${D}"/>`;
+  if(k==='raposa')return `<path d="M-9 -50 L-8 -62 L-2 -55Z" fill="${f}"/><path d="M10 -50 L9 -62 L3 -55Z" fill="${f}"/><path d="M-7.5 -52 L-7.4 -59 L-4 -55Z" fill="${D}" opacity=".7"/><path d="M8.5 -52 L8.4 -59 L5 -55Z" fill="${D}" opacity=".7"/><circle cx="0" cy="-47" r="9.5" fill="${f}"/><path d="M-9.4 -45 Q-5 -43 1.5 -44 Q8 -43 9.4 -45 Q8 -38 1.5 -37.6 Q-5 -38 -9.4 -45Z" fill="${W}"/>`+eyes(-48.5)+`<circle cx="1.5" cy="-42" r="1.6" fill="${D}"/>`;
+  if(k==='coruja')return `<path d="M-9 -51 L-10 -60 L-4 -56Z" fill="${dk}"/><path d="M10 -51 L11 -60 L5 -56Z" fill="${dk}"/><circle cx="0.5" cy="-47.5" r="10.5" fill="${f}"/><circle cx="-3" cy="-48" r="4.2" fill="${W}"/><circle cx="5" cy="-48" r="4.2" fill="${W}"/><circle cx="-2.4" cy="-48" r="2" fill="${D}"/><circle cx="5.6" cy="-48" r="2" fill="${D}"/><path d="M0 -45 L2.4 -45 L1.2 -41.5Z" fill="#f0a020"/>`;
+  if(k==='cachorro')return `<circle cx="0" cy="-47" r="9.5" fill="${f}"/><path d="M-8 -54 Q-14 -52 -12 -42 Q-9 -42 -7 -47Z" fill="${dk}"/><path d="M8.5 -54 Q14.5 -52 12.5 -42 Q9.5 -42 7.5 -47Z" fill="${dk}"/><ellipse cx="1.5" cy="-42.5" rx="5" ry="3.8" fill="${lt}"/>`+eyes(-48.5)+`<ellipse cx="1.5" cy="-44.6" rx="2" ry="1.4" fill="${D}"/><path d="M0.5 -41 Q1.5 -38.5 2.5 -41Z" fill="#e06a7a"/>`;
+  if(k==='gato')return `<path d="M-9 -50 L-8 -60 L-2.5 -55Z" fill="${f}"/><path d="M10 -50 L9 -60 L3.5 -55Z" fill="${f}"/><path d="M-7.6 -52.5 L-7.4 -57.5 L-4.5 -55Z" fill="#f0a6b0"/><path d="M8.6 -52.5 L8.4 -57.5 L5.5 -55Z" fill="#f0a6b0"/><circle cx="0.5" cy="-47" r="9.5" fill="${f}"/>`+eyes(-48)+`<path d="M0.3 -44.5 L2.7 -44.5 L1.5 -43Z" fill="#e07a8a"/><path d="M-3 -43.5 l-6 -1 M-3 -42.5 l-6 1 M6 -43.5 l6 -1 M6 -42.5 l6 1" stroke="${D}" stroke-width=".6" opacity=".6"/>`;
+  return ''}
+function avatarSVG(a){a=avOf(a);const hum=a.k==='homem'||a.k==='mulher',skin=hum?a.pele:avPelo(a),R=a.roupa,Rd=`color-mix(in srgb,${R},#000 30%)`,P='#2f3a40';
+  let s=`<ellipse cx="0" cy="1.5" rx="14" ry="3.5" fill="#0b2b27" opacity=".45"/>`;
+  if(a.moc)s+=`<rect x="-15" y="-36" width="10" height="19" rx="3" fill="#94602f"/><rect x="-15" y="-27" width="10" height="2.5" fill="#6e4520"/>`;
+  s+=`<rect x="-6" y="-17" width="5" height="17" rx="2" fill="${P}"/><rect x="1" y="-17" width="5" height="17" rx="2" fill="${P}"/><ellipse cx="-3.2" cy="-0.5" rx="3.6" ry="1.8" fill="#2a1d12"/><ellipse cx="4.6" cy="-0.5" rx="3.6" ry="1.8" fill="#2a1d12"/>`;
+  s+=a.k==='mulher'?`<path d="M-11 -13 L-7 -36 Q0 -40 7 -36 L11 -13Z" fill="${R}"/>`:`<path d="M-9 -15 L-8 -36 Q0 -40 8 -36 L9 -15Z" fill="${R}"/><rect x="-9" y="-19" width="18" height="3" fill="${Rd}"/>`;
+  if(a.moc)s+=`<path d="M-6 -36 L-3 -20" stroke="#6e4520" stroke-width="2.2" stroke-linecap="round"/>`;
+  s+=avHead(a);
+  if(a.cha)s+=`<ellipse cx="0.5" cy="-55.5" rx="13.5" ry="2.6" fill="#5e3f1c"/><path d="M-7 -55.5 Q-6.5 -64 0.5 -64 Q7.5 -64 8 -55.5Z" fill="#6b4a22"/><rect x="-7" y="-58" width="15" height="2" fill="#3b2a14"/>`;
+  if(a.caj)s+=`<line x1="15" y1="2" x2="18" y2="-46" stroke="#5a3a1a" stroke-width="2.6" stroke-linecap="round"/>`;
+  s+=`<path d="M7 -34 L14.5 -22" stroke="${R}" stroke-width="4.5" stroke-linecap="round"/><circle cx="15.2" cy="-21.5" r="2.6" fill="${skin}"/>`;
+  return s}
+const avMini=(a,cls)=>`<svg viewBox="-22 -68 44 72" class="${cls||''}" aria-hidden="true">${avatarSVG(a)}</svg>`;
+{const s=document.querySelector('.scene svg').cloneNode(true);s.querySelectorAll('[id]').forEach(e=>{if(e.tagName!=='linearGradient')e.removeAttribute('id')});s.setAttribute('viewBox','0 10 640 390');s.setAttribute('preserveAspectRatio','xMidYMax slice');s.insertAdjacentHTML('beforeend','<g transform="translate(400 262) scale(.62)">'+avatarSVG()+'</g>');$('#authArt').appendChild(s)}
 const back=()=>location.origin+location.pathname;
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;
   const email=$('#aEmail').value.trim(),pass=$('#aPass').value,btn=$('#aBtn');
@@ -1073,7 +1122,19 @@ function applyTheme(t){const r=document.documentElement;t=t||{m:'claro'};for(con
   try{localStorage.setItem('pi-theme',JSON.stringify(t))}catch(e){}}
 function applyDisc(){const d=!!S.perfil?.disc;document.body.classList.toggle('discreto',d);$('#eyeI').innerHTML=d?EYE_OFF:EYE_ON;$('#eyeT').textContent=d?'Mostrar valores':'Ocultar valores';$('#eye').setAttribute('aria-pressed',d);$('#eye').setAttribute('aria-label',d?'Mostrar valores':'Ocultar valores');if($('#pDisc'))$('#pDisc').checked=d}
 function mock(c,half){return `<span class="mock" style="background:${half?`linear-gradient(90deg,${c.b} 50%,${half} 50%)`:c.b}"><span class="mt" style="background:${c.p}"><i style="background:${c.a}"></i><i style="background:#fff"></i></span><span class="mb"><i style="background:${c.p};width:60%;opacity:.85"></i><i style="background:${c.a};width:35%"></i><i style="background:${lum(c.b)<.25?'#ffffff33':'#0000001a'};width:80%"></i></span></span>`}
-function renderPerfil(){const P=S.perfil;
+function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',L=AVPELO[a.k],pel=avPelo(a);
+  $('#avPrev').innerHTML=`<svg viewBox="-24 -70 48 74" role="img" aria-label="Prévia do seu peregrino">${avatarSVG(a)}</svg>`;
+  const sw=(k,list,cur)=>`<div class="sw" data-avk="${k}">${list.map(v=>`<button data-v="${v}" style="background:${v}" class="${cur===v?'on':''}" aria-label="Cor ${v}" aria-pressed="${cur===v}"></button>`).join('')}</div>`;
+  const chips=(k,list,cur)=>`<div class="chips" data-avk="${k}">${list.map(([v,n])=>`<button data-v="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div>`;
+  let h=`<div><b>Personagem</b><div class="avk" data-avk="k">${AVK.map(([v,n])=>`<button data-v="${v}" class="${a.k===v?'on':''}" aria-pressed="${a.k===v}">${avMini({...a,k:v,cha:false,caj:false,moc:false})}${n}</button>`).join('')}</div></div>`;
+  if(hum){h+=`<div><b>Tom de pele</b>${sw('pele',AVPELE,a.pele)}</div><div><b>Cabelo</b>${chips('cab',AVCAB,a.cab)}</div>`;if(a.cab!=='careca')h+=`<div><b>Cor do cabelo</b>${sw('cc',AVCC,a.cc)}</div>`}
+  else if(L.length>1)h+=`<div><b>Pelagem</b>${sw('pelo',L,pel)}</div>`;
+  h+=`<div><b>Cor da roupa</b>${sw('roupa',AVROUPA,a.roupa)}</div><div><b>Acessórios</b><div class="chips" data-avk="ac">${[['caj','Cajado'],['moc','Mochila'],['cha','Chapéu']].map(([v,n])=>`<button data-v="${v}" class="${a[v]?'on':''}" aria-pressed="${!!a[v]}">${a[v]?'✓ ':''}${n}</button>`).join('')}</div></div>`;
+  $('#avOpts').innerHTML=h}
+$('#avOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-avk]').dataset.avk,v=b.dataset.v,a=avOf(S.perfil.av);
+  if(k==='ac')a[v]=!a[v];else if(k==='pelo')a.pelo[a.k]=v;else if(k==='k'){if(v==='mulher'&&a.k!=='mulher'&&a.cab==='curto')a.cab='longo';if(v==='homem'&&a.k!=='homem'&&a.cab==='longo')a.cab='curto';a.k=v}else a[k]=v;
+  S.perfil.av=a;touched();renderAv()};
+function renderPerfil(){const P=S.perfil;renderAv();
   setAv($('#pAv'));$('#pFotoX').hidden=!P.foto;$('#pEmail').textContent=user?user.email:'Sem conta';
   $('#pTipo').textContent=user?'Conta conectada: seus dados ficam salvos na nuvem.':'Usando sem conta: os dados ficam só neste aparelho.';
   if(document.activeElement!==$('#pNome'))$('#pNome').value=P.nome||'';$('#pSenhaBox').hidden=!user;$('#pEntrar').hidden=!!user||!SUPA_URL;
