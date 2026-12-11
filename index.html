@@ -60,7 +60,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .box{background:var(--card);border-radius:16px;padding:clamp(14px,2vw,22px)}
 .box h3{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
 .box h3 small{font-size:17px;font-weight:600;color:var(--mut)}
-.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 7.5em 44px;gap:6px;align-items:center;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 6.5em 44px;gap:6px;align-items:center;margin-bottom:6px}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
 input.val{text-align:right;font-variant-numeric:tabular-nums}
 button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
@@ -75,6 +75,7 @@ button.on{background:var(--sun);color:var(--sunink);border-color:var(--sun)}
 .bar .t{height:14px;background:var(--line);border-radius:99px;position:relative}
 .bar .f{height:100%;border-radius:99px;background:var(--pine2);max-width:100%}
 .bar .m{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;flex:none}
 .bar .n{text-align:right;font-variant-numeric:tabular-nums}
 .bar.over .f{background:var(--red)}
 .note{font-size:14px;color:var(--mut);margin-top:10px}
@@ -118,6 +119,7 @@ details.man .addlog{margin:8px 0 0}
 .refbar span.l{font-weight:600;font-size:15px}
 .refbar select{width:auto;font-weight:700}
 .refbar button{width:44px;padding:0;font-size:20px}
+.empty[hidden]{display:none}
 .empty{display:grid;gap:12px;justify-items:start;padding:clamp(20px,3vw,32px)}
 .empty .seg{margin-top:4px}
 .hist{display:grid;gap:4px}
@@ -207,7 +209,7 @@ footer button{background:none;color:#fff;border-color:#3d7a71}
 
 <!-- ORÇAMENTO -->
 <section data-page="orcamento" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2 id="hBud">Orçamento do mês</h2><p>O plano do mês: o que entra e o que deve sair. Cada despesa tem uma categoria, e as categorias somam nos grupos da regra 50-30-20.</p></div></div>
+  <div class="sec-head"><div><h2 id="hBud">Orçamento do mês</h2><p>O plano do mês: o que entra e o que deve sair. Cada despesa entra em uma das seis categorias, e você compara com o percentual ideal de cada uma.</p></div></div>
   <div class="box empty" id="budEmpty" hidden></div>
   <div id="budBody">
   <div class="grid2">
@@ -215,8 +217,8 @@ footer button{background:none;color:#fff;border-color:#3d7a71}
     <div class="box"><h3>Despesas <small id="tExp"></small></h3><div id="exp"></div><button class="add" data-add="exp">+ Adicionar despesa</button></div>
   </div>
   <div class="grid2" style="margin-top:clamp(20px,3vw,36px)">
-    <div><h3 style="margin-bottom:12px">Para onde vai o dinheiro</h3><div class="bars" id="cats"></div><p class="note">Percentual de cada categoria sobre a receita do mês.</p></div>
-    <div><h3 style="margin-bottom:12px">Regra 50-30-20</h3><div class="bars" id="rule"></div><p class="note">A barra preta marca o alvo: até 50% em essenciais (dívidas entram aqui), até 30% em gastos pessoais e pelo menos 20% para o futuro (investimentos mais a sobra).</p></div>
+    <div><h3 style="margin-bottom:12px">Para onde vai o dinheiro</h3><div class="bars" id="cats"></div><p class="note">Percentual de cada categoria sobre a receita do mês. A marca preta é o percentual ideal que você definiu ao lado. Taxa de poupança: Metas + Liberdade financeira + sobra.</p></div>
+    <div class="box"><h3>Percentual ideal <small id="alvoTot"></small></h3><div class="fields" id="alvos"></div><p class="note">Sugestão inicial; ajuste aos seus objetivos. O ideal é que some 100%.</p></div>
   </div>
   </div>
 </div></section>
@@ -237,7 +239,7 @@ footer button{background:none;color:#fff;border-color:#3d7a71}
   </form></details>
   <div class="grid2">
     <div class="box"><h3>Gastos do mês <small id="lTot"></small></h3><div class="log" id="log"></div></div>
-    <div><h3 style="margin-bottom:12px">Planejado x gasto real</h3><div class="bars" id="cmp"></div><p class="note">A barra mostra quanto da verba de cada categoria já foi usada. A marca preta é o valor planejado no orçamento.</p></div>
+    <div><h3 style="margin-bottom:12px">Planejado x gasto real</h3><div class="bars" id="cmp"></div><p class="note">A barra mostra quanto da verba de cada categoria já foi usada. A marca preta é o valor planejado no orçamento para cada categoria.</p></div>
   </div>
 </div></section>
 
@@ -272,7 +274,7 @@ footer button{background:none;color:#fff;border-color:#3d7a71}
       <label>Custo essencial por mês<input id="rCusto" class="val" inputmode="decimal"></label>
       <label>Já tenho guardado<input id="rGuard" class="val" inputmode="decimal"></label>
       <label>Aporte mensal na reserva<input id="rApo" class="val" inputmode="decimal"></label>
-      <p class="note" style="align-self:end;margin:0">Deixe o custo em branco para usar a soma das despesas essenciais do orçamento.</p>
+      <p class="note" style="align-self:end;margin:0">Deixe o custo em branco para usar a soma dos Custos fixos do orçamento.</p>
     </div>
     <div class="box">
       <span style="color:var(--mut);font-weight:600">Meta da reserva</span>
@@ -319,13 +321,18 @@ const addMonths=n=>monthName(shiftM(S.ref,n));
 const cm=()=>S.months[S.ref]||{inc:[],exp:[],debts:[],none:true};
 const dur=n=>{const y=Math.floor(n/12),m=n%12;return [y?`${y} ${y===1?'ano':'anos'}`:'',m?`${m} ${m===1?'mês':'meses'}`:''].filter(Boolean).join(' e ')||'0 meses'};
 
-const CAT={'Moradia':'e','Alimentação':'e','Transporte':'e','Saúde':'e','Educação':'e','Contas da casa':'e','Dívidas':'e','Lazer':'p','Compras':'p','Assinaturas':'p','Doações':'p','Outros':'p','Investimentos':'f'};
+const CATS=[['Custos fixos','#5ac8fa',55],['Conforto','#4de3b0',5],['Metas','#f2e94e',10],['Prazeres','#f99be8',5],['Liberdade financeira','#6e8ff5',20],['Conhecimento','#ff9f3a',5]];
+const CAT=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const OLD2NEW={'Moradia':'Custos fixos','Alimentação':'Custos fixos','Transporte':'Custos fixos','Saúde':'Custos fixos','Contas da casa':'Custos fixos','Dívidas':'Custos fixos','Doações':'Custos fixos','Educação':'Conhecimento','Lazer':'Prazeres','Compras':'Conforto','Assinaturas':'Conforto','Outros':'Conforto','Investimentos':'Liberdade financeira'};
+const mapCat=c=>CAT[c]?c:(OLD2NEW[c]||'Conforto');
+function migCats(s){for(const m of Object.values(s.months||{}))for(const x of m.exp||[])x.c=mapCat(x.c);for(const x of s.log||[])x.c=mapCat(x.c);if(!s.alvo)s.alvo=Object.fromEntries(CATS.map(c=>[c[0],c[2]]));return s}
+const dotC=c=>`<i class="dot" style="background:${CAT[c]||'#999'}"></i>`;
 const ICAT=['Salário','Renda extra','Aluguéis','Pró-labore','Outros'];
-const GRP=[['e','Essenciais',50,'max'],['p','Pessoais',30,'max'],['f','Futuro',20,'min']];
 
-const SAMPLE=()=>{const m=thisMonth(),pm=shiftM(m,-1),d=n=>`${m}-${p2(Math.min(n,+today().slice(8)))}`,e=n=>`${pm}-${p2(n)}`;
+const SAMPLE=()=>migCats(SAMPLE0());
+const SAMPLE0=()=>{const m=thisMonth(),pm=shiftM(m,-1),d=n=>`${m}-${p2(Math.min(n,+today().slice(8)))}`,e=n=>`${pm}-${p2(n)}`;
  const inc=()=>[{id:nid(),d:'Salário',c:'Salário',v:6500},{id:nid(),d:'Freelas',c:'Renda extra',v:1200}];
- const exp=()=>[{id:nid(),d:'Aluguel',c:'Moradia',v:1800},{id:nid(),d:'Mercado',c:'Alimentação',v:1100},{id:nid(),d:'Combustível e ônibus',c:'Transporte',v:450},{id:nid(),d:'Plano de saúde',c:'Saúde',v:380},{id:nid(),d:'Luz, água e internet',c:'Contas da casa',v:320},{id:nid(),d:'Parcelas de dívidas',c:'Dívidas',v:700},{id:nid(),d:'Restaurantes e passeios',c:'Lazer',v:400},{id:nid(),d:'Streaming',c:'Assinaturas',v:90},{id:nid(),d:'Dízimo e ofertas',c:'Doações',v:650},{id:nid(),d:'Aporte mensal',c:'Investimentos',v:500}];
+ const exp=()=>[{id:nid(),d:'Aluguel',c:'Moradia',v:1800},{id:nid(),d:'Mercado',c:'Alimentação',v:1100},{id:nid(),d:'Combustível e ônibus',c:'Transporte',v:450},{id:nid(),d:'Plano de saúde',c:'Saúde',v:380},{id:nid(),d:'Luz, água e internet',c:'Contas da casa',v:320},{id:nid(),d:'Parcelas de dívidas',c:'Dívidas',v:700},{id:nid(),d:'Restaurantes e passeios',c:'Lazer',v:400},{id:nid(),d:'Streaming',c:'Assinaturas',v:90},{id:nid(),d:'Dízimo e ofertas',c:'Doações',v:650},{id:nid(),d:'Aporte mensal',c:'Investimentos',v:500},{id:nid(),d:'Guardar para a viagem',c:'Metas',v:300},{id:nid(),d:'Curso online',c:'Conhecimento',v:150}];
  const pinc=inc();pinc[1].v=800;
  return{v:3,sample:true,upd:0,ref:m,
  months:{[pm]:{inc:pinc,exp:exp(),debts:[{id:'d1',n:'Cartão de crédito parcelado',s:2477,j:9,p:300},{id:'d2',n:'Empréstimo pessoal',s:6184,j:3.5,p:400}]},
@@ -336,7 +343,7 @@ const SAMPLE=()=>{const m=thisMonth(),pm=shiftM(m,-1),d=n=>`${m}-${p2(Math.min(n
  res:{prof:'6',mes:6,custo:null,guard:12000,apo:500},
  gTaxa:13.6,
  goals:[{id:nid(),n:'Viagem em família',alvo:8000,guard:2500,prazo:'2027-12'},{id:nid(),n:'Troca do carro',alvo:35000,guard:5000,prazo:'2029-01'},{id:nid(),n:'Entrada do apartamento',alvo:60000,guard:15000,prazo:'2030-06'}]}};
-const EMPTY=()=>({v:3,sample:false,upd:Date.now(),ref:thisMonth(),months:{},log:[],dExtra:0,strat:'av',res:{prof:'6',mes:6,custo:null,guard:0,apo:0},gTaxa:13.6,goals:[]});
+const EMPTY=()=>({v:3,sample:false,upd:Date.now(),ref:thisMonth(),months:{},log:[],dExtra:0,strat:'av',res:{prof:'6',mes:6,custo:null,guard:0,apo:0},gTaxa:13.6,goals:[],alvo:Object.fromEntries(CATS.map(c=>[c[0],c[2]]))});
 
 const LK='peregrino-investidor-v1';
 let S;
@@ -345,6 +352,7 @@ if(!S||!S.v)S=SAMPLE();
 if(!S.months){S.months={};if((S.inc&&S.inc.length)||(S.exp&&S.exp.length)||(S.debts&&S.debts.length))S.months[thisMonth()]={inc:S.inc||[],exp:S.exp||[],debts:S.debts||[]}}
 delete S.inc;delete S.exp;delete S.debts;
 S={...EMPTY(),...S,v:3,ref:thisMonth(),gTaxa:S.gTaxa??S.sim?.taxa??13.6};delete S.sim;
+migCats(S);
 let undoStack=null;
 
 function save(){S.upd=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
@@ -356,7 +364,7 @@ function touched(){if(S.sample){S.sample=false;$('#sample').hidden=true}save()}
 const sum=a=>a.reduce((t,x)=>t+(+x.v||0),0);
 function budget(){
   const inc=sum(cm().inc),exp=sum(cm().exp),g={e:0,p:0,f:0},cats={};
-  for(const x of cm().exp){g[CAT[x.c]||'p']+=+x.v||0;cats[x.c]=(cats[x.c]||0)+(+x.v||0)}
+  for(const x of cm().exp)cats[x.c]=(cats[x.c]||0)+(+x.v||0);g.e=cats['Custos fixos']||0;g.f=(cats['Metas']||0)+(cats['Liberdade financeira']||0);g.p=exp-g.e-g.f;
   return{inc,exp,left:inc-exp,g,cats,saveRate:inc?(g.f+Math.max(0,inc-exp))/inc*100:0};
 }
 const mrate=a=>Math.pow(1+a/100,1/12)-1;
@@ -443,18 +451,22 @@ for(const k of['inc','exp']){
   el.addEventListener('change',e=>{if(e.target.dataset.f==='v')e.target.value=fin(num(e.target.value))});
   el.addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const r=e.target.closest('.row');snapshotUndo('Linha removida.');cm()[k]=cm()[k].filter(x=>x.id!==r.dataset.id);touched();renderLists();renderCalc()});
 }
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;cm()[k].push({id:nid(),d:'',c:k==='inc'?'Salário':'Outros',v:0});touched();renderLists();renderCalc();const rows=$('#'+k).querySelectorAll('.row');rows[rows.length-1].querySelector('input').focus()});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;cm()[k].push({id:nid(),d:'',c:k==='inc'?'Salário':'Custos fixos',v:0});touched();renderLists();renderCalc();const rows=$('#'+k).querySelectorAll('.row');rows[rows.length-1].querySelector('input').focus()});
 function renderBudget(b){
   $('#tInc').textContent=brl(b.inc);$('#tExp').textContent=brl(b.exp);
   $('#hBud').textContent=!b.inc&&!b.exp?'Orçamento do mês':b.left>=0?`Sobram ${brl(b.left)} por mês`:`Faltam ${brl(-b.left)} por mês`;
-  const base=b.inc||b.exp||1,cats=Object.entries(b.cats).filter(c=>c[1]>0).sort((a,c)=>c[1]-a[1]);
-  $('#cats').innerHTML=cats.length?cats.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><div class="f" style="width:${Math.min(100,v/base*100)}%"></div></div><span class="n">${pct(v/base*100)}</span></div>`).join(''):'<p class="note">Adicione despesas para ver a distribuição.</p>';
-  $('#rule').innerHTML=GRP.map(([k,l,t,kind])=>{const v=k==='f'?b.g.f+Math.max(0,b.left):b.g[k],p=b.inc?v/b.inc*100:0;
-    return `<div class="bar${kind==='max'&&p>t?' over':''}"><span>${l}</span><div class="t"><div class="f" style="width:${Math.min(100,p)}%;${k==='f'?'background:var(--sun)':''}"></div><div class="m" style="left:${t}%"></div></div><span class="n">${pct(p)} <small style="color:var(--mut)">/ ${t}%</small></span></div>`}).join('');
+  const base=b.inc||b.exp||1;
+  $('#cats').innerHTML=CATS.map(([c,col])=>{const v=b.cats[c]||0,p=v/base*100,t=+S.alvo[c]||0,over=c==='Custos fixos'||c==='Conforto'||c==='Prazeres'?p>t+0.05:false;
+    return `<div class="bar"><span>${dotC(c)}${esc(c)}</span><div class="t"><div class="f" style="width:${Math.min(100,p)}%;background:${over?'var(--red)':col}"></div><div class="m" style="left:calc(${Math.min(100,t)}% - 2px)"></div></div><span class="n">${pct(p)} <small style="color:var(--mut)">/ ${pct(t)}</small></span></div>`}).join('');
+  const at=CATS.reduce((s,[c])=>s+(+S.alvo[c]||0),0);$('#alvoTot').textContent=`Total ${pct(at)}`;$('#alvoTot').style.color=Math.abs(at-100)>0.01?'var(--red)':'';
 }
 
+function fillAlvos(){$('#alvos').innerHTML=CATS.map(([c])=>`<label><span>${dotC(c)}${esc(c)} (%)</span><input class="val" inputmode="decimal" data-alvo="${esc(c)}" value="${esc(fin(S.alvo[c]))}"></label>`).join('')}
+$('#alvos').addEventListener('input',e=>{const c=e.target.dataset.alvo;if(!c)return;S.alvo[c]=num(e.target.value);touched();renderCalc()});
+$('#alvos').addEventListener('change',e=>{const c=e.target.dataset.alvo;if(c)e.target.value=fin(S.alvo[c])});
+
 /* ---------- gastos ---------- */
-$('#lCat').innerHTML=Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('');$('#lCat').value='Alimentação';
+$('#lCat').innerHTML=Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('');$('#lCat').value='Custos fixos';
 
 $('#lVal').addEventListener('change',e=>{if(e.target.value.trim())e.target.value=fin(num(e.target.value))});
 $('#lForm').addEventListener('submit',e=>{e.preventDefault();const v=num($('#lVal').value);if(!v){$('#lVal').focus();return}
@@ -465,11 +477,11 @@ function renderLog(){
   const L=monthLog(S.ref).sort((a,c)=>c.dt.localeCompare(a.dt)),tot=sum(L),b=budget(),cur=S.ref===thisMonth();
   $('#lTot').textContent=brl2(tot);
   $('#hLog').textContent=!L.length?'Registro de gastos':b.exp?`${brl(tot)} gastos de ${brl(b.exp)} planejados`:`${brl(tot)} gastos em ${MES[+S.ref.slice(5)-1]}`;
-  $('#log').innerHTML=L.length?L.map(x=>`<div class="li"><span class="d">${esc(x.dt.slice(8))}/${esc(x.dt.slice(5,7))}</span><span>${esc(x.d||x.c)}<small>${esc(x.c)}</small></span><span class="v">${esc(brl2(x.v))}</span><button class="x" data-del="${esc(x.id)}" aria-label="Remover gasto">×</button></div>`).join(''):`<p class="note">Nenhum gasto anotado em ${esc(monthName(S.ref))}. Use o formulário acima a cada compra.</p>`;
+  $('#log').innerHTML=L.length?L.map(x=>`<div class="li"><span class="d">${esc(x.dt.slice(8))}/${esc(x.dt.slice(5,7))}</span><span>${esc(x.d||x.c)}<small>${dotC(x.c)}${esc(x.c)}</small></span><span class="v">${esc(brl2(x.v))}</span><button class="x" data-del="${esc(x.id)}" aria-label="Remover gasto">×</button></div>`).join(''):`<p class="note">Nenhum gasto anotado em ${esc(monthName(S.ref))}. Use o formulário acima a cada compra.</p>`;
   const real={};for(const x of L)real[x.c]=(real[x.c]||0)+x.v;
   const cats=[...new Set([...Object.keys(b.cats).filter(c=>b.cats[c]>0),...Object.keys(real)])].sort((a,c)=>(b.cats[c]||real[c])-(b.cats[a]||real[a]));
   $('#cmp').innerHTML=cats.length?cats.map(c=>{const pl=b.cats[c]||0,r=real[c]||0,scale=Math.max(pl,r)||1,over=r>pl;
-    return `<div class="bar${over?' over':''}"><span>${esc(c)}</span><div class="t"><div class="f" style="width:${r/scale*100}%"></div>${pl?`<div class="m" style="left:calc(${pl/scale*100}% - 2px)"></div>`:''}</div><span class="n">${esc(brl(r))} <small style="color:var(--mut)">/ ${esc(brl(pl))}</small></span></div>`}).join('')+(cur&&b.exp?`<p class="note">Ainda restam ${esc(brl(Math.max(0,b.exp-tot)))} do planejado para este mês.</p>`:''):'<p class="note">Monte o orçamento para comparar.</p>';
+    return `<div class="bar${over?' over':''}"><span>${dotC(c)}${esc(c)}</span><div class="t"><div class="f" style="width:${r/scale*100}%"></div>${pl?`<div class="m" style="left:calc(${pl/scale*100}% - 2px)"></div>`:''}</div><span class="n">${esc(brl(r))} <small style="color:var(--mut)">/ ${esc(brl(pl))}</small></span></div>`}).join('')+(cur&&b.exp?`<p class="note">Ainda restam ${esc(brl(Math.max(0,b.exp-tot)))} do planejado para este mês.</p>`:''):'<p class="note">Monte o orçamento para comparar.</p>';
 }
 
 /* ---------- dívidas ---------- */
@@ -539,7 +551,7 @@ function renderGoals(b){
   const active=S.goals.filter(g=>g.alvo>g.guard).length;
   $('#hGoal').textContent=active?`${active} ${active===1?'meta pede':'metas pedem'} ${brl(tot)} por mês`:'Metas';
   const avail=Math.max(0,b.left)+b.g.f,gap=avail-tot;
-  $('#gSum').innerHTML=S.goals.length?`<div><span>Aporte mensal para as metas</span><b>${esc(brl(tot))}</b></div><div><span>Sobra do mês + investimentos do orçamento</span><b>${esc(brl(avail))}</b></div><div><span>${gap>=0?'Folga':'Falta por mês'}</span><b style="color:${gap>=0?'inherit':'var(--red)'}">${esc(brl(Math.abs(gap)))}</b></div>`:'';
+  $('#gSum').innerHTML=S.goals.length?`<div><span>Aporte mensal para as metas</span><b>${esc(brl(tot))}</b></div><div><span>Sobra do mês + Metas e Liberdade financeira do orçamento</span><b>${esc(brl(avail))}</b></div><div><span>${gap>=0?'Folga':'Falta por mês'}</span><b style="color:${gap>=0?'inherit':'var(--red)'}">${esc(brl(Math.abs(gap)))}</b></div>`:'';
   $('#gSum').hidden=!S.goals.length;
 }
 
@@ -571,7 +583,7 @@ function renderHome(){
 }
 
 function renderCalc(){const b=budget();renderBudget(b);renderReserve(b);renderGoals(b);renderLog();renderDebts()}
-function renderAll(){renderRef();S.chat=S.chat||[];renderChat();$('#sample').hidden=!S.sample;renderLists();fillReserve();renderGoalList();renderDebtList();$('#dExtra').value=fin(S.dExtra);$('#gTaxa').value=fin(S.gTaxa);renderCalc();route()}
+function renderAll(){migCats(S);renderRef();fillAlvos();S.chat=S.chat||[];renderChat();$('#sample').hidden=!S.sample;renderLists();fillReserve();renderGoalList();renderDebtList();$('#dExtra').value=fin(S.dExtra);$('#gTaxa').value=fin(S.gTaxa);renderCalc();route()}
 
 $('#clear').onclick=()=>{snapshotUndo('Exemplo apagado.');S=EMPTY();save();renderAll()};
 $('#wipe').onclick=()=>{snapshotUndo('Tudo apagado.');S=EMPTY();save();renderAll()};
@@ -591,7 +603,13 @@ const KW=[['mercado livre','Compras'],['plano de saude','Saúde'],['supermercado
 ['investi','Investimentos'],['investimento','Investimentos'],['aporte','Investimentos'],['tesouro','Investimentos'],['cdb','Investimentos'],['poupanca','Investimentos']];
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const STOP=new Set('gastei paguei comprei foi deu custou gasto paga pago de do da dos das no na nos nas em com o a os as um uma pra para por hoje ontem anteontem reais real r$ conto contos pila dia e mais'.split(' '));
-function guessCat(t){const n=' '+norm(t).replace(/[^a-z0-9 ]/g,' ')+' ';for(const[k,c]of KW)if(new RegExp(' '+k+'(s|es)? ').test(n))return c;return'Outros'}
+const KW2=[['uber','Conforto'],['99','Conforto'],['taxi','Conforto'],['academia','Conforto'],['salao','Conforto'],['cabeleireiro','Conforto'],['barbeiro','Conforto'],['barbearia','Conforto'],['manicure','Conforto'],['diarista','Conforto'],['faxina','Conforto'],['lavanderia','Conforto'],['delivery','Conforto'],
+['viagem','Metas'],['meta','Metas'],['guardei','Metas'],['poupei','Metas'],['separei','Metas'],['intercambio','Metas'],['casamento','Metas'],
+['acao','Liberdade financeira'],['acoes','Liberdade financeira'],['fii','Liberdade financeira'],['fiis','Liberdade financeira'],['previdencia','Liberdade financeira'],['cripto','Liberdade financeira'],['bitcoin','Liberdade financeira'],['reserva','Liberdade financeira'],['renda fixa','Liberdade financeira'],
+['curso','Conhecimento'],['livro','Conhecimento'],['mentoria','Conhecimento'],['palestra','Conhecimento'],['workshop','Conhecimento'],['ingles','Conhecimento'],['idioma','Conhecimento'],['ebook','Conhecimento'],['treinamento','Conhecimento'],['faculdade','Conhecimento'],['pos','Conhecimento'],['congresso','Conhecimento'],['certificacao','Conhecimento'],
+['escola','Custos fixos'],['seguro','Custos fixos'],['ipva','Custos fixos'],
+['lanche','Prazeres'],['sorvete','Prazeres'],['festa','Prazeres'],['jogo','Prazeres'],['hobby','Prazeres'],['presente','Prazeres'],['balada','Prazeres'],['doce','Prazeres'],['chocolate','Prazeres']];
+function guessCat(t){const n=' '+norm(t).replace(/[^a-z0-9 ]/g,' ')+' ',hit=k=>new RegExp(' '+k+'(s|es)? ').test(n);for(const[k,c]of KW2)if(hit(k))return c;for(const[k,c]of KW)if(hit(k))return mapCat(c);return'Conforto'}
 function parseDate(t){const n=norm(t),d=new Date();let m;
   if(/\banteontem\b/.test(n))d.setDate(d.getDate()-2);else if(/\bontem\b/.test(n))d.setDate(d.getDate()-1);
   else if(m=n.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):d.getFullYear();const x=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&x>d)x.setFullYear(y-1);return iso(x)}
@@ -646,8 +664,8 @@ function exportData(){
   const br=d=>d?d.split('-').reverse().join('/'):'';
   return{
     resumo:[['Receitas do mês',b.inc],['Despesas planejadas',b.exp],['Sobra do mês',b.left],['Taxa de poupança (%)',+b.saveRate.toFixed(1)],['Gastos registrados',sum(monthLog(S.ref))],['Total em dívidas',debt],['Reserva guardada',+S.res.guard||0],['Meta da reserva',r.meta],['Aporte mensal para as metas',Math.round(tot)]],
-    orc:[...cm().inc.map(x=>['Receita',x.d,x.c,'',+x.v||0]),...cm().exp.map(x=>['Despesa',x.d,x.c,{e:'Essenciais',p:'Pessoais',f:'Futuro'}[CAT[x.c]||'p'],+x.v||0])],
-    orcAll:Object.keys(S.months).sort().reverse().flatMap(m=>[...S.months[m].inc.map(x=>[monthName(m),'Receita',x.d,x.c,'',+x.v||0]),...S.months[m].exp.map(x=>[monthName(m),'Despesa',x.d,x.c,{e:'Essenciais',p:'Pessoais',f:'Futuro'}[CAT[x.c]||'p'],+x.v||0])]),
+    orc:[...cm().inc.map(x=>['Receita',x.d,x.c,+x.v||0]),...cm().exp.map(x=>['Despesa',x.d,x.c,+x.v||0])],
+    orcAll:Object.keys(S.months).sort().reverse().flatMap(m=>[...S.months[m].inc.map(x=>[monthName(m),'Receita',x.d,x.c,+x.v||0]),...S.months[m].exp.map(x=>[monthName(m),'Despesa',x.d,x.c,+x.v||0])]),
     gastos:monthLog(S.ref).sort((a,c)=>c.dt.localeCompare(a.dt)).map(x=>[br(x.dt),x.d,x.c,+x.v||0]),
     gastosAll:S.log.slice().sort((a,c)=>c.dt.localeCompare(a.dt)).map(x=>[monthName(x.dt.slice(0,7)),br(x.dt),x.d,x.c,+x.v||0]),
     dividasAll:Object.keys(S.months).sort().reverse().flatMap(m=>(S.months[m].debts||[]).map(d=>[monthName(m),d.n,+d.s||0,+d.j||0,+d.p||0])),
@@ -657,7 +675,7 @@ function exportData(){
     metas:out.map(({g,p,n,falta,m})=>[g.n,+g.alvo||0,+g.guard||0,falta,g.prazo?g.prazo.split('-').reverse().join('/'):'',+(p*100).toFixed(1),g.alvo&&falta>0&&n>0?Math.round(m):0])
   };
 }
-const HEAD={orc:['Tipo','Descrição','Categoria','Grupo','Valor (R$)'],gastos:['Data','Descrição','Categoria','Valor (R$)'],dividas:['Dívida','Saldo (R$)','Juros (% a.m.)','Parcela (R$)','Quitação prevista'],metas:['Meta','Valor (R$)','Guardado (R$)','Falta (R$)','Prazo','Progresso (%)','Aporte mensal (R$)']};
+const HEAD={orc:['Tipo','Descrição','Categoria','Valor (R$)'],gastos:['Data','Descrição','Categoria','Valor (R$)'],dividas:['Dívida','Saldo (R$)','Juros (% a.m.)','Parcela (R$)','Quitação prevista'],metas:['Meta','Valor (R$)','Guardado (R$)','Falta (R$)','Prazo','Progresso (%)','Aporte mensal (R$)']};
 const fname=ext=>`peregrino-investidor-${S.ref}.${ext}`;
 async function toXlsx(){
   await load('vendor/xlsx.full.min.js');
@@ -665,7 +683,7 @@ async function toXlsx(){
   const add=(name,rows,cols)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
   add('Resumo',[['O Peregrino Investidor'],['Mês de referência',monthName(S.ref)],['Gerado em',today().split('-').reverse().join('/')],[],['Indicador','Valor'],...D.resumo],[36,16]);
   add('Histórico',[['Mês','Receitas (R$)','Planejado (R$)','Gasto real (R$)','Sobra real (R$)'],...D.hist],[20,14,14,14,14]);
-  add('Orçamento',[['Mês',...HEAD.orc],...D.orcAll],[20,10,28,18,12,14]);
+  add('Orçamento',[['Mês',...HEAD.orc],...D.orcAll],[20,10,28,22,14]);
   add('Registro de gastos',[['Mês',...HEAD.gastos],...D.gastosAll],[20,12,28,18,14]);
   add('Dívidas',[['Mês','Dívida','Saldo (R$)','Juros (% a.m.)','Parcela (R$)'],...D.dividasAll],[20,28,14,14,14]);
   add('Reserva',[['Item','Valor'],...D.reserva],[28,16]);
