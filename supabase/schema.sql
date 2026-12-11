@@ -7,6 +7,9 @@ create table if not exists public.planos (
   atualizado timestamptz not null default now()
 );
 
+-- Permite que usuários logados usem a tabela (as regras abaixo limitam a cada um).
+grant select, insert, update, delete on public.planos to authenticated;
+
 -- Cada pessoa só enxerga e altera a própria linha.
 alter table public.planos enable row level security;
 
