@@ -157,7 +157,7 @@ footer button{background:none;color:#fff;border-color:#3d7a71}
     </div>
   </div></div>
   <div class="band"><div class="wrap">
-    <h2 style="margin-bottom:20px">Escolha por onde seguir</h2>
+    <div class="sec-head" style="margin-bottom:20px"><h2>Escolha por onde seguir</h2><div class="seg"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button></div></div>
     <div class="tiles" id="tiles"></div>
   </div></div>
 </section>
@@ -242,7 +242,7 @@ footer button{background:none;color:#fff;border-color:#3d7a71}
 
 <footer class="band"><div class="wrap">
   <span>Seus dados ficam salvos só neste navegador, neste aparelho.</span>
-  <span style="display:flex;gap:8px;flex-wrap:wrap"><button id="reset">Restaurar exemplo</button><button id="wipe">Apagar tudo</button></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button id="reset">Restaurar exemplo</button><button id="wipe">Apagar tudo</button></span>
 </div></footer>
 <div id="toast" hidden><span id="tMsg"></span><button id="undo">Desfazer</button></div>
 
@@ -481,6 +481,59 @@ function renderAll(){$('#sample').hidden=!S.sample;renderLists();fillReserve();r
 $('#clear').onclick=()=>{snapshotUndo('Exemplo apagado.');S=EMPTY();save();renderAll()};
 $('#wipe').onclick=()=>{snapshotUndo('Tudo apagado.');S=EMPTY();save();renderAll()};
 $('#reset').onclick=()=>{snapshotUndo('Exemplo restaurado.');S=SAMPLE();save();renderAll()};
+/* ---------- exportar ---------- */
+const libs={};
+function load(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no()};document.head.appendChild(s)}))}
+function exportData(){
+  const b=budget(),r=reserve(),{out,tot}=goalCalc(),plan=payoff(S.dExtra,true,S.strat),debt=S.debts.reduce((t,d)=>t+(+d.s||0),0);
+  const br=d=>d?d.split('-').reverse().join('/'):'';
+  return{
+    resumo:[['Receitas do mês',b.inc],['Despesas planejadas',b.exp],['Sobra do mês',b.left],['Taxa de poupança (%)',+b.saveRate.toFixed(1)],['Gastos registrados em '+monthName(thisMonth()),sum(monthLog(thisMonth()))],['Total em dívidas',debt],['Reserva guardada',+S.res.guard||0],['Meta da reserva',r.meta],['Aporte mensal para as metas',Math.round(tot)]],
+    orc:[...S.inc.map(x=>['Receita',x.d,x.c,'',+x.v||0]),...S.exp.map(x=>['Despesa',x.d,x.c,{e:'Essenciais',p:'Pessoais',f:'Futuro'}[CAT[x.c]||'p'],+x.v||0])],
+    gastos:S.log.slice().sort((a,c)=>c.dt.localeCompare(a.dt)).map(x=>[br(x.dt),x.d,x.c,+x.v||0]),
+    dividas:S.debts.map(d=>{const o=plan.order.find(x=>x.id===d.id);return[d.n,+d.s||0,+d.j||0,+d.p||0,!plan.stuck&&o&&o.done?addMonths(o.done):'Sem previsão']}),
+    reserva:[['Meses de cobertura',+S.res.mes||0],['Custo essencial por mês',r.custo],['Meta da reserva',r.meta],['Já guardado',+S.res.guard||0],['Falta',r.falta],['Aporte mensal',+S.res.apo||0],['Progresso (%)',+(r.p*100).toFixed(1)]],
+    metas:out.map(({g,p,n,falta,m})=>[g.n,+g.alvo||0,+g.guard||0,falta,g.prazo?g.prazo.split('-').reverse().join('/'):'',+(p*100).toFixed(1),g.alvo&&falta>0&&n>0?Math.round(m):0])
+  };
+}
+const HEAD={orc:['Tipo','Descrição','Categoria','Grupo','Valor (R$)'],gastos:['Data','Descrição','Categoria','Valor (R$)'],dividas:['Dívida','Saldo (R$)','Juros (% a.m.)','Parcela (R$)','Quitação prevista'],metas:['Meta','Valor (R$)','Guardado (R$)','Falta (R$)','Prazo','Progresso (%)','Aporte mensal (R$)']};
+const fname=ext=>`peregrino-investidor-${today()}.${ext}`;
+async function toXlsx(){
+  await load('vendor/xlsx.full.min.js');
+  const D=exportData(),wb=XLSX.utils.book_new();
+  const add=(name,rows,cols)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  add('Resumo',[['O Peregrino Investidor'],['Gerado em',today().split('-').reverse().join('/')],[],['Indicador','Valor'],...D.resumo],[36,16]);
+  add('Orçamento',[HEAD.orc,...D.orc],[10,28,18,12,14]);
+  add('Registro de gastos',[HEAD.gastos,...D.gastos],[12,28,18,14]);
+  add('Dívidas',[HEAD.dividas,...D.dividas],[28,14,14,14,22]);
+  add('Reserva',[['Item','Valor'],...D.reserva],[28,16]);
+  add('Metas',[HEAD.metas,...D.metas],[28,14,14,14,10,14,18]);
+  XLSX.writeFile(wb,fname('xlsx'));
+}
+async function toPdf(){
+  await load('vendor/jspdf.umd.min.js');await load('vendor/jspdf.plugin.autotable.min.js');
+  const D=exportData(),doc=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),pine=[18,69,63],sun=[255,176,0];
+  const m2=v=>typeof v==='number'?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/ /g,' '):String(v??'');
+  doc.setFillColor(...pine);doc.rect(0,0,W,78,'F');doc.setFillColor(...sun);doc.circle(W-60,39,16,'F');
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('O Peregrino Investidor',40,40);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Relatório financeiro de '+today().split('-').reverse().join('/'),40,60);
+  let y=104;
+  const sec=(t,head,body)=>{if(y>720){doc.addPage();y=50}doc.setTextColor(...pine);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(t,40,y);
+    doc.autoTable({startY:y+8,head:[head],body:body.length?body.map(r=>r.map(m2)):[[ 'Nada cadastrado',...head.slice(1).map(()=>'') ]],margin:{left:40,right:40},styles:{fontSize:9,cellPadding:5},headStyles:{fillColor:pine},alternateRowStyles:{fillColor:[243,247,246]}});
+    y=doc.lastAutoTable.finalY+30};
+  sec('Resumo',['Indicador','Valor'],D.resumo);
+  sec('Orçamento do mês',HEAD.orc,D.orc);
+  sec('Registro de gastos',HEAD.gastos,D.gastos);
+  sec('Controle de dívidas',HEAD.dividas,D.dividas);
+  sec('Reserva de emergência',['Item','Valor'],D.reserva);
+  sec('Metas',HEAD.metas,D.metas);
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(9);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,W-40,doc.internal.pageSize.getHeight()-20,{align:'right'})}
+  doc.save(fname('pdf'));
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('.exp');if(!b)return;const t=b.textContent;b.disabled=true;b.textContent='Gerando...';
+  try{await(b.dataset.x==='pdf'?toPdf():toXlsx())}catch(err){$('#tMsg').textContent='Não foi possível gerar o arquivo. Tente de novo.';$('#undo').hidden=true;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;$('#undo').hidden=false},5000)}
+  b.disabled=false;b.textContent=t});
+
 renderAll();
 }
 </script>
