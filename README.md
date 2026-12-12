@@ -59,3 +59,11 @@ O app tem links para o conteúdo no menu ("Conteúdo"), no rodapé, na tela de e
 Depois de salvar (commit), o GitHub Pages publica em um ou dois minutos.
 
 Dicas: escreva o título como a pessoa pesquisaria no Google ("como sair das dívidas", e não "Saindo do vermelho"); mantenha o aviso de que o conteúdo é educativo; não indique produtos ou instituições específicas.
+
+## Idiomas e países
+
+`i18n.js` guarda os países (hoje Brasil e Estados Unidos) e o dicionário em inglês. A pessoa escolhe o país no Perfil ou na tela de entrar; daí saem a língua, a moeda e o formato de números e datas. A escolha fica no perfil da conta e em `pi-pais` no navegador. Um visitante novo com o navegador em outra língua abre em inglês; quem já tem dados continua no Brasil.
+
+- O código continua em português. Textos fixos são traduzidos sozinhos; frases com valores usam `tl\`...\`` e ficam no dicionário com `{0}`, `{1}`.
+- Nomes e descrições digitados pela pessoa ficam em elementos com `translate="no"` e nunca são traduzidos.
+- Só no Brasil (classe `br-only`): artigos, cotações da brapi, CDI e importar extrato. Os valores já lançados não são convertidos ao trocar de país.

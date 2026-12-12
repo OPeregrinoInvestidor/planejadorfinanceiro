@@ -5,6 +5,8 @@
    Depende de window.PI, exposto no fim do script principal de index.html. */
 (() => {
 'use strict';
+/* Só no Brasil: os formatos de extrato são dos bancos daqui. */
+if (window.PI_LOC && window.PI_LOC.pais !== 'BR') return;
 
 /* ---------- utilidades ---------- */
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();

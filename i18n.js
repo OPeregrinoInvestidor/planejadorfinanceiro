@@ -1,0 +1,345 @@
+/* País, idioma e moeda do planejador.
+   A pessoa escolhe o país no Perfil (ou na tela de entrar). Daí saem a língua, a moeda e o formato de números e datas.
+   - O código do app continua escrito em português. Na versão em inglês:
+     - T('texto') troca um texto exato pela tradução;
+     - tl`texto com ${valor}` troca frases com valores no meio (veja as chaves com {0}, {1}... no dicionário EN);
+     - um observador troca na hora os textos fixos que aparecem na página (e placeholder, aria-label, title).
+   - No Brasil nada é traduzido: T e tl devolvem o próprio texto.
+   - Elementos com translate="no" (nomes e descrições digitados pela pessoa) nunca são traduzidos.
+   Para criar um país novo: adicione em PAISES e escreva o dicionário do idioma. */
+(function () {
+'use strict';
+var PAISES = {
+  BR: { pais: 'BR', lang: 'pt-BR', cur: 'BRL', bandeira: '🇧🇷', idioma: 'Português', nome: 'Brasil · Português · R$' },
+  US: { pais: 'US', lang: 'en-US', cur: 'USD', bandeira: '🇺🇸', idioma: 'English', nome: 'United States · English · US$' }
+};
+var guardado = null;
+try { guardado = localStorage.getItem('pi-pais'); } catch (e) {}
+var explicit = !!PAISES[guardado], p = explicit ? guardado : null;
+if (!p) {
+  /* Primeira visita: quem já usa o app continua no Brasil; um visitante novo com o navegador em outra língua abre em inglês. */
+  var temDados = false;
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('peregrino-investidor-v1') === 0) { temDados = true; break; } } } catch (e) {}
+  var nl = (navigator.languages && navigator.languages[0]) || navigator.language || 'pt-BR';
+  p = (!temDados && !/^pt/i.test(nl)) ? 'US' : 'BR';
+}
+var LOC = { explicit: explicit };
+for (var c in PAISES[p]) LOC[c] = PAISES[p][c];
+LOC.en = LOC.lang.slice(0, 2) === 'en';
+window.PI_PAISES = PAISES;
+window.PI_LOC = LOC;
+document.documentElement.lang = LOC.lang;
+document.documentElement.setAttribute('data-pais', LOC.pais);
+
+var EN = {
+/* ---------- topo, menu e tela de entrar ---------- */
+'Páginas': 'Pages', 'Início': 'Home', 'Orçamento': 'Budget', 'Gastos': 'Spending', 'Reserva': 'Emergency fund', 'Investimentos': 'Investments',
+'Metas': 'Goals', 'Dívidas': 'Debts', 'Conteúdo': 'Articles', 'Abrir menu do perfil': 'Open profile menu', 'Perfil': 'Profile',
+'Ver o tutorial': 'Watch the tutorial', 'Instalar app no celular': 'Install the app on your phone', 'Sair': 'Sign out', 'Entrar': 'Sign in',
+'Planejamento financeiro pessoal': 'Personal financial planning', 'Sua jornada financeira, passo a passo': 'Your financial journey, step by step',
+'Orçamento nas seis categorias que importam': 'A budget built on the six categories that matter',
+'Gastos registrados por chat, escrevendo ou falando': 'Log spending by chat, typing or talking',
+'Dívidas, reserva de emergência e metas mês a mês': 'Debts, emergency fund and goals, month by month',
+'País e idioma': 'Country and language', 'Bem-vindo de volta': 'Welcome back',
+'Seus dados ficam guardados na sua conta e só você tem acesso.': 'Your data is stored in your account and only you can see it.',
+'Criar conta': 'Create account', 'E-mail': 'Email', 'Senha': 'Password', 'Mostrar senha': 'Show password', 'Ocultar senha': 'Hide password',
+'Mostrar': 'Show', 'Ocultar': 'Hide', 'Esqueci minha senha': 'I forgot my password', 'ou': 'or',
+'Usar sem conta (os dados ficam só neste aparelho)': 'Use without an account (data stays on this device only)',
+'Ao criar a conta você concorda com a': 'By creating an account you agree to the', 'política de privacidade': 'privacy policy',
+'Voltar para entrar': 'Back to sign in', 'Crie sua conta': 'Create your account', 'Recuperar senha': 'Reset password',
+'Crie uma nova senha': 'Create a new password', 'Enviar link de recuperação': 'Send reset link', 'Salvar nova senha': 'Save new password',
+'Nova senha': 'New password', 'Crie uma senha (mínimo 8 caracteres)': 'Create a password (at least 8 characters)',
+'E-mail ou senha incorretos.': 'Wrong email or password.',
+'Confirme seu e-mail pelo link que enviamos antes de entrar.': 'Please confirm your email using the link we sent before signing in.',
+'Já existe uma conta com este e-mail. Use Entrar.': 'There is already an account with this email. Use Sign in.',
+'A senha precisa ter pelo menos 8 caracteres.': 'Your password needs at least 8 characters.',
+'Não foi possível enviar e-mail para este endereço agora. Avise o administrador do site.': 'We could not send an email to this address right now. Please let the site owner know.',
+'Muitas tentativas. Aguarde alguns minutos e tente de novo.': 'Too many attempts. Wait a few minutes and try again.',
+'Não deu certo:': 'Something went wrong:', 'erro desconhecido': 'unknown error', 'Digite um e-mail válido.': 'Enter a valid email.',
+'Aguarde...': 'Please wait...', 'Carregando...': 'Loading...', 'Senha alterada.': 'Password changed.', 'Digite sua nova senha.': 'Enter your new password.',
+'Carregando seus dados...': 'Loading your data...', 'Não foi possível carregar seus dados:': 'Could not load your data:',
+'Não foi possível conectar. Verifique a internet e recarregue a página.': 'Could not connect. Check your internet and reload the page.',
+'Minha conta': 'My account', 'Sem conta': 'No account', 'Os dados ficam só neste aparelho': 'Data stays on this device only',
+'Entrar ou criar conta': 'Sign in or create an account',
+'Salvo na sua conta.': 'Saved to your account.', 'Salvando...': 'Saving...',
+'Sem conexão: salvo neste aparelho, envio quando voltar.': 'Offline: saved on this device, will sync when you are back online.',
+'Seus dados ficam salvos na sua conta.': 'Your data is saved to your account.',
+'Seus dados ficam salvos só neste navegador, neste aparelho.': 'Your data is saved only in this browser, on this device.',
+'O Peregrino Investidor · Planejador financeiro pessoal gratuito': 'O Peregrino Investidor · Free personal finance planner',
+
+/* ---------- barra do mês ---------- */
+'Mês de referência': 'Month', 'Mês anterior': 'Previous month', 'Próximo mês': 'Next month', 'Ocultar valores': 'Hide amounts', 'Mostrar valores': 'Show amounts',
+'Mês atual.': 'Current month.', 'Orçamento salvo': 'Budget saved', 'Sem orçamento': 'No budget',
+' · {0} gasto registrado': ' · {0} expense logged', ' · {0} gastos registrados': ' · {0} expenses logged',
+
+/* ---------- início ---------- */
+'Receitas do mês': 'Income this month', 'Gastos do mês': 'Spending this month', 'Sobra do mês': 'Left this month', 'Taxa de poupança': 'Savings rate',
+'Trilha da reserva e das metas até o topo da montanha': 'Trail of your emergency fund and goals up to the mountain top',
+'Escolha por onde seguir': 'Choose where to go next', 'Baixar em Excel': 'Download Excel', 'Baixar em PDF': 'Download PDF', 'Gerando...': 'Generating...',
+'Histórico': 'History',
+'Cada mês com orçamento ou gastos registrados. A barra mostra o gasto real sobre a receita; a marca preta é o total planejado. Toque em um mês para usá-lo como referência.':
+  'Every month with a budget or logged spending. The bar shows actual spending against income; the black mark is the planned total. Tap a month to switch to it.',
+'Mês': 'Month', 'Gasto real / receita': 'Actual spending / income', 'Gasto real': 'Actual spending', 'Planejado': 'Planned', 'Receitas': 'Income',
+'<p class="note">O histórico aparece quando você montar o primeiro orçamento ou registrar gastos.</p>': '<p class="note">Your history shows up once you build your first budget or log spending.</p>',
+'Comece pelo orçamento: lance suas receitas e defina os percentuais.': 'Start with the budget: add your income and set the percentages.',
+'Você guarda {0} da sua renda.': 'You save {0} of your income.', 'Bom ritmo para subir a montanha.': 'Great pace to climb the mountain.', 'Mire em pelo menos 20%.': 'Aim for at least 20%.',
+'Receitas de {0}': '{0} income',
+'Registro de gastos': 'Spending log', 'Reserva de emergência': 'Emergency fund', 'Controle de dívidas': 'Debt tracker',
+'Comece aqui': 'Start here', 'o plano do mês': 'your plan for the month', 'Sobram {0}': '{0} left', 'Faltam {0}': '{0} short',
+'gastos em {0} de {1} planejados': 'spent in {0} of {1} planned', 'gastos em {0}': 'spent in {0}', 'de {0}': 'of {0}', 'defina sua meta': 'set your target',
+'1 ativo na carteira': '1 holding in your portfolio', '{0} ativos na carteira': '{0} holdings in your portfolio', 'lance sua primeira compra': 'add your first purchase',
+'1 meta': '1 goal', '{0} metas': '{0} goals', 'pedem {0} por mês': 'need {0} a month', 'crie a primeira': 'create your first one',
+'Sem dívidas': 'No debts', 'parcelas não cobrem os juros': 'payments do not cover the interest', 'livre em {0}': 'debt-free in {0}', 'cadastre se tiver alguma': 'add any you have',
+'Abrir →': 'Open →', 'Você {0}': 'You {0}', 'Reserva': 'Emergency fund', 'Meta': 'Goal',
+
+/* ---------- orçamento ---------- */
+'Orçamento do mês': 'Monthly budget',
+'O plano do mês: lance o que entra e defina quanto da receita vai para cada uma das seis categorias. O valor de cada categoria é calculado pelo percentual.':
+  'Your plan for the month: add what comes in and decide how much of your income goes to each of the six categories. Each category amount is calculated from its percentage.',
+'Entenda as seis categorias': 'Learn about the six categories', '+ Adicionar receita': '+ Add income', 'Despesas por categoria': 'Expenses by category',
+'<h3>Ainda não há orçamento para {0}</h3>': '<h3>No budget for {0} yet</h3>',
+'Você pode partir do orçamento de {0} e ajustar o que mudou.': 'You can start from the {0} budget and adjust what changed.',
+'Comece lançando suas receitas e despesas planejadas.': 'Start by adding your income and planned expenses.',
+'Copiar de {0}': 'Copy from {0}', 'Começar em branco': 'Start from scratch',
+'Descrição': 'Description', 'Categoria': 'Category', 'Valor': 'Amount', 'Remover': 'Remove', 'Linha removida.': 'Line removed.',
+'Sobram {0} este mês': '{0} left this month', 'Faltam {0} este mês': '{0} short this month',
+'Lance as receitas para ver quanto vai para cada categoria.': 'Add your income to see how much goes to each category.',
+'Os percentuais somam 100% da receita.': 'The percentages add up to 100% of income.',
+'Faltam {0} para fechar 100% da receita ({1} sem destino).': '{0} left to reach 100% of income ({1} unassigned).',
+'Os percentuais passam de 100% em {0}. Reduza alguma categoria.': 'The percentages go over 100% by {0}. Lower one of the categories.',
+'% da receita': '% of income', 'Total': 'Total', 'Percentual da receita para {0}': 'Percent of income for {0}',
+/* categorias */
+'Custos fixos': 'Fixed costs', 'Conforto': 'Comfort', 'Prazeres': 'Fun', 'Liberdade financeira': 'Financial freedom', 'Conhecimento': 'Knowledge',
+'Salário': 'Salary', 'Renda extra': 'Side income', 'Aluguéis': 'Rental income', 'Pró-labore': "Owner's draw", 'Outros': 'Other',
+
+/* ---------- gastos ---------- */
+'Escreva ou fale o gasto, como numa conversa, e ele é anotado na hora. Depois compare com o que você planejou no orçamento.':
+  'Type or say what you spent, like in a chat, and it gets logged right away. Then compare it with what you planned in your budget.',
+'Ex.: gastei 45 no mercado': 'E.g. spent 45 on groceries', 'Escreva um gasto': 'Type an expense', 'Falar o gasto': 'Say the expense', 'Parar de ouvir': 'Stop listening',
+'Enviar': 'Send', 'Planejado x gasto real': 'Planned vs. actual',
+'Cada barra enche conforme você registra gastos na categoria, até o valor planejado no orçamento.': 'Each bar fills up as you log spending in that category, up to the amount planned in your budget.',
+'Gasto removido.': 'Expense removed.', 'Remover gasto': 'Remove expense', 'Total do mês': 'Month total',
+'{0} gastos de {1} planejados': '{0} spent of {1} planned', '{0} gastos em {1}': '{0} spent in {1}',
+'<p class="note">Nenhum gasto anotado em {0}. Escreva no chat acima a cada compra.</p>': '<p class="note">No spending logged in {0}. Use the chat above after each purchase.</p>',
+'Passou {0}': '{0} over', 'Restam {0}': '{0} left',
+'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Pode mandar vários de uma vez.</div>':
+  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". You can send several at once.</div>',
+'Anotado: <b>{0}</b>': 'Logged: <b>{0}</b>', ' em <span translate="no">{0}</span>': ' for <span translate="no">{0}</span>', ' (fica no histórico de {0})': ' (saved in the {0} history)',
+'Lançamento removido.': 'Entry removed.', 'Desfazer': 'Undo',
+'Pronto, apaguei o último lançamento.': 'Done, I deleted the last entry.', 'Não há lançamento para desfazer.': 'There is nothing to undo.',
+'Em {0} você gastou {1} de {2} planejados. Maiores categorias: {3}.': 'In {0} you spent {1} of {2} planned. Top categories: {3}.',
+'Em {0} você gastou {1}. Maiores categorias: {2}.': 'In {0} you spent {1}. Top categories: {2}.',
+'Ainda não há gastos anotados em {0}.': 'No spending logged in {0} yet.',
+'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".': 'I could not find the amount. Try something like "spent 30 at the pharmacy".',
+'Não entendi o valor em "{0}".': 'I did not understand the amount in "{0}".',
+'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.': 'I do not have permission to use the microphone. Allow it in your browser settings or type the expense.',
+
+/* ---------- dívidas ---------- */
+'Liste cada dívida com saldo, juros e parcela. O plano mostra a ordem de quitação e quando você fica livre.': 'List each debt with its balance, interest and monthly payment. The plan shows the payoff order and when you will be debt-free.',
+'Como sair das dívidas': 'How to get out of debt', '+ Nova dívida': '+ New debt', 'Plano de quitação': 'Payoff plan',
+'Avalanche: maior juros primeiro': 'Avalanche: highest interest first', 'Bola de neve: menor saldo primeiro': 'Snowball: smallest balance first',
+'Valor extra por mês para as dívidas': 'Extra money per month for debts',
+'Quando uma dívida acaba, a parcela dela passa a reforçar a próxima da fila. A avalanche paga menos juros; a bola de neve dá vitórias mais rápidas.':
+  'When a debt is paid off, its payment goes to the next one in line. The avalanche pays less interest; the snowball gives you quicker wins.',
+'<h3>Nenhuma dívida registrada em {0}</h3>': '<h3>No debts recorded in {0}</h3>',
+'Em {0} você tinha 1 dívida. Traga para este mês já com a parcela descontada do saldo, ou copie igual.': 'In {0} you had 1 debt. Bring it to this month with the payment already taken off the balance, or copy it as is.',
+'Em {0} você tinha {1} dívidas. Traga para este mês já com a parcela descontada do saldo, ou copie igual.': 'In {0} you had {1} debts. Bring them to this month with the payment already taken off the balance, or copy them as is.',
+'Se você tem alguma dívida, cadastre para montar o plano de quitação.': 'If you have any debt, add it to build your payoff plan.',
+'Trazer de {0} descontando a parcela': 'Bring from {0} minus the payment', 'Copiar igual': 'Copy as is', 'Cadastrar dívida': 'Add a debt', 'Não tenho dívidas': 'I have no debts',
+'Nome da dívida': 'Debt name', 'Credor ou nome': 'Lender or name', 'Remover dívida': 'Remove debt', 'Saldo devedor': 'Balance', 'Juros (% ao mês)': 'Interest (% per month)',
+'Parcela mensal': 'Monthly payment',
+'<p class="note">Nenhuma dívida cadastrada. Se você não deve nada, ótimo: siga para a reserva de emergência.</p>': '<p class="note">No debts added. If you owe nothing, great: move on to your emergency fund.</p>',
+'Dívida removida.': 'Debt removed.', '<span class="note">Informe o saldo devedor.</span>': '<span class="note">Enter the balance.</span>', 'Informe o saldo devedor.': 'Enter the balance.',
+'<span class="alert">A parcela não cobre os juros de {0} por mês: a dívida só cresce.</span>': '<span class="alert">The payment does not cover the {0} monthly interest: this debt keeps growing.</span>',
+'Sozinha, termina em <b>{0}</b><br><span class="note">Juros deste mês: {1}</span>': 'On its own, it ends in <b>{0}</b><br><span class="note">Interest this month: {1}</span>',
+'{0} em dívidas, sem data para quitar': '{0} in debt, no payoff date', 'Livre das dívidas em {0}': 'Debt-free in {0}',
+'Total devido': 'Total owed', 'Atenção': 'Heads up', 'Aumente as parcelas ou o valor extra': 'Raise the payments or the extra amount', 'Quitação': 'Payoff',
+'Juros a pagar': 'Interest to pay', 'Economia de juros com o plano': 'Interest saved with the plan', 'Dívida': 'Debt', 'quitada em {0}': 'paid off in {0}',
+'<p class="note">A ordem de quitação aparece aqui quando as parcelas cobrem os juros.</p>': '<p class="note">The payoff order shows up here once the payments cover the interest.</p>',
+
+/* ---------- reserva ---------- */
+'Dinheiro guardado em aplicação segura e de resgate rápido, para atravessar imprevistos sem dívida.': 'Money kept somewhere safe and easy to withdraw, so you can get through surprises without going into debt.',
+'Quanto guardar e onde deixar': 'How much to save and where to keep it', 'Seu perfil de renda': 'Your income type',
+'Servidor público, renda estável (3 meses)': 'Government job, stable income (3 months)', 'CLT (6 meses)': 'Salaried employee (6 months)',
+'Autônomo ou empresário (12 meses)': 'Self-employed or business owner (12 months)', 'Personalizado': 'Custom',
+'Meses de cobertura': 'Months of coverage', 'Custo essencial por mês': 'Essential costs per month', 'Já tenho guardado': 'Already saved',
+'Aporte mensal na reserva': 'Monthly contribution', 'Deixe o custo em branco para usar a soma dos Custos fixos do orçamento.': 'Leave the cost blank to use the Fixed costs total from your budget.',
+'Meta da reserva': 'Emergency fund target', 'Do orçamento: {0}': 'From budget: {0}', 'Sua reserva está em {0}': 'Your emergency fund is at {0}',
+'Informe o custo essencial e os meses de cobertura.': 'Enter your essential costs and the months of coverage.',
+'Reserva completa: {0} cobrem {1} meses de custos essenciais. Daqui em diante, o aporte pode ir para as metas.': 'Emergency fund complete: {0} covers {1} months of essential costs. From now on, your contributions can go to your goals.',
+'Você tem {0}. Faltam {1}, que chegam em {2} aportando {3} por mês (sem contar o rendimento).': 'You have {0}. {1} to go, which you will reach in {2} by adding {3} a month (not counting returns).',
+'Você tem {0}. Faltam {1}. Defina um aporte mensal para ver em quanto tempo completa.': 'You have {0}. {1} to go. Set a monthly contribution to see how long it will take.',
+
+/* ---------- metas ---------- */
+'Para cada sonho, quanto falta e quanto guardar por mês até o prazo.': 'For each dream, how much is left and how much to save each month until the deadline.',
+'Rendimento (% ao ano)': 'Return (% per year)', '+ Nova meta': '+ New goal', 'Nome da meta': 'Goal name', 'Remover meta': 'Remove goal', 'Valor da meta': 'Goal amount',
+'Já guardado': 'Already saved', 'Prazo': 'Deadline',
+'<p class="note">Nenhuma meta ainda. Uma viagem, a entrada de um imóvel, a troca do carro: cada sonho vira um marco na trilha.</p>': '<p class="note">No goals yet. A trip, a down payment on a home, a new car: every dream becomes a milestone on the trail.</p>',
+'Meta removida.': 'Goal removed.', '<span class="note">Defina o valor da meta.</span>': '<span class="note">Set the goal amount.</span>', '<b>Meta alcançada.</b>': '<b>Goal reached.</b>',
+'<span class="alert">O prazo é este mês.</span> Faltam {0}.': '<span class="alert">The deadline is this month.</span> {0} to go.',
+'<span class="alert">Prazo vencido.</span> Faltam {0}.': '<span class="alert">Deadline passed.</span> {0} to go.',
+'<b>{0}</b> por mês durante {1}<br><span class="note">{2} guardado, faltam {3}</span>': '<b>{0}</b> a month for {1}<br><span class="note">{2} saved, {3} to go</span>',
+'1 meta pede {0} por mês': '1 goal needs {0} a month', '{0} metas pedem {1} por mês': '{0} goals need {1} a month',
+'Aporte mensal para as metas': 'Monthly saving for goals', 'Metas e Liberdade financeira do orçamento': 'Goals and Financial freedom in your budget', 'Folga': 'Room to spare', 'Falta por mês': 'Short per month',
+
+/* ---------- investimentos ---------- */
+'Lance cada compra de ação e cada aplicação em renda fixa. A carteira atual soma tudo e mostra quanto vale hoje.': 'Add each stock purchase and each fixed income investment. Your portfolio adds it all up and shows what it is worth today.',
+'Por onde começar a investir': 'Where to start investing', 'Novo lançamento': 'New entry', 'Tipo de lançamento': 'Entry type',
+'Ações · renda variável': 'Stocks · equities', 'CDB e porquinho · renda fixa': 'CDs and savings · fixed income',
+'Código da ação': 'Ticker', 'Ex.: PETR4': 'E.g. AAPL', 'Cotação atual': 'Current price', 'informe o código': 'enter the ticker', 'buscando...': 'searching...',
+'Data da compra': 'Purchase date', 'Quantidade': 'Shares', 'Preço unitário (R$)': 'Price per share ($)', 'Total da compra': 'Purchase total',
+'Nome': 'Name', 'Ex.: CDB Banco X, porquinho do Nubank': 'E.g. 12-month CD, high-yield savings', 'Data da aplicação': 'Date invested', 'Valor aplicado (R$)': 'Amount invested ($)',
+'Juros': 'Interest', '% do CDI': '% of CDI', '% ao ano (taxa fixa)': '% per year (fixed rate)', 'Quanto do CDI (%)': 'Share of CDI (%)', 'Taxa (% ao ano)': 'Rate (% per year)',
+'Lançar': 'Add', 'Lançamentos': 'Entries', 'Carteira atual': 'Current portfolio',
+'Cotações ao vivo por enquanto só para ações da bolsa brasileira. O valor de hoje das suas ações usa o preço que você pagou.': 'Live quotes are only available for Brazilian stocks for now. Today’s value of your stocks uses the price you paid.',
+'Atualizar cotações': 'Update quotes', 'CDI atual (% ao ano)': 'Current CDI (% per year)', 'Ações': 'Stocks', 'Renda fixa': 'Fixed income', 'Renda variável': 'Equities',
+'Renda fixa x Renda variável': 'Fixed income vs. equities',
+'O valor de hoje da renda fixa é uma estimativa com juros compostos desde a data da aplicação, antes do imposto de renda. Rentabilidade passada não garante rentabilidade futura.':
+  'Today’s value of fixed income is an estimate with compound interest since the date invested, before taxes. Past performance does not guarantee future results.',
+'Preencha o código, a quantidade e o preço unitário.': 'Fill in the ticker, the number of shares and the price per share.',
+'Preencha o valor aplicado e os juros.': 'Fill in the amount invested and the interest rate.', 'Aplicação lançada.': 'Investment added.',
+'Rende {0} ao ano.': 'Earns {0} per year.', 'Compra de {0} {1} lançada.': 'Purchase of {0} {1} added.', '{0} investidos': '{0} invested',
+'Patrimônio hoje': 'Net worth today', 'Ganho total': 'Total gain', 'Perda total': 'Total loss', '1 lançamento': '1 entry', '{0} lançamentos': '{0} entries',
+'Ação': 'Stock', 'Remover lançamento': 'Remove entry', '{0} do CDI': '{0} of CDI', '{0} ao ano': '{0} per year', '{0} a.a.': '{0} p.a.', 'desde {0}': 'since {0}',
+'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>': '<p class="note" style="margin:0">No entries yet. Use the form next to this to add your first purchase or investment.</p>',
+'Qtd': 'Shares', 'Preço médio': 'Avg. price', 'Cotação': 'Price', 'Valor hoje': 'Value today', 'Ganho': 'Gain',
+'<p class="note" style="margin:0">Nenhuma ação lançada.</p>': '<p class="note" style="margin:0">No stocks added.</p>',
+'Aplicação': 'Investment', 'Aplicado': 'Invested',
+'<p class="note" style="margin:0">Nenhuma aplicação em renda fixa lançada.</p>': '<p class="note" style="margin:0">No fixed income investments added.</p>',
+'Renda fixa {0}': 'Fixed income {0}', 'Renda variável {0}': 'Equities {0}',
+'Preço de fechamento de {0}. Confira com o valor que você pagou.': 'Closing price on {0}. Check it against what you paid.',
+
+/* ---------- perfil ---------- */
+'Sua conta, a aparência do site e suas preferências.': 'Your account, the look of the site and your preferences.', 'Conta': 'Account',
+'Escolher foto': 'Choose photo', 'Remover foto': 'Remove photo', 'Como você quer ser chamado': 'What should we call you', 'Seu nome': 'Your name',
+'Enviamos um link para o seu e-mail. Ao abrir o link, você cria a nova senha.': 'We will email you a link. Open it to create your new password.',
+'Enviar link para alterar a senha': 'Send link to change password', 'Excluir conta': 'Delete account',
+'Apaga sua conta e todos os seus dados para sempre. Não dá para desfazer.': 'Deletes your account and all your data forever. This cannot be undone.',
+'Excluir minha conta': 'Delete my account', 'Cancelar': 'Cancel', 'Preferências': 'Preferences', 'País, idioma e moeda': 'Country, language and currency',
+'Muda a língua do app, a moeda e o jeito de escrever números e datas. Os valores que você já lançou não são convertidos.': 'Changes the app language, the currency and how numbers and dates are written. Amounts you already entered are not converted.',
+'Abrir o site em': 'Open the site on', 'Modo discreto: esconder os valores na tela (bom para usar em público)': 'Privacy mode: hide amounts on screen (good for public places)',
+'Seus dados': 'Your data', 'Seu peregrino': 'Your pilgrim', 'Escolha quem sobe a montanha com você na página inicial.': 'Choose who climbs the mountain with you on the home page.',
+'Aparência': 'Appearance', 'Escolha um tema pronto ou monte o seu. A mudança vale na hora e fica salva na sua conta.': 'Pick a ready-made theme or build your own. Changes apply right away and are saved to your account.',
+'Cor principal (faixas e menu)': 'Main color (bands and menu)', 'Fundo': 'Background', 'Destaque (botões e realces)': 'Accent (buttons and highlights)',
+'Conta conectada: seus dados ficam salvos na nuvem.': 'Account connected: your data is saved in the cloud.',
+'Usando sem conta: os dados ficam só neste aparelho.': 'Using without an account: data stays on this device only.',
+'Não foi possível abrir essa imagem. Tente outra (JPG ou PNG).': 'Could not open this image. Try another one (JPG or PNG).',
+'Enviando...': 'Sending...', 'Excluindo...': 'Deleting...', 'Sim, excluir tudo': 'Yes, delete everything',
+'Tem certeza? Sua conta e todos os seus dados serão apagados.': 'Are you sure? Your account and all your data will be deleted.',
+'Não foi possível excluir agora. Tente de novo mais tarde.': 'Could not delete right now. Try again later.',
+'Enviamos um link de confirmação para {0}. Depois de confirmar, entre aqui.': 'We sent a confirmation link to {0}. After confirming, sign in here.',
+'Se existir uma conta com {0}, enviamos um link para criar uma nova senha.': 'If there is an account for {0}, we sent a link to create a new password.',
+'Pronto. Enviamos o link para {0}. Abra o e-mail neste aparelho para criar a nova senha.': 'Done. We sent the link to {0}. Open the email on this device to create your new password.',
+/* temas */
+'Claro': 'Light', 'Padrão do site': 'Site default', 'Escuro': 'Dark', 'Fundo escuro para a noite': 'Dark background for nighttime', 'Automático': 'Automatic',
+'Segue o claro/escuro do aparelho': 'Follows your device light/dark setting', 'Oceano': 'Ocean', 'Azul profundo': 'Deep blue', 'Vinho': 'Wine', 'Bordô elegante': 'Elegant burgundy',
+'Terra': 'Earth', 'Marrom e mostarda': 'Brown and mustard', 'Grafite': 'Graphite', 'Cinza escuro e laranja': 'Dark gray and orange', 'Você escolhe as cores': 'You pick the colors',
+'Outra cor': 'Another color',
+/* peregrino */
+'Prévia do seu peregrino': 'Preview of your pilgrim', 'Personagem': 'Character', 'Homem': 'Man', 'Mulher': 'Woman', 'Tigre': 'Tiger', 'Urso': 'Bear', 'Raposa': 'Fox',
+'Coruja': 'Owl', 'Cachorro': 'Dog', 'Gato': 'Cat', 'Leão': 'Lion', 'Tom de pele': 'Skin tone', 'Cabelo': 'Hair', 'Curto': 'Short', 'Longo': 'Long', 'Preso': 'Tied up',
+'Careca': 'Bald', 'Cor do cabelo': 'Hair color', 'Pelagem': 'Fur', 'Cor da roupa': 'Outfit color', 'Acessórios': 'Accessories', 'Cajado': 'Staff', 'Mochila': 'Backpack', 'Chapéu': 'Hat',
+'✓ Cajado': '✓ Staff', '✓ Mochila': '✓ Backpack', '✓ Chapéu': '✓ Hat',
+
+/* ---------- rodapé, avisos, instalar ---------- */
+'Conteúdo do Peregrino': 'Peregrino articles', 'Privacidade': 'Privacy', 'Instalar app': 'Install app', 'Apagar tudo': 'Delete everything',
+'Confirmar: apagar tudo': 'Confirm: delete everything', 'Tudo apagado.': 'Everything deleted.',
+'Não foi possível gerar o arquivo. Tente de novo.': 'Could not create the file. Please try again.',
+'Instalar o app': 'Install the app', 'Fica na tela inicial, abre em tela cheia e usa a mesma conta do site.': 'It sits on your home screen, opens full screen and uses the same account as the site.',
+'No iPhone ou iPad (Safari)': 'On iPhone or iPad (Safari)', 'Toque no botão Compartilhar (o quadrado com a seta para cima).': 'Tap the Share button (the square with the arrow pointing up).',
+'Escolha': 'Choose', 'Adicionar à Tela de Início': 'Add to Home Screen', 'Toque em': 'Tap', 'Adicionar': 'Add', 'No Android (Chrome)': 'On Android (Chrome)',
+'Toque nos três pontinhos no canto de cima.': 'Tap the three dots in the top corner.', 'Adicionar à tela inicial': 'Add to Home screen', 'Confirme em': 'Confirm with',
+'Instalar': 'Install', 'No computador (Chrome ou Edge)': 'On a computer (Chrome or Edge)', 'Clique no ícone de instalar na barra de endereço, à direita.': 'Click the install icon on the right side of the address bar.',
+'Seus dados continuam guardados na sua conta: o que você lança no app aparece no site, e o contrário também.': 'Your data stays in your account: what you add in the app shows up on the site, and the other way around.',
+'Entendi': 'Got it',
+
+/* ---------- tour e dicas ---------- */
+'Pular': 'Skip', 'Voltar': 'Back', 'Próximo': 'Next', 'Começar a usar': 'Get started', 'Boas-vindas': 'Welcome', 'Passo {0} de {1}': 'Step {0} of {1}',
+'Comece pelo Orçamento': 'Start with the Budget',
+'Aqui você lança quanto ganha no mês e vê quanto pode ir para cada parte: contas fixas, metas, prazeres e as outras.': 'Here you add what you earn each month and see how much can go to each part: fixed bills, goals, fun and the rest.',
+'Anote os gastos conversando': 'Log spending by chatting',
+'Na aba Gastos, escreva o que gastou como numa mensagem, por exemplo “mercado 80” ou “uber 23,50 ontem”. O app entende e anota na hora.': 'In the Spending tab, type what you spent like a text message, for example “groceries 80” or “uber 23.50 yesterday”. The app understands it and logs it right away.',
+'Monte sua reserva de emergência': 'Build your emergency fund',
+'Diga quanto custa seu mês essencial e quanto já tem guardado. O app mostra a meta e em quanto tempo você chega lá.': 'Enter what your essential month costs and how much you have saved. The app shows your target and how long it will take to get there.',
+'Mande sugestões e problemas': 'Send ideas and problems',
+'Achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.': 'Found a bug or have an idea? Tap this button and tell me. I read every message.',
+'Pronto, é só começar': 'All set, just get started',
+'Para ver este tutorial de novo, use o botão “Ver o tutorial” no Início ou toque na sua foto aqui em cima.': 'To see this tutorial again, use the “Watch the tutorial” button on Home or tap your photo up here.',
+'Comece adicionando sua renda em <b>Receitas</b>. O valor de cada categoria aparece sozinho.': 'Start by adding your income under <b>Income</b>. Each category amount fills in on its own.',
+'Toque em <b>Começar em branco</b> e depois lance sua renda. O valor de cada categoria aparece sozinho.': 'Tap <b>Start from scratch</b> and then add your income. Each category amount fills in on its own.',
+'Escreva no chat o que você gastou, como numa mensagem: “mercado 80”.': 'Type what you spent in the chat, like a text message: “groceries 80”.',
+'Escolha seu perfil de renda e diga quanto já tem guardado. A meta é calculada para você.': 'Pick your income type and enter how much you have saved. Your target is calculated for you.',
+'Lance sua primeira compra de ação ou aplicação em <b>Novo lançamento</b>.': 'Add your first stock purchase or investment under <b>New entry</b>.',
+'Toque em <b>+ Nova meta</b> e diga quanto quer juntar e até quando.': 'Tap <b>+ New goal</b> and enter how much you want to save and by when.',
+'Não tem dívidas? Ótimo, pode pular esta aba. Se tem, cadastre cada uma para ver a melhor ordem de pagar.': 'No debts? Great, you can skip this tab. If you have some, add each one to see the best order to pay them off.',
+
+/* ---------- arquivos Excel e PDF ---------- */
+'Resumo': 'Summary', 'Indicador': 'Indicator', 'Item': 'Item', 'Despesas planejadas': 'Planned expenses', 'Taxa de poupança (%)': 'Savings rate (%)', 'Gastos registrados': 'Logged spending',
+'Total em dívidas': 'Total debt', 'Reserva guardada': 'Emergency fund saved', 'Sem previsão': 'No estimate', 'Aporte mensal': 'Monthly contribution', 'Progresso (%)': 'Progress (%)',
+'Falta': 'To go', 'Tipo': 'Type', 'Receita': 'Income', 'Despesa': 'Expense', 'Data': 'Date', 'Valor (R$)': 'Amount ($)', 'Saldo (R$)': 'Balance ($)', 'Juros (% a.m.)': 'Interest (% per month)',
+'Parcela (R$)': 'Payment ($)', 'Quitação prevista': 'Expected payoff', 'Valor (R$) ': 'Amount ($)', 'Guardado (R$)': 'Saved ($)', 'Falta (R$)': 'To go ($)', 'Aporte mensal (R$)': 'Monthly saving ($)',
+'Gerado em': 'Created on', 'Receitas (R$)': 'Income ($)', 'Planejado (R$)': 'Planned ($)', 'Gasto real (R$)': 'Actual spending ($)', 'Sobra real (R$)': 'Actual left over ($)',
+'Ativo': 'Asset', 'Juros / tipo': 'Interest / type', 'Classe': 'Class', 'Preço médio (R$)': 'Avg. price ($)', 'Cotação (R$)': 'Price ($)', 'Aplicado (R$)': 'Invested ($)',
+'Valor hoje (R$)': 'Value today ($)', 'Preço unitário (R$) ': 'Price per share ($)', 'Total (R$)': 'Total ($)', 'Nada cadastrado': 'Nothing added', 'Sobra real': 'Actual left over',
+'Receitas do mês ': 'Income this month', '{0} da receita': '{0} of income', 'Referência: {0}  ·  gerado em {1}': 'Month: {0}  ·  created on {1}',
+'Orçamento de {0}': '{0} budget', 'Gastos de {0}': '{0} spending', 'Dívidas em {0}': 'Debts in {0}', 'Página {0} de {1}': 'Page {0} of {1}', 'Valor ': 'Amount',
+
+/* ---------- bolha de sugestões (feedback.js) ---------- */
+'Sugestões, ideias e bugs': 'Ideas, suggestions and bugs', 'Enviar sugestão, ideia ou problema': 'Send a suggestion, idea or problem', 'Ajude a melhorar o app': 'Help improve the app',
+'Conte o que você achou. Eu leio todas as mensagens.': 'Tell me what you think. I read every message.', 'Fechar': 'Close', 'O que você quer enviar?': 'What do you want to send?',
+'Sugestão': 'Suggestion', 'Ideia': 'Idea', 'Problema / bug': 'Problem / bug', 'Sua mensagem': 'Your message', 'Descreva o problema': 'Describe the problem', 'Escreva aqui': 'Write here',
+'O que poderia ficar melhor?': 'What could be better?', 'Qual ideia você tem para o app?': 'What idea do you have for the app?',
+'O que aconteceu? O que você estava fazendo quando deu o problema?': 'What happened? What were you doing when the problem appeared?',
+'Contato (opcional)': 'Contact (optional)', 'E-mail ou @ do Instagram': 'Email or Instagram @', 'Só se quiser que eu responda.': 'Only if you want a reply.',
+'Junto vão a página aberta e o tipo de aparelho e navegador, para ajudar a achar problemas. Veja a': 'The open page and your device and browser type are sent along to help find problems. See the',
+'Enviando…': 'Sending…', 'Escreva um pouco mais antes de enviar.': 'Write a little more before sending.', 'Espere alguns segundos antes de enviar outra mensagem.': 'Wait a few seconds before sending another message.',
+'Você já enviou muitas mensagens hoje. Tente de novo amanhã.': 'You have sent many messages today. Try again tomorrow.',
+'Sem internet agora. Tente de novo quando conectar.': 'No internet right now. Try again when you are connected.', 'Não foi possível enviar. Tente de novo em instantes.': 'Could not send. Try again in a moment.',
+'Obrigado!': 'Thank you!', 'Sua mensagem foi enviada.': 'Your message was sent.', 'Não preencha': 'Do not fill in'
+};
+
+/* Textos que o app põe como HTML (<p class="note">...</p>) também valem quando aparecem soltos na página. */
+(function () { var k, m, v; for (k in EN) { m = /^<(\w+)[^>]*>([^<]*)<\/\1>$/.exec(k); if (m && !EN[m[2]]) { v = /^<(\w+)[^>]*>([^<]*)<\/\1>$/.exec(EN[k]); if (v) EN[m[2]] = v[2]; } } })();
+EN['As ações usam a cotação do dia (atraso de até 30 minutos).'] = 'Stocks use today’s price (up to 30 minutes delayed).';
+var D = LOC.en ? EN : null;
+function fill(tpl, a) { return tpl.replace(/\{(\d+)\}/g, function (m, i) { return a[+i] != null ? a[+i] : ''; }); }
+/* Texto exato: devolve a tradução (mantendo os espaços das pontas) ou o próprio texto. */
+function T(s) {
+  if (!D || typeof s !== 'string') return s;
+  var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), v = D[m[2]];
+  if (v == null && m[2].indexOf(' ') >= 0) v = D[m[2].replace(/ /g, ' ')];
+  return v == null ? s : m[1] + v + m[3];
+}
+/* Frases com valores: tl`Sobram ${x} este mês` procura a chave "Sobram {0} este mês". */
+function tl(strs) {
+  var a = [].slice.call(arguments, 1), k = '', i;
+  if (D) { for (i = 0; i < strs.length; i++) { k += strs[i]; if (i < a.length) k += '{' + i + '}'; } if (D[k] != null) return fill(D[k], a); }
+  for (k = '', i = 0; i < strs.length; i++) { k += strs[i]; if (i < a.length) k += a[i]; }
+  return k;
+}
+window.T = T; window.t = tl;
+if (!D) return;
+
+/* Observador: traduz os textos fixos assim que aparecem na página. */
+var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+function fora(el) { return el.nodeName === 'SCRIPT' || el.nodeName === 'STYLE' || el.nodeName === 'TEXTAREA' || el.getAttribute('translate') === 'no'; }
+function dentroDeFora(el) { for (; el && el.nodeType === 1; el = el.parentNode) if (fora(el)) return true; return false; }
+function attrs(el) { for (var i = 0; i < ATTRS.length; i++) { var v = el.getAttribute(ATTRS[i]); if (v) { var w = T(v); if (w !== v) el.setAttribute(ATTRS[i], w); } } }
+function texto(n) { var v = T(n.data); if (v !== n.data) n.data = v; }
+function arvore(root) {
+  if (root.nodeType === 3) { if (!dentroDeFora(root.parentNode)) texto(root); return; }
+  if (root.nodeType !== 1 || dentroDeFora(root)) return;
+  attrs(root);
+  var w = document.createTreeWalker(root, 5, { acceptNode: function (n) { return n.nodeType === 1 && fora(n) ? 2 : 1; } }), n;
+  while ((n = w.nextNode())) { if (n.nodeType === 3) texto(n); else attrs(n); }
+}
+new MutationObserver(function (ms) {
+  for (var i = 0; i < ms.length; i++) {
+    var m = ms[i];
+    if (m.type === 'childList') { for (var j = 0; j < m.addedNodes.length; j++) arvore(m.addedNodes[j]); }
+    else if (m.type === 'characterData') { if (!dentroDeFora(m.target.parentNode)) texto(m.target); }
+    else if (m.type === 'attributes' && !dentroDeFora(m.target)) { var v = m.target.getAttribute(m.attributeName); if (v) { var w = T(v); if (w !== v) m.target.setAttribute(m.attributeName, w); } }
+  }
+}).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+document.addEventListener('DOMContentLoaded', function () { arvore(document.documentElement); });
+})();
