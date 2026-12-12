@@ -100,7 +100,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .tile em{font-style:normal;font-size:15px;color:var(--mut)}
 .tile i{font-style:normal;font-weight:600;color:var(--pine2);margin-top:4px}
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:24px}
-.sec-head p{color:var(--mut);max-width:62ch;margin-top:8px}
+.sec-head p{color:var(--mut);max-width:62ch;margin-top:8px}.sec-head p a{color:var(--pine2);font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
 .box{background:var(--card);border-radius:16px;padding:clamp(14px,2vw,22px)}
 .box h3{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -336,7 +336,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino Investidor</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#dividas">Dívidas</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#dividas">Dívidas</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="conteudo/">Conteúdo</a>
   </nav>
   <div class="who" id="who" hidden>
     <button id="avBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu do perfil"><span class="av" id="avI">?</span></button>
@@ -369,6 +369,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
     <div class="or">ou</div>
     <button class="lnk" id="aAnon" style="justify-self:center">Usar sem conta (os dados ficam só neste aparelho)</button>
     <p class="note" style="margin:0;text-align:center">Ao criar a conta você concorda com a <a href="privacidade.html">política de privacidade</a>.</p>
+    <p class="note" style="margin:0;text-align:center"><a href="conteudo/">Leia os artigos do Peregrino</a> sobre orçamento, dívidas, reserva e investimentos.</p>
   </div></div>
 </section>
 
@@ -417,7 +418,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 
 <!-- ORÇAMENTO -->
 <section data-page="orcamento" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2 id="hBud">Orçamento do mês</h2><p>O plano do mês: lance o que entra e defina quanto da receita vai para cada uma das seis categorias. O valor de cada categoria é calculado pelo percentual.</p></div></div>
+  <div class="sec-head"><div><h2 id="hBud">Orçamento do mês</h2><p>O plano do mês: lance o que entra e defina quanto da receita vai para cada uma das seis categorias. O valor de cada categoria é calculado pelo percentual. <a href="conteudo/como-dividir-o-orcamento.html">Entenda as seis categorias</a>.</p></div></div>
   <div class="box empty" id="budEmpty" hidden></div>
   <div id="budBody">
   <div class="grid2">
@@ -449,7 +450,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 
 <!-- DÍVIDAS -->
 <section data-page="dividas" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2 id="hDebt">Controle de dívidas</h2><p>Liste cada dívida com saldo, juros e parcela. O plano mostra a ordem de quitação e quando você fica livre.</p></div><button class="pri" id="addDebt">+ Nova dívida</button></div>
+  <div class="sec-head"><div><h2 id="hDebt">Controle de dívidas</h2><p>Liste cada dívida com saldo, juros e parcela. O plano mostra a ordem de quitação e quando você fica livre. <a href="conteudo/como-sair-das-dividas.html">Como sair das dívidas</a>.</p></div><button class="pri" id="addDebt">+ Nova dívida</button></div>
   <div class="box empty" id="debtEmpty" hidden></div>
   <div id="debtBody">
   <div class="cards" id="debts"></div>
@@ -470,7 +471,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 
 <!-- RESERVA -->
 <section data-page="reserva" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2 id="hRes">Reserva de emergência</h2><p>Dinheiro guardado em aplicação segura e de resgate rápido, para atravessar imprevistos sem dívida.</p></div></div>
+  <div class="sec-head"><div><h2 id="hRes">Reserva de emergência</h2><p>Dinheiro guardado em aplicação segura e de resgate rápido, para atravessar imprevistos sem dívida. <a href="conteudo/reserva-de-emergencia.html">Quanto guardar e onde deixar</a>.</p></div></div>
   <div class="grid2">
     <div class="fields">
       <label>Seu perfil de renda<select id="rProf"><option value="3">Servidor público, renda estável (3 meses)</option><option value="6">CLT (6 meses)</option><option value="12">Autônomo ou empresário (12 meses)</option><option value="0">Personalizado</option></select></label>
@@ -525,7 +526,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 
 <!-- INVESTIMENTOS -->
 <section data-page="investimentos" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2 id="hInv">Investimentos</h2><p>Lance cada compra de ação e cada aplicação em renda fixa. A carteira atual soma tudo e mostra quanto vale hoje.</p></div></div>
+  <div class="sec-head"><div><h2 id="hInv">Investimentos</h2><p>Lance cada compra de ação e cada aplicação em renda fixa. A carteira atual soma tudo e mostra quanto vale hoje. <a href="conteudo/primeiros-investimentos.html">Por onde começar a investir</a>.</p></div></div>
   <div class="ikpis" id="iKpis"></div>
   <div class="grid2 inv2">
     <div class="box nl"><h3>Novo lançamento</h3>
@@ -573,7 +574,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 </main>
 
 <footer class="band"><div class="wrap">
-  <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
+  <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> · <a href="conteudo/" style="color:#fff">Conteúdo do Peregrino</a> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
   <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button id="instF" class="inst-only">Instalar app</button><button id="wipe">Apagar tudo</button></span>
 </div></footer>
 <div id="toast" hidden><span id="tMsg"></span><button id="undo">Desfazer</button></div>

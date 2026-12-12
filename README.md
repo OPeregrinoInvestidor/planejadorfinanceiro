@@ -33,3 +33,24 @@ O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
 - Título, descrição, imagem de compartilhamento (`icons/og-image.png`, 1200×630) e dados estruturados ficam no `<head>` de `index.html`.
 - `sitemap.xml` lista as páginas; envie pelo Google Search Console. Ao criar uma página nova, inclua-a lá.
 - `robots.txt` só é lido pelo Google na raiz do domínio, então hoje vale apenas se o site ganhar domínio próprio.
+
+## Conteúdo do Peregrino (artigos)
+
+Os artigos ficam na pasta `conteudo/`, cada um em sua própria página (bom para o Google):
+
+- `conteudo/index.html`: a lista de artigos.
+- `conteudo/estilo.css`: o visual de todas as páginas de conteúdo.
+- `conteudo/modelo-de-artigo.html`: o modelo para criar artigos novos.
+
+O app tem links para o conteúdo no menu ("Conteúdo"), no rodapé, na tela de entrar e no topo das páginas Orçamento, Dívidas, Reserva e Investimentos.
+
+### Como publicar um artigo novo (dá para fazer pelo próprio site do GitHub)
+
+1. **Crie a página.** Abra `conteudo/modelo-de-artigo.html`, copie todo o conteúdo e crie um arquivo novo em `conteudo/` com um nome curto, sem acentos e com hífens, por exemplo `conteudo/como-economizar-no-mercado.html`. Cole o modelo.
+2. **Preencha.** Troque tudo o que está em MAIÚSCULAS: título (aparece em 5 lugares), resumo, nome do arquivo (no endereço), data no formato AAAA-MM-DD, tema e tempo de leitura. Escreva o texto entre as marcas "TEXTO DO ARTIGO" e "FIM DO TEXTO DO ARTIGO". **Apague a linha `<meta name="robots" content="noindex">`**, senão o Google não mostra a página.
+3. **Coloque na lista.** Em `conteudo/index.html`, copie um bloco `<li>...</li>` dos cartões e troque o link, o tema, o título e o resumo. Se quiser, adicione o artigo novo também na lista "Continue lendo" dos outros artigos.
+4. **Avise o Google.** Em `sitemap.xml`, copie uma linha `<url>...</url>` de um artigo e troque o endereço e a data.
+
+Depois de salvar (commit), o GitHub Pages publica em um ou dois minutos.
+
+Dicas: escreva o título como a pessoa pesquisaria no Google ("como sair das dívidas", e não "Saindo do vermelho"); mantenha o aviso de que o conteúdo é educativo; não indique produtos ou instituições específicas.
