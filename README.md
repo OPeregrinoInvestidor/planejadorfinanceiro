@@ -17,3 +17,13 @@ A chave do Supabase no código é a chave pública (publishable), feita para fic
 Rode `supabase/schema.sql` uma vez no SQL Editor do Supabase. Ele cria a tabela, as regras de acesso e a função de excluir conta.
 
 Política de privacidade: `privacidade.html`.
+
+## App instalável (PWA)
+
+O site também funciona como app: no celular, "Adicionar à tela inicial" (iPhone) ou "Instalar app" (Android/Chrome). Arquivos:
+
+- `manifest.webmanifest`: nome, cores e ícones do app.
+- `icons/`: ícones gerados a partir de `icons/icon.svg` e `icons/maskable.svg`.
+- `sw.js`: guarda só os arquivos do próprio site para abrir rápido e sem internet. Não guarda nada do Supabase nem de outros endereços, então os dados de uma conta nunca ficam no cache. Ao mudar bibliotecas ou ícones, aumente `VERSAO` em `sw.js`.
+
+O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
