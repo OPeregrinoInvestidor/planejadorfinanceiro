@@ -42,3 +42,17 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 footer{background:var(--pine);color:#cfe7e4;font-size:14px;padding:22px max(5vw,16px)}
 footer .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:#fff}
+/* Redes sociais (Instagram e YouTube) */
+.top nav{align-items:center}
+.redes{display:flex;gap:6px;align-items:center}
+.redes a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;opacity:1!important}
+.redes a:hover{background:color-mix(in srgb,var(--pine),#fff 15%)}
+.redes svg{width:22px;height:22px}
+.siga{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:18px 22px;margin:22px 0 4px}
+.siga p{margin:0;flex:1 1 280px}
+.siga-bt{display:flex;gap:8px;flex-wrap:wrap}
+.bt{display:inline-flex;gap:8px;align-items:center;text-decoration:none;font-weight:700;border-radius:99px;padding:10px 16px;color:#fff!important}
+.bt svg{width:22px;height:22px}
+.bt.ig{background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)}
+.bt.yt{background:#e62117}
+.bt.yt svg path{fill:#e62117}
