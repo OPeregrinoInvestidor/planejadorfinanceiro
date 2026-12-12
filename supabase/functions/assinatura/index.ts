@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
   const { data: u } = await db.auth.getUser(jwt);
   const user = u?.user;
   if (!user) return resp({ erro: "Entre na sua conta." }, 401);
-  const { acao, periodo } = await req.json().catch(() => ({}));
+  const { acao, periodo, email } = await req.json().catch(() => ({}));
   try {
     if (acao === "assinar") {
       const p = periodo === "mes" ? "mes" : "ano";
@@ -76,7 +76,8 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           reason: p === "ano" ? "Peregrino+ anual" : "Peregrino+ mensal",
           external_reference: user.id,
-          payer_email: user.email,
+          // E-mail da conta no Mercado Pago (a pessoa pode digitar outro no site); se não vier, usa o da conta do Peregrino.
+          payer_email: typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email.slice(0, 200) : user.email,
           back_url: SITE + "?assinatura=ok#planos",
           status: "pending",
           auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECOS[p], currency_id: "BRL" },

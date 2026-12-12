@@ -17,6 +17,8 @@ A estrutura já está pronta para, quando você quiser, ligar a cobrança mudand
 
 Abra o site com `?planos=gratis` no fim do endereço (por exemplo `.../planejadorfinanceiro/?planos=gratis`). Seu navegador passa a simular uma conta no Grátis, com os cadeados. Use `?planos=plus` para simular um assinante e `?planos=off` para voltar ao normal. Isso só muda o seu navegador.
 
+Para testar o pagamento de verdade antes de ligar para todos, use `?planos=real`: a cobrança liga só no seu navegador, com o Mercado Pago de verdade (use o Access Token de teste e uma conta de comprador de teste). `?planos=off` desliga.
+
 ## Passo a passo para ligar a cobrança
 
 ### 1. No Mercado Pago
@@ -65,7 +67,7 @@ Em `index.html`, mude `const COBRANCA_ATIVA=false;` para `true`, escolha em `MOD
 
 ## Bom saber
 
-- O e-mail da conta do Peregrino é enviado ao Mercado Pago como e-mail de quem paga. O Mercado Pago pode recusar o pagamento se a pessoa pagar logada com outro e-mail.
+- Antes de assinar, a pessoa confirma o e-mail da conta dela no Mercado Pago (vem preenchido com o e-mail do Peregrino). O Mercado Pago pode recusar o pagamento se ela pagar logada com outro e-mail.
 - A assinatura no Mercado Pago é no cartão de crédito. Pix não serve para cobrança recorrente automática.
 - Depois de cancelar, a pessoa continua com o Peregrino+ até o fim do período já pago. Se uma renovação falhar, há 3 dias de folga antes de voltar para o Grátis.
 - Antes de cobrar de verdade, atualize a política de privacidade (dados enviados ao Mercado Pago) e crie os termos de uso com as regras de cancelamento e reembolso. Pelo Código de Defesa do Consumidor, compras pela internet têm 7 dias de arrependimento.

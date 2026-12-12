@@ -784,6 +784,7 @@ body.locked .lat{display:none!important}
         <button type="button" id="plAvisar">Quero ser avisado</button>
         <p class="note" id="plMsg" role="status" style="margin:0"></p>
       </div>
+      <label id="plMpBox" hidden style="color:#fff">E-mail da sua conta no Mercado Pago<input type="email" id="plMpEmail" autocomplete="email"><small style="display:block;font-weight:400">Use o mesmo e-mail com que você entra no Mercado Pago, senão o pagamento pode ser recusado.</small></label>
       <button type="button" class="btn-plus" id="plAssinar" hidden>Assinar o Peregrino+</button>
       <div id="plCancelBox" hidden><button type="button" id="plCancel" style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">Cancelar assinatura</button></div>
       <p class="note" id="plPlusMsg" role="status" style="margin:0"></p>
@@ -791,7 +792,7 @@ body.locked .lat{display:none!important}
   </div>
   <div class="pfaq">
     <div><b>E os meus dados?</b><span>Nada se perde. Se um módulo não estiver no seu plano, os dados dele ficam guardados e voltam a aparecer quando você assinar.</span></div>
-    <div><b>Já posso assinar?</b><span>Ainda não. Por enquanto ninguém é cobrado. Deixe seu e-mail e avisamos quando abrir.</span></div>
+    <div id="plFaqBreve"><b>Já posso assinar?</b><span>Ainda não. Por enquanto ninguém é cobrado. Deixe seu e-mail e avisamos quando abrir.</span></div>
     <div><b>Como vai ser o pagamento?</b><span>No cartão de crédito, pelo Mercado Pago, todo mês ou uma vez por ano. O Peregrino não vê nem guarda os dados do seu cartão.</span></div>
     <div><b>Posso cancelar?</b><span>Quando quiser, aqui mesmo ou no app do Mercado Pago. Você continua com o Peregrino+ até o fim do período pago e depois volta para o Grátis, sem perder seus dados.</span></div>
   </div>
@@ -1859,14 +1860,17 @@ const PAGAMENTO={BR:'mercadopago',US:null};
 /* Preços por país, na moeda de cada um. Os preços do Brasil também estão em supabase/functions/assinatura/index.ts: mude nos dois. */
 const PRECOS={BR:{mes:14.90,ano:119},US:{mes:2.99,ano:24}};
 const PLANO_NOME={gratis:'Grátis',plus:'Peregrino+'};
-let PL_TESTE=null;try{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}catch(e){}
-const cobrando=()=>COBRANCA_ATIVA||!!PL_TESTE;
+let PL_TESTE=null;try{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}catch(e){}
+/* ?planos=real liga a cobrança de verdade só neste navegador, para testar o pagamento antes de ligar para todos. */
+const PL_REAL=PL_TESTE==='real';if(PL_REAL)PL_TESTE=null;
+const COBRA=COBRANCA_ATIVA||PL_REAL;
+const cobrando=()=>COBRA||!!PL_TESTE;
 let ASS={uid:null,plano:'gratis'},plPer='ano';
-function planoAtual(){if(PL_TESTE)return PL_TESTE;return COBRANCA_ATIVA&&user&&ASS.uid===user.id?ASS.plano:'gratis'}
+function planoAtual(){if(PL_TESTE)return PL_TESTE;return COBRA&&user&&ASS.uid===user.id?ASS.plano:'gratis'}
 /* temRecurso('investimentos') diz se a pessoa pode usar o módulo. Com a cobrança desligada, sempre true. */
 function temRecurso(k){return !cobrando()||!MODULOS[k]||MODULOS[k][0]==='gratis'||planoAtual()==='plus'}
 async function carregarAssinatura(){
-  if(!COBRANCA_ATIVA||PL_TESTE||!sb||!user||ASS.uid===user.id)return;
+  if(!COBRA||PL_TESTE||!sb||!user||ASS.uid===user.id)return;
   try{const{data,error}=await sb.from('assinaturas').select('plano,status,valido_ate').eq('user_id',user.id).maybeSingle();if(error)throw error;
     /* Vale o Peregrino+ até o fim do período pago, mesmo depois de cancelar. */
     const ok=data&&data.plano==='plus'&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
@@ -1889,15 +1893,16 @@ function renderPlanos(){
   if(plPer==='ano'){$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.ano))}<small> ${esc(T('por ano'))}</small>`;
     $('#plPlusSub').textContent=tl`Dá ${precoFmt(Math.floor(pr.ano/12*100)/100)} por mês. Economia de ${Math.round((1-pr.ano/(pr.mes*12))*100)}% sobre o mensal.`}
   else{$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.mes))}<small> ${esc(T('por mês'))}</small>`;$('#plPlusSub').textContent=T('Cancele quando quiser.')}
-  const aberto=COBRANCA_ATIVA&&!PL_TESTE&&!!PAGAMENTO[LOC.pais];
+  const aberto=COBRA&&!PL_TESTE&&!!PAGAMENTO[LOC.pais];
   $('#plPlusSelo').textContent=cur==='plus'?T('Seu plano'):aberto?T('Novo'):T('Em breve');
   const ab=$('#plAssinar');ab.hidden=!aberto||cur==='plus';ab.textContent=T(user?'Assinar o Peregrino+':'Entre na sua conta para assinar');
-  $('#plAviso').hidden=aberto||cur==='plus';
-  $('#plCancelBox').hidden=!(COBRANCA_ATIVA&&cur==='plus'&&ASS.status==='authorized');
+  $('#plAviso').hidden=aberto||cur==='plus';$('#plFaqBreve').hidden=aberto;
+  $('#plMpBox').hidden=!aberto||cur==='plus'||!user;if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
+  $('#plCancelBox').hidden=!(COBRA&&cur==='plus'&&ASS.status==='authorized');
   if(!$('#plEmail').value&&user)$('#plEmail').value=user.email||'';
   try{if(localStorage.getItem('pi-plus-aviso'))$('#plMsg').textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}catch(e){}
   /* Voltando do Mercado Pago (?assinatura=ok): confere a assinatura na hora, sem esperar o aviso do Mercado Pago. */
-  if(COBRANCA_ATIVA&&user&&!renderPlanos.conf&&/[?&]assinatura=ok/.test(location.search)){renderPlanos.conf=1;$('#plPlusMsg').textContent=T('Conferindo seu pagamento...');
+  if(COBRA&&user&&!renderPlanos.conf&&/[?&]assinatura=ok/.test(location.search)){renderPlanos.conf=1;$('#plPlusMsg').textContent=T('Conferindo seu pagamento...');
     chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;history.replaceState(null,'',location.pathname+location.hash);$('#plPlusMsg').textContent='';return carregarAssinatura()}).then(()=>renderPlanos());return}
   carregarAssinatura();
 }
@@ -1911,7 +1916,8 @@ async function chamarAssinatura(corpo){const{data}=await sb.auth.getSession(),tk
 $('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
   if(!user){try{localStorage.removeItem('pi-anon')}catch(e){}location.reload();return}
   $('#plAssinar').disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
-  try{const j=await chamarAssinatura({acao:'assinar',periodo:plPer});if(!j.link)throw 0;location.href=j.link}
+  try{const em=$('#plMpEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plAssinar').disabled=false;$('#plMpEmail').focus();return}
+  const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;location.href=j.link}
   catch(e){m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.');$('#plAssinar').disabled=false}});
 $('#plCancel').addEventListener('click',async()=>{const b=$('#plCancel'),m=$('#plPlusMsg');
   if(!b.dataset.ok){b.dataset.ok='1';b.textContent=T('Toque de novo para confirmar');setTimeout(()=>{delete b.dataset.ok;b.textContent=T('Cancelar assinatura')},5000);return}
