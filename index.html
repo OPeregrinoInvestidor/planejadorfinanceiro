@@ -278,6 +278,66 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .ctab td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ctab th:first-child,.ctab td:first-child{text-align:left}
 .ctab tfoot td{font-weight:800;border-bottom:0}
+/* Investimentos: cores por tipo (as mesmas nos cartões, gráficos e etiquetas). Paleta validada para daltonismo no claro e no escuro. */
+:root{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--cx:light-dark(#9aa6a4,#5d6e6b);
+--t-rf:var(--c1);--t-br:var(--c2);--t-fii:var(--c3);--t-us:var(--c7);--up:light-dark(#1a8a4a,#5fd38d)}
+:root:not([data-pais=BR]){--t-us:var(--c2)}
+.ihero{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr)) minmax(0,1.35fr);gap:clamp(12px,1.6vw,18px);margin-bottom:clamp(16px,2.4vw,24px)}
+.ic{background:var(--card);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.ic .h{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--mut)}
+.ic .h svg{width:36px;height:36px;padding:8px;border-radius:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic .v{font-size:clamp(24px,2.3vw,30px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:6px;white-space:nowrap}
+.ic .s{font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ic .s b{color:var(--ink);font-weight:700}
+.ic .meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}.ic .meter i{display:block;height:100%;border-radius:99px}
+.ic.tot{background:linear-gradient(140deg,var(--pine) 0%,var(--pine2) 100%);color:var(--on);border-color:transparent}
+.ic.tot .h{color:var(--on2)}.ic.tot .h svg{background:color-mix(in srgb,var(--sun) 22%,transparent);color:var(--sun)}
+.ic.tot .v{font-size:clamp(28px,2.9vw,38px)}.ic.tot .s{color:var(--on3)}.ic.tot .s b{color:var(--on)}
+.ic.tot .mtn{position:absolute;right:14px;top:14px;width:62px;opacity:.9}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.up{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}.pill.dn{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.ic.tot .pill.up{background:color-mix(in srgb,#5fd38d 22%,transparent);color:#8fe8b1}.ic.tot .pill.dn{background:color-mix(in srgb,#ff8a80 22%,transparent);color:#ffb4ad}
+.ic .row2{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}.ic .row2>div{display:grid;gap:2px}
+.ic.gn .v.up{color:var(--up)}.ic.gn .v.dn{color:var(--red)}
+.rt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.rt>div{display:grid;gap:3px;align-content:start}.rt small{font-size:12.5px;color:var(--mut);font-weight:600}
+.rt svg{width:100%;height:30px;overflow:visible}
+.ichart{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(12px,1.6vw,18px);margin-bottom:clamp(24px,3.4vw,40px)}
+.ichart .box{border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column}
+.bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.bh h3{margin:0}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+.seg button{min-height:32px;padding:0 12px;border:0;border-radius:99px;background:none;font-size:13.5px;color:var(--mut)}
+.seg button.on{background:var(--pine2);color:var(--on)}
+.evo{position:relative;flex:1;min-height:240px}.evo svg{display:block;width:100%;height:100%;overflow:visible}
+.evo .gl{stroke:var(--line);stroke-width:1}.evo .ax{fill:var(--mut);font-size:11.5px;font-variant-numeric:tabular-nums}
+.evo .ar{fill:url(#evG)}.evo .pl{fill:none;stroke:var(--c1);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.evo .apl{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:5 5;stroke-linejoin:round}
+.evo .dt{fill:var(--c1);stroke:var(--card);stroke-width:2}.evo .hv{fill:transparent;cursor:crosshair}
+.evo .cr{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
+.ileg .ln{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--c1);vertical-align:middle;margin-right:6px}
+.ileg .ln.ap{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 9px)}
+.ttip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.14);white-space:nowrap;font-variant-numeric:tabular-nums;z-index:2;transform:translate(-50%,calc(-100% - 10px))}
+.ttip b{display:block;margin-bottom:2px}.ttip span{display:flex;justify-content:space-between;gap:14px;color:var(--mut)}.ttip span em{font-style:normal;color:var(--ink);font-weight:700}
+.don{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:18px;align-items:center;flex:1}
+.don svg{width:100%;height:auto;display:block}.don .sg{fill:none;cursor:pointer;transition:opacity .15s,stroke-width .15s}
+.don .dc b{font-size:19px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums}.don .dc{fill:var(--mut);font-size:11.5px}
+.dl{display:grid;gap:2px;list-style:none;margin:0;padding:0;font-size:14px;font-variant-numeric:tabular-nums}
+.dl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:default}
+.dl li:hover,.dl li.hl{background:var(--bg)}.dl i{width:12px;height:12px;border-radius:4px}
+.dl .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;line-height:1.25}.dl .p{font-weight:800}.dl .w{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
+.don.vz{grid-template-columns:minmax(0,1fr);text-align:center;color:var(--mut)}
+.ihead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:clamp(8px,1.6vw,14px) 0 12px}.ihead h3{font-size:24px}
+#iLanc{margin-top:clamp(28px,4vw,44px)}
+.grid2.icart{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}@media(max-width:860px){.grid2.icart{grid-template-columns:minmax(0,1fr)}}
+.evo{margin-bottom:6px}
+.tg{--k:var(--t-br);background:color-mix(in srgb,var(--k) 18%,var(--bg))!important;color:color-mix(in srgb,var(--k) 70%,var(--ink));border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+.tg.rf{--k:var(--t-rf)}.tg.fii{--k:var(--t-fii)}.tg.us{--k:var(--t-us)}
+.ctab .tk{display:inline-flex;align-items:center;gap:8px}.ctab .tk i{width:4px;height:22px;border-radius:2px;background:var(--k,var(--t-br))}
+.ctab .wbar{display:inline-block;width:46px;height:6px;border-radius:99px;background:var(--line);vertical-align:middle;margin-left:6px;overflow:hidden}.ctab .wbar i{display:block;height:100%;background:var(--k,var(--t-br));border-radius:99px}
+@media(max-width:1100px){.ihero{grid-template-columns:repeat(2,minmax(0,1fr))}.ichart{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ihero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.ihero .ic.tot,.ihero .ic.gn{grid-column:1/-1}.ic{padding:14px}.ic .v{font-size:21px}.ic .h svg{width:30px;height:30px;padding:6px}
+  #cAc :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(7)),#cRf :is(th,td):is(:nth-child(2),:nth-child(4)){display:none}.ctab .tg{font-size:11px;padding:0 6px}
+  .don{grid-template-columns:minmax(0,1fr);justify-items:center}.don svg{max-width:210px}.dl{width:100%}.evo{min-height:210px}}
 .cdi{display:flex!important;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:var(--ink)}.cdi input{width:90px;min-height:38px}
 @media(max-width:520px){.nlg{grid-template-columns:minmax(0,1fr)}.cdi{margin-left:0}}
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -285,7 +345,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .sw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .sw input[type=color]{width:48px;height:40px;padding:2px;border-radius:10px;cursor:pointer}
 .crow{display:grid;gap:8px;margin-bottom:16px}.crow b{font-size:15px}
-body.discreto :is(.arow b,.lrow b,.brow input,.num,.ikpis b,.tile em,.legend,#iDica,.hrow b+div,#rTxt,#gSum b,.kpi b,.tile b,.big,.summary b,.bar .n,.log .v,.pvr .rest,.pvr small,.hrow span,#tInc,#tExp,#lTot,.card .res b,.step b,.out b,h2[id^=h],input.val:not(:focus),.ctab td,#cAcT,#cRfT,.msg.b b,#alvoTot,.card .res .note,.card .res .alert){filter:blur(7px)}
+body.discreto :is(.arow b,.lrow b,.brow input,.num,.ihero .v,.ihero .s b,.rt b,.don .dc b,.dl .w,.ttip,.evo .ax,.tile em,.legend,#iDica,.hrow b+div,#rTxt,#gSum b,.kpi b,.tile b,.big,.summary b,.bar .n,.log .v,.pvr .rest,.pvr small,.hrow span,#tInc,#tExp,#lTot,.card .res b,.step b,.out b,h2[id^=h],input.val:not(:focus),.ctab td,#cAcT,#cRfT,.msg.b b,#alvoTot,.card .res .note,.card .res .alert){filter:blur(7px)}
 body.locked .top nav,body.locked .refbar,body.locked main,body.locked footer,body.locked .who{display:none!important}
 #auth{display:none;min-height:100vh;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
 body.locked #auth{display:grid}
@@ -625,10 +685,23 @@ body.locked .lat{display:none!important}
   </div>
 </div></section>
 
-<!-- INVESTIMENTOS -->
+<!-- INVESTIMENTOS: primeiro o resumo (patrimônio, gráficos), depois a carteira atual e, por último, os lançamentos. -->
 <section data-page="investimentos" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2 id="hInv">Investimentos</h2><p>Lance cada compra de ação e cada aplicação em renda fixa. A carteira atual soma tudo e mostra quanto vale hoje.<span class="br-only"> <a href="conteudo/primeiros-investimentos.html">Por onde começar a investir</a>.</span></p></div></div>
-  <div class="ikpis" id="iKpis"></div>
+  <div class="sec-head"><div><h2 id="hInv">Investimentos</h2><p>Veja quanto seu dinheiro vale hoje, onde ele está e como cresceu. Para lançar uma compra ou aplicação, desça até Novo lançamento.<span class="br-only"> <a href="conteudo/primeiros-investimentos.html">Por onde começar a investir</a>.</span></p></div></div>
+  <div class="ihero" id="iKpis"></div>
+  <div class="ichart">
+    <div class="box"><div class="bh"><h3>Evolução do patrimônio</h3><div class="seg" id="iPer" role="group" aria-label="Período"><button data-v="6" aria-pressed="false">6 meses</button><button data-v="12" class="on" aria-pressed="true">12 meses</button><button data-v="0" aria-pressed="false">Tudo</button></div></div>
+      <div class="evo" id="iEvo"></div><div class="legend ileg"><span><i class="ln"></i>Patrimônio</span><span><i class="ln ap"></i>Valor aplicado</span></div><p class="note" id="iEvoN" hidden></p></div>
+    <div class="box"><div class="bh"><h3>Composição da carteira</h3><div class="seg" id="iDv" role="group" aria-label="Ver por"><button data-v="tipo" class="on" aria-pressed="true">Por tipo</button><button data-v="ativo" aria-pressed="false">Por ativo</button></div></div>
+      <div class="don" id="iDon"></div></div>
+  </div>
+  <div class="ihead"><h3>Carteira atual</h3></div>
+  <div class="qbar"><button id="qUp">Atualizar cotações</button><span id="qSt">As ações usam a cotação do dia, com atraso de alguns minutos.</span><label class="cdi br-only">CDI atual (% ao ano)<input id="iCdi" class="val" inputmode="decimal"></label></div>
+  <div class="grid2 icart">
+    <div class="box"><h3>Renda variável <small id="cAcT"></small></h3><div class="ctab" id="cAc"></div></div>
+    <div class="box"><h3>Renda fixa <small id="cRfT"></small></h3><div class="ctab" id="cRf"></div></div>
+  </div>
+  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p></div>
   <div class="grid2 inv2">
     <div class="box nl"><h3>Novo lançamento</h3>
       <div class="chips" id="nlTipo" role="group" aria-label="Tipo de lançamento"><button data-v="acao" class="on br-only" aria-pressed="true">Ações do Brasil</button><button data-v="us" aria-pressed="false">Ações EUA · stocks, ETFs e REITs</button><button data-v="rf" aria-pressed="false">CDB e porquinho · renda fixa</button></div>
@@ -653,15 +726,8 @@ body.locked .lat{display:none!important}
         <button class="pri" type="submit">Lançar</button>
       </form>
     </div>
-    <div class="box"><h3>Lançamentos <small id="lcTot"></small></h3><div class="lcs" id="lcs"></div></div>
+    <div class="box"><h3>Histórico <small id="lcTot"></small></h3><div class="lcs" id="lcs"></div></div>
   </div>
-  <h3 style="margin:clamp(28px,4vw,44px) 0 10px;font-size:24px">Carteira atual</h3>
-  <div class="qbar"><button id="qUp">Atualizar cotações</button><span id="qSt">As ações usam a cotação do dia, com atraso de alguns minutos.</span><label class="cdi br-only">CDI atual (% ao ano)<input id="iCdi" class="val" inputmode="decimal"></label></div>
-  <div class="grid2">
-    <div class="box"><h3>Ações <small id="cAcT"></small></h3><div class="ctab" id="cAc"></div></div>
-    <div class="box"><h3>Renda fixa <small id="cRfT"></small></h3><div class="ctab" id="cRf"></div></div>
-  </div>
-  <div class="box" style="margin-top:clamp(16px,2.4vw,24px)"><h3>Renda fixa x Renda variável</h3><div class="split" id="iSplit"></div><div class="legend" id="iLeg"></div></div>
   <p class="note">O valor de hoje da renda fixa é uma estimativa com juros compostos desde a data da aplicação, antes do imposto de renda. Rentabilidade passada não garante rentabilidade futura.</p>
 </div></section>
 
@@ -851,7 +917,7 @@ function route(){
   const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',conteudo:'Conteúdo',perfil:'Perfil'}[pg];
   document.title=t?`${T(t)} · O Peregrino Investidor`:T('O Peregrino Investidor · Planejador financeiro pessoal gratuito');
   $('#refbar').hidden=!['inicio','orcamento','gastos','dividas'].includes(pg);
-  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos')refreshQuotes(false);if(pg==='conteudo')renderConteudo();
+  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}if(pg==='conteudo')renderConteudo();
 }
 addEventListener('hashchange',route);
 
@@ -1146,7 +1212,6 @@ if(SR){const mic=$('#mic');mic.hidden=false;let rec=null;
     rec.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){rec=null}}}
 
 /* ---------- investimentos ---------- */
-const GN={RF:'Renda fixa',RV:'Renda variável'},GC={RF:'#5ac8fa',RV:'#ff9f3a'};
 const BRAPI_TOKEN='49CxxYws1ubxZx4g8wZ7xL';
 const QT=t=>['Ações','Fundos imobiliários (FIIs)','ETFs','Exterior e BDRs'].includes(t);
 let QC={};try{QC=JSON.parse(localStorage.getItem('pi-quotes')||'{}')}catch(e){}
@@ -1224,22 +1289,120 @@ $('#iCdi').addEventListener('input',e=>{S.cdi=num(e.target.value);touched();rend
 $('#iCdi').addEventListener('change',e=>{e.target.value=fin(S.cdi)});
 if(!BR){const o=$('#nMod option[value="cdi"]');if(o)o.remove();$('#nMod').value='aa'}
 function renderInvList(){migInv();S.cdi=S.cdi??13.65;if(document.activeElement!==$('#iCdi'))$('#iCdi').value=fin(S.cdi);if(!$('#nDa').value)$('#nDa').value=today();if(!$('#nDr').value)$('#nDr').value=today();nlShow()}
-function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+/* Tipos da carteira: cada um tem sua cor (variáveis --t-* no CSS), usada nos cartões, gráficos e etiquetas. */
+const TIP={rf:'Renda fixa',br:'Ações Brasil',fii:'FIIs e ETFs',us:BR?'Ações EUA':'Ações'},TIPO=['rf','br','fii','us'];
+const tipo=a=>a.t==='rf'?'rf':a.us?'us':(BR&&/11$/.test(a.tk||'')?'fii':'br');
+const pctS=v=>(v>=0?'+':'−')+pct(Math.abs(v));
+const brlK=v=>(+v||0).toLocaleString(LG,{style:'currency',currency:LOC.cur,notation:'compact',maximumFractionDigits:1});
+const mLbl=m=>{const[y,mm]=m.split('-');return (EN?MES[+mm-1].slice(0,3):MES[+mm-1].slice(0,3))+(EN?' ':'/')+y.slice(2)};
+const mEnd=m=>{const[y,mm]=m.split('-').map(Number);return iso(new Date(y,mm,0))};
+function rfAt(l,D){const days=Math.max(0,(Date.parse(D)-Date.parse(l.d||D))/864e5);return (+l.v||0)*Math.pow(1+rfRate(l)/100,days/365)}
+/* Guarda no plano a cotação de cada ação no mês corrente (a última vista no mês vira o fechamento do mês). Assim a evolução do patrimônio fica real com o tempo. */
+function invSnap(){const m=thisMonth();S.qh=S.qh||{};const o={...(S.qh[m]||{})};let ch=false;
+  for(const l of S.lanc||[])if(l.t==='acao'&&l.tk){const k=qk(l),Q=QC[k];if(Q&&Q.p&&!Q.err&&Q.f&&Date.now()-Q.f<864e5&&o[k]!==Q.p){o[k]=Q.p;ch=true}}
+  if(BR&&(S.lanc||[]).some(isUS)&&FX.v&&o.fx!==FX.v){o.fx=FX.v;ch=true}
+  if(ch){S.qh[m]=o;save()}}
+/* Ações do Brasil: o plano gratuito da brapi dá 3 meses de histórico. Pega o fechamento de cada mês (uma consulta por ação, no máximo uma vez por dia). */
+async function fillHistBR(){if(!BR)return;let F={};try{F=JSON.parse(localStorage.getItem('pi-qhf')||'{}')}catch(e){}
+  const tks=[...new Set((S.lanc||[]).filter(l=>l.t==='acao'&&!isUS(l)&&l.tk).map(l=>l.tk.toUpperCase()))],cur=thisMonth();let ch=false;
+  for(const tk of tks){if(F[tk]&&Date.now()-F[tk]<864e5)continue;
+    try{const r=await fetch(bq(tk)+(BRAPI_TOKEN?'&':'?')+'range=3mo&interval=1d'),j=await r.json(),H=j&&j.results&&j.results[0]&&j.results[0].historicalDataPrice;if(!r.ok)continue;F[tk]=Date.now();if(!H)continue;
+      const last={};for(const p of H){if(!p||!p.close)continue;const ds=iso(new Date(p.date*1000)),m=ds.slice(0,7);if(m>=cur)continue;if(!last[m]||ds>last[m].ds)last[m]={ds,c:r2(+p.close)}}
+      S.qh=S.qh||{};for(const m in last){const o=S.qh[m]=S.qh[m]||{};if(o[tk]!==last[m].c){o[tk]=last[m].c;ch=true}}}catch(e){}}
+  try{localStorage.setItem('pi-qhf',JSON.stringify(F))}catch(e){}if(ch){save();renderInv()}}
+/* Patrimônio no fim de cada mês, desde o primeiro lançamento. Sem cotação guardada para o mês, a ação entra pelo preço de compra (est). */
+function evoSeries(c){const L=(S.lanc||[]).filter(l=>l.d);if(!L.length)return[];
+  const cur=thisMonth(),first=L.reduce((m,l)=>l.d<m?l.d:m,today()).slice(0,7),fx=fxNow(),out=[];
+  for(let m=first;m<=cur;m=shiftM(m,1)){if(m===cur){out.push({m,cost:c.cost,val:c.tot,est:false});break}
+    const D=mEnd(m),snap=(S.qh||{})[m]||{},pos={};let cost=0,val=0,est=false;
+    for(const l of L){if(l.d>D)continue;
+      if(l.t==='rf'){cost+=+l.v||0;val+=rfAt(l,D)}
+      else if(l.tk){const k=qk(l),us=isUS(l),q=+l.q||0,cn=q*(+l.p||0),cl=us&&BR?cn*(+l.fx||fx):cn;cost+=cl;const a=pos[k]||(pos[k]={q:0,cost:0,us});a.q+=q;a.cost+=cl}}
+    for(const k in pos){const a=pos[k],p=snap[k],f=a.us&&BR?snap.fx:1;if(p!=null&&f){val+=a.q*p*f}else{val+=a.cost;if(a.q)est=true}}
+    out.push({m,cost,val,est})}
+  return out}
+/* Rentabilidade mês a mês descontando os aportes (Dietz), encadeada: é a rentabilidade do dinheiro, não do quanto você colocou. */
+function twr(S0){const idx=[1];for(let i=1;i<S0.length;i++){const a=S0[i-1],b=S0[i],F=b.cost-a.cost,den=a.val+F/2;idx.push(idx[i-1]*(den>0?1+(b.val-a.val-F)/den:1))}return idx}
+function spark(vals,cls){if(vals.length<2)return'';const W=120,H=30,mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;
+  const pts=vals.map((v,i)=>[i/(vals.length-1)*W,H-3-(v-mn)/rg*(H-6)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),e=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" fill="var(--${cls})" opacity=".12"/><path d="${d}" fill="none" stroke="var(--${cls})" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="3" fill="var(--${cls})"/></svg>`}
+const ICI={wal:'<path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/>',up:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',rf:'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/>',gn:'<path d="M12 3v18"/><path d="M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2 2.6 5 3.2 5 1.4 5 3.3-2.2 3.2-5 3.2-5-1.2-5-3"/>'};
+const ico=(k,st)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${st?` style="${st}"`:''}>${ICI[k]}</svg>`;
+const icoT=k=>ico(k==='rf'?'rf':'up',`color:var(--t-${k});background:color-mix(in srgb,var(--t-${k}) 15%,transparent)`);
+let iPer=12,iDv='tipo';
+$('#iPer').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;iPer=+b.dataset.v;$('#iPer').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});renderEvo()};
+$('#iDv').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;iDv=b.dataset.v;$('#iDv').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});renderDon()};
+let IC=null;
+function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''));invSnap();
   $('#hInv').textContent=c.tot?tl`${brl(c.tot)} investidos`:'Investimentos';
-  const g=c.tot-c.cost,gc=g>=0?'gain':'loss';
-  $('#iKpis').innerHTML=`<div class="hi"><span>Patrimônio hoje</span><b>${esc(brl(c.tot))}</b></div><div><span>Renda variável</span><b>${esc(brl(c.rv))}</b></div><div><span>Renda fixa</span><b>${esc(brl(c.rf))}</b></div><div><span>${g>=0?'Ganho total':'Perda total'}</span><b class="${c.cost?gc:''}">${c.cost?(g>=0?'+':'−')+esc(brl(Math.abs(g))):esc(brl(0))}</b></div>`;
+  const g=c.tot-c.cost,gp=c.cost?g/c.cost*100:0,ser=evoSeries(c),idx=twr(ser.slice(-13)),r12=(idx[idx.length-1]-1)*100;IC={c,ser};
+  const by={rf:0,br:0,fii:0,us:0},bc={rf:c.rfc,br:0,fii:0,us:0};by.rf=c.rf;for(const a of c.ac){const t=tipo(a);by[t]+=a.val;bc[t]+=a.cost}
+  const pill=v=>`<span class="pill ${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${esc(pct(Math.abs(v)))}</span>`,share=v=>c.tot?v/c.tot*100:0;
+  const rvp=c.rvc?(c.rv-c.rvc)/c.rvc*100:0,rfp=c.rfc?(c.rf-c.rfc)/c.rfc*100:0;
+  const meter=ks=>{const t=ks.reduce((s,k)=>s+by[k],0);return `<div class="meter" style="display:flex;gap:2px;background:var(--line)">${t?ks.filter(k=>by[k]>0).map(k=>`<i style="width:${by[k]/t*share(t)}%;background:var(--t-${k})"></i>`).join(''):''}</div>`};
+  const mtn='<svg class="mtn" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="currentColor" opacity=".18"/><circle cx="21" cy="6" r="3" fill="var(--sun)"/></svg>';
+  $('#iKpis').innerHTML=
+   `<div class="ic tot">${mtn}<div class="h">${ico('wal')}<span>${T('Patrimônio hoje')}</span></div><div class="v">${esc(brl2(c.tot))}</div><div>${c.cost?pill(gp):''}</div>
+      <div class="row2"><div><span class="s">${T('Valor aplicado')}</span><span class="s"><b>${esc(brl2(c.cost))}</b></span></div><div><span class="s">${T(g>=0?'Ganho':'Perda')}</span><span class="s"><b>${c.cost?(g>=0?'+':'−')+esc(brl2(Math.abs(g))):esc(brl2(0))}</b></span></div></div></div>
+    <div class="ic">${''}<div class="h">${icoT(BR?'br':'us')}<span>${T('Renda variável')}</span></div><div class="v">${esc(brl(c.rv))}</div>
+      <div class="s">${tl`<b>${esc(pct(share(c.rv)))}</b> da carteira`} · ${c.ac.length===1?T('1 ativo'):tl`${c.ac.length} ativos`}</div><div>${c.rvc?pill(rvp):''}</div>${meter(['br','fii','us'])}</div>
+    <div class="ic"><div class="h">${icoT('rf')}<span>${T('Renda fixa')}</span></div><div class="v">${esc(brl(c.rf))}</div>
+      <div class="s">${tl`<b>${esc(pct(share(c.rf)))}</b> da carteira`} · ${c.RF.length===1?T('1 aplicação'):tl`${c.RF.length} aplicações`}</div><div>${c.rfc?pill(rfp):''}</div>${meter(['rf'])}</div>
+    <div class="ic gn"><div class="h">${ico('gn','color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)')}<span>${T(g>=0?'Ganho total':'Perda total')}</span></div>
+      <div class="v ${c.cost?(g>=0?'up':'dn'):''}">${c.cost?(g>=0?'+':'−')+esc(brl2(Math.abs(g))):esc(brl2(0))}</div>
+      <div class="rt"><div><small>${T('Últimos 12 meses')}</small><b class="${r12>=0?'gain':'loss'}">${ser.length>1?esc(pctS(r12)):'—'}</b>${spark(idx.map(v=>(v-1)*100),r12>=0?'up':'red')}</div>
+        <div><small>${T('Rentabilidade total')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
-  const m2l=l=>isUS(l)&&BR?usd2:brl2;
-  $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div><span class="tg" style="background:${GC.RV}">${T(isUS(l)&&BR?'Ação EUA':'Ação')}</span><b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}</small></div><b>${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
-    :`<div class="lrow"><div><span class="tg" style="background:${GC.RF}">Renda fixa</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
+  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)});return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):t==='fii'?'FII / ETF':'Ação')}</span>`};
+  $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}</small></div><b>${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
+    :`<div class="lrow"><div><span class="tg rf">Renda fixa</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
   const nat=a=>a.us&&BR?usd2:brl2,qs=a=>a.has?nat(a)(a.Q.p):((!BR&&!a.us)||(a.Q&&a.Q.err)?'—':'...');
+  const wb=(v,k)=>`<span class="wbar" style="--k:var(--t-${k})"><i style="width:${Math.min(100,share(v)).toFixed(1)}%"></i></span>`;
   $('#cAcT').textContent=c.ac.length?brl(c.rv):'';
-  $('#cAc').innerHTML=c.ac.length?`<table><thead><tr><th>Ação</th><th>Qtd</th><th>Preço médio</th><th>Cotação</th><th>Valor hoje</th><th>Ganho</th></tr></thead><tbody>${c.ac.map(a=>{const gp=a.cost?a.g/a.cost*100:0;return `<tr><td><b>${esc(a.tk)}</b>${a.us&&BR?` <small style="color:var(--mut)">${T('EUA')}</small>`:''}</td><td>${esc(fin(a.q))}</td><td>${esc(nat(a)(a.pm))}</td><td>${esc(qs(a))}</td><td><b>${esc(brl2(a.val))}</b></td><td class="${a.has?(a.g>=0?'gain':'loss'):''}">${a.has?`${a.g>=0?'+':'−'}${esc(pct(Math.abs(gp)))}`:'—'}</td></tr>`}).join('')}</tbody>${c.ac.length>1?`<tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${esc(brl2(c.rv))}</td><td class="${c.rv>=c.rvc?'gain':'loss'}">${c.rvc?(c.rv>=c.rvc?'+':'−')+esc(pct(Math.abs((c.rv-c.rvc)/c.rvc*100))):''}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma ação lançada.</p>';
+  $('#cAc').innerHTML=c.ac.length?`<table><thead><tr><th>Ativo</th><th>Qtd</th><th>Preço médio</th><th>Cotação</th><th>Valor hoje</th><th>Ganho</th><th>% carteira</th></tr></thead><tbody>${c.ac.map(a=>{const gp=a.cost?a.g/a.cost*100:0,t=tipo(a);return `<tr><td><span class="tk" style="--k:var(--t-${t})"><i></i><b>${esc(a.tk)}</b>${t==='us'&&BR?`<span class="tg us">${T('EUA')}</span>`:t==='fii'?`<span class="tg fii">${T('FII / ETF')}</span>`:''}</span></td><td>${esc(fin(a.q))}</td><td>${esc(nat(a)(a.pm))}</td><td>${esc(qs(a))}</td><td><b>${esc(brl2(a.val))}</b></td><td class="${a.has?(a.g>=0?'gain':'loss'):''}">${a.has?esc(pctS(gp)):'—'}</td><td>${esc(pct(share(a.val)))}${wb(a.val,t)}</td></tr>`}).join('')}</tbody>${c.ac.length>1?`<tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${esc(brl2(c.rv))}</td><td class="${c.rv>=c.rvc?'gain':'loss'}">${c.rvc?esc(pctS((c.rv-c.rvc)/c.rvc*100)):''}</td><td>${esc(pct(share(c.rv)))}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma ação lançada.</p>';
   $('#cRfT').textContent=c.RF.length?brl(c.rf):'';
-  $('#cRf').innerHTML=c.RF.length?`<table><thead><tr><th>Aplicação</th><th>Juros</th><th>Aplicado</th><th>Valor hoje</th></tr></thead><tbody>${c.RF.map(l=>`<tr><td><b translate="no">${esc(l.n)}</b><br><small style="color:var(--mut)">${tl`desde ${esc(brD(l.d))}`}</small></td><td>${l.mod==='cdi'?esc(pct(+l.tx||0))+' CDI':tl`${esc(pct(+l.tx||0))} a.a.`}</td><td>${esc(brl2(+l.v||0))}</td><td><b>${esc(brl2(l.now))}</b></td></tr>`).join('')}</tbody>${c.RF.length>1?`<tfoot><tr><td>Total</td><td></td><td>${esc(brl2(c.rfc))}</td><td>${esc(brl2(c.rf))}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma aplicação em renda fixa lançada.</p>';
-  const rf=c.tot?c.rf/c.tot*100:0,rv=c.tot?100-rf:0;
-  $('#iSplit').innerHTML=c.tot?`<i style="width:${rf}%;background:${GC.RF}">${rf>=12?esc(pct(rf)):''}</i><i style="width:${rv}%;background:${GC.RV}">${rv>=12?esc(pct(rv)):''}</i>`:'';
-  $('#iLeg').innerHTML=`<span><i class="dot" style="background:${GC.RF}"></i>${tl`Renda fixa ${esc(brl(c.rf))}`}</span><span><i class="dot" style="background:${GC.RV}"></i>${tl`Renda variável ${esc(brl(c.rv))}`}</span>`}
+  $('#cRf').innerHTML=c.RF.length?`<table><thead><tr><th>Aplicação</th><th>Aplicado</th><th>Valor hoje</th><th>% carteira</th></tr></thead><tbody>${c.RF.map(l=>`<tr><td><span class="tk" style="--k:var(--t-rf)"><i></i><span><b translate="no">${esc(l.n)}</b><br><small style="color:var(--mut)">${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`} · ${tl`desde ${esc(brD(l.d))}`}</small></span></span></td><td>${esc(brl2(+l.v||0))}</td><td><b>${esc(brl2(l.now))}</b></td><td>${esc(pct(share(l.now)))}${wb(l.now,'rf')}</td></tr>`).join('')}</tbody>${c.RF.length>1?`<tfoot><tr><td>Total</td><td>${esc(brl2(c.rfc))}</td><td>${esc(brl2(c.rf))}</td><td>${esc(pct(share(c.rf)))}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma aplicação em renda fixa lançada.</p>';
+  renderEvo();renderDon()}
+const vazio=t=>`<p>${T(t)}<br><a href="#iLanc" data-go-lanc style="color:var(--pine2);font-weight:700">${T('Ir para Novo lançamento')}</a></p>`;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go-lanc]');if(!a)return;e.preventDefault();$('#iLanc').scrollIntoView({behavior:'smooth'})});
+/* Evolução do patrimônio: área do patrimônio e linha tracejada do valor aplicado, mês a mês. */
+function renderEvo(){const el=$('#iEvo');if(!IC||!el)return;let s=IC.ser.slice();
+  if(!s.length||!IC.c.tot&&!IC.c.cost){el.innerHTML=`<div class="don vz" style="height:100%;place-items:center">${vazio('Lance sua primeira compra para ver seu patrimônio crescer aqui.')}</div>`;$('#iEvoN').hidden=true;$('.ileg').hidden=true;return}$('.ileg').hidden=false;
+  if(iPer&&s.length>iPer+1)s=s.slice(-(iPer+1));else s=[{m:shiftM(s[0].m,-1),cost:0,val:0,est:false},...s];
+  const W=Math.max(280,el.clientWidth||600),H=Math.max(200,el.clientHeight||240),pl=62,pr=12,pt=12,pb=26,n=s.length;
+  const mx=Math.max(...s.map(p=>Math.max(p.val,p.cost)))||1,mn=Math.min(0,...s.map(p=>p.val));
+  const st=(()=>{const raw=(mx-mn)/4,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p})(),top=Math.ceil(mx/st)*st,bot=Math.floor(mn/st)*st;
+  const X=i=>pl+(n===1?(W-pl-pr)/2:i/(n-1)*(W-pl-pr)),Y=v=>pt+(top-v)/(top-bot||1)*(H-pt-pb);
+  const line=k=>s.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[k]).toFixed(1)).join(' ');
+  let g='';for(let v=bot;v<=top+st/2;v+=st)g+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${esc(brlK(v))}</text>`;
+  const every=Math.ceil(n/Math.max(2,Math.floor((W-pl)/58)));let xl='';s.forEach((p,i)=>{if((n-1-i)%every===0)xl+=`<text class="ax" x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(mLbl(p.m))}</text>`});
+  const last=s[n-1];
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(T('Evolução do patrimônio'))}"><defs><linearGradient id="evG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c1)" stop-opacity=".32"/><stop offset="1" stop-color="var(--c1)" stop-opacity=".02"/></linearGradient></defs>${g}${xl}
+    <path class="ar" d="${line('val')} L${X(n-1)} ${Y(Math.max(0,bot))} L${X(0)} ${Y(Math.max(0,bot))}Z"/><path class="apl" d="${line('cost')}"/><path class="pl" d="${line('val')}"/>
+    <line class="cr" id="evC" y1="${pt}" y2="${H-pb}" visibility="hidden"/><circle class="dt" id="evD" r="5" visibility="hidden"/><circle class="dt" cx="${X(n-1)}" cy="${Y(last.val)}" r="5"/>
+    <rect class="hv" x="${pl}" y="0" width="${W-pl-pr}" height="${H}"/></svg><div class="ttip" hidden></div>`;
+  const tip=el.querySelector('.ttip'),C=el.querySelector('#evC'),D=el.querySelector('#evD'),hv=el.querySelector('.hv');
+  const show=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(n-1,Math.round(n===1?0:(x-pl)/((W-pl-pr)/(n-1))))),p=s[i],gg=p.val-p.cost;
+    C.setAttribute('x1',X(i));C.setAttribute('x2',X(i));C.setAttribute('visibility','visible');D.setAttribute('cx',X(i));D.setAttribute('cy',Y(p.val));D.setAttribute('visibility','visible');
+    tip.hidden=false;tip.style.left=Math.max(80,Math.min(r.width-80,X(i)*r.width/W))+'px';tip.style.top=Y(Math.max(p.val,p.cost))*r.height/H+'px';
+    tip.innerHTML=`<b>${esc(monthName(p.m))}</b><span>${T('Patrimônio')} <em>${esc(brl2(p.val))}</em></span><span>${T('Aplicado')} <em>${esc(brl2(p.cost))}</em></span><span>${T(gg>=0?'Ganho':'Perda')} <em class="${gg>=0?'gain':'loss'}">${gg>=0?'+':'−'}${esc(brl2(Math.abs(gg)))}</em></span>${p.est?`<span style="font-size:12px">${T('ações pelo preço de compra')}</span>`:''}`};
+  hv.addEventListener('pointermove',show);hv.addEventListener('pointerdown',show);hv.addEventListener('pointerleave',()=>{tip.hidden=true;C.setAttribute('visibility','hidden');D.setAttribute('visibility','hidden')});
+  const est=s.filter(p=>p.est);$('#iEvoN').hidden=!est.length;
+  if(est.length)$('#iEvoN').textContent=tl`Até ${monthName(est[est.length-1].m)}, parte das ações aparece pelo preço de compra, porque o app ainda não tinha a cotação desses meses. Daqui para frente, o fechamento de cada mês fica guardado.`}
+/* Composição: rosca por tipo ou por ativo (até 7 ativos com cor própria e o resto em Outros). */
+function renderDon(){const el=$('#iDon');if(!IC||!el)return;const c=IC.c;
+  if(!c.tot){el.className='don vz';el.innerHTML=vazio('Sua carteira aparece aqui, separada por tipo e por ativo.');return}el.className='don';
+  let it;if(iDv==='tipo'){const by={};by.rf=c.rf;for(const a of c.ac){const t=tipo(a);by[t]=(by[t]||0)+a.val}it=TIPO.filter(k=>by[k]>0).map(k=>({n:T(TIP[k]),v:by[k],col:`var(--t-${k})`}))}
+  else{const A=[...c.ac.map(a=>({n:a.tk,v:a.val})),...Object.values(c.RF.reduce((o,l)=>{const k=l.n||T('Renda fixa');(o[k]=o[k]||{n:k,v:0,rf:1}).v+=l.now;return o},{}))].sort((a,b)=>b.v-a.v);
+    it=A.slice(0,A.length>8?7:8).map((a,i)=>({...a,col:`var(--c${i+1})`}));if(A.length>8)it.push({n:T('Outros'),v:A.slice(7).reduce((t,a)=>t+a.v,0),col:'var(--cx)'})}
+  const R=80,Cc=2*Math.PI*R,gap=it.length>1?2.5:0;let acc=0;
+  const segs=it.map((x,i)=>{const L=x.v/c.tot*Cc,d=Math.max(.5,L-gap),o=`<circle class="sg" data-i="${i}" cx="100" cy="100" r="${R}" stroke="${x.col}" stroke-width="28" stroke-dasharray="${d} ${Cc-d}" stroke-dashoffset="${-acc}" transform="rotate(-90 100 100)"><title>${esc(x.n)}: ${esc(pct(x.v/c.tot*100))}</title></circle>`;acc+=L;return o}).join('');
+  const ctr=(a,b)=>`<text class="dc" x="100" y="96" text-anchor="middle"><tspan x="100" style="font-size:19px;font-weight:800;fill:var(--ink)">${esc(a)}</tspan><tspan x="100" dy="20">${esc(b)}</tspan></text>`;
+  const def=ctr(brlK(c.tot),iDv==='tipo'?(it.length===1?T('1 tipo'):tl`${it.length} tipos`):(c.ac.length+c.RF.length===1?T('1 ativo'):tl`${c.ac.length+c.RF.length} ativos`));
+  el.innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="${esc(T('Composição da carteira'))}">${segs}<g class="ctr">${def}</g></svg><ul class="dl">${it.map((x,i)=>`<li data-i="${i}"><i style="background:${x.col}"></i><span class="n"${iDv==='ativo'?' translate="no"':''}>${esc(x.n)}<span class="w">${esc(brl(x.v))}</span></span><span class="p">${esc(pct(x.v/c.tot*100))}</span></li>`).join('')}</ul>`;
+  const g=el.querySelector('.ctr'),hl=i=>{el.querySelectorAll('.sg').forEach(s=>{s.style.opacity=i==null||+s.dataset.i===i?1:.3;s.setAttribute('stroke-width',+s.dataset.i===i?32:28)});el.querySelectorAll('.dl li').forEach(l=>l.classList.toggle('hl',+l.dataset.i===i));g.innerHTML=i==null?def:ctr(pct(it[i].v/c.tot*100),it[i].n.length>16?it[i].n.slice(0,15)+'…':it[i].n)};
+  el.onpointerover=e=>{const t=e.target.closest('[data-i]');hl(t?+t.dataset.i:null)};el.onpointerleave=()=>hl(null)}
+let evoRz;window.addEventListener('resize',()=>{clearTimeout(evoRz);evoRz=setTimeout(()=>{if(document.querySelector('[data-page=investimentos].show'))renderEvo()},150)});
 
 /* ---------- exportar ---------- */
 const libs={};
