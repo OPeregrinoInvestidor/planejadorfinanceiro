@@ -1317,7 +1317,7 @@ function authMode(m){am=m;amsg('');
 }
 $('#authTabs').onclick=e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)};
 $('#aForgot').onclick=()=>authMode(am==='esqueci'?'entrar':'esqueci');
-$('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}lock(false);showWho();maybeTour()};
+$('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}if(!(window.PI_PAISES||{})[S.perfil.pais]&&!temValores()){S.perfil.pais=LOC.pais;save()}lock(false);showWho();maybeTour()};
 $('#aEye').onclick=()=>{const i=$('#aPass'),s=i.type==='password';i.type=s?'text':'password';$('#aEye').textContent=s?'Ocultar':'Mostrar';$('#aEye').setAttribute('aria-label',s?'Ocultar senha':'Mostrar senha')};
 /* ---------- avatar do peregrino ---------- */
 const AVK=[['homem','Homem'],['mulher','Mulher'],['tigre','Tigre'],['urso','Urso'],['raposa','Raposa'],['coruja','Coruja'],['cachorro','Cachorro'],['gato','Gato'],['leao','Leão']];
