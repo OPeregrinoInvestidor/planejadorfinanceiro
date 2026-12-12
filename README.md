@@ -12,6 +12,10 @@ O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as b
 
 A chave do Supabase no código é a chave pública (publishable), feita para ficar no navegador. Nunca coloque a chave secreta (service_role / secret) no site.
 
+## Importar extrato do banco
+
+`importar.js` lê extratos em OFX, CSV, TXT ou Excel (Nubank, Inter, Itaú, BB, Bradesco, Caixa, BTG e outros) direto no navegador: o arquivo nunca é enviado a servidor nenhum. A pessoa revisa os gastos, ajusta categorias e só então eles entram no registro de gastos, como se tivessem sido anotados à mão. Entradas ficam de fora, pagamentos de fatura e o que já foi importado aparecem desmarcados, e as categorias escolhidas são lembradas na próxima importação. O script conversa com a página pelo objeto `window.PI`, definido no fim do script principal de `index.html`.
+
 ## Configuração do Supabase
 
 Rode `supabase/schema.sql` uma vez no SQL Editor do Supabase. Ele cria a tabela, as regras de acesso e a função de excluir conta.
