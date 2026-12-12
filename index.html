@@ -328,6 +328,9 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 .dica{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--sun),var(--bg) 82%);border:1px solid color-mix(in srgb,var(--sun),var(--bg) 55%);color:var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 18px;font-weight:500;max-width:62ch}
 .dica[hidden]{display:none}.dica b{color:inherit}
 .dica svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tourBtn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:none;color:var(--on);border:1px solid color-mix(in srgb,var(--on),transparent 55%);border-radius:99px;padding:8px 16px 8px 12px;min-height:44px;font-weight:600}
+.tourBtn:hover{background:color-mix(in srgb,var(--pine),#fff 12%)}
+.tourBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .tour{position:fixed;inset:0;z-index:40}
 .tour[hidden]{display:none}
 .tour-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 3px var(--sun),0 0 0 200vmax rgba(5,15,14,.62);transition:all .25s ease;pointer-events:none}
@@ -360,7 +363,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
     <div class="menu" id="menu" role="menu" hidden>
       <div class="mh"><b id="mName"></b><small id="whoEmail"></small></div>
       <a href="#perfil" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
-      <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ver o tour de novo</button>
+      <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ver o tutorial</button>
       <button role="menuitem" id="instM" class="inst-only"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar app no celular</button>
       <button role="menuitem" id="logout"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span id="logoutT">Sair</span></button>
     </div>
@@ -399,6 +402,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
     <div>
       <h1>Sua jornada financeira, passo a passo</h1>
       <p class="lead" id="lead"></p>
+      <button type="button" class="tourBtn" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>Ver o tutorial</button>
       <div class="kpis">
         <div class="kpi"><span id="kIncL">Receitas do mês</span><b id="kInc">R$ 0</b></div>
         <div class="kpi"><span>Gastos do mês</span><b id="kExp">R$ 0</b></div>
@@ -584,7 +588,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 
 <footer class="band"><div class="wrap">
   <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> · <a href="conteudo/" style="color:#fff">Conteúdo do Peregrino</a> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
-  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button id="instF" class="inst-only">Instalar app</button><button id="wipe">Apagar tudo</button></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-tour>Ver o tutorial</button><button id="instF" class="inst-only">Instalar app</button><button id="wipe">Apagar tudo</button></span>
 </div></footer>
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-spot" id="tourSpot"></div>
   <div class="tour-card" id="tourCard"><span class="k" id="tourK"></span><h2 id="tourT"></h2><p id="tourP"></p>
@@ -1291,7 +1295,7 @@ const TOUR=[
   {t:'Anote os gastos conversando',p:'Na aba Gastos, escreva o que gastou como numa mensagem, por exemplo “mercado 80” ou “uber 23,50 ontem”. O app entende e anota na hora.',pg:'gastos',el:()=>$('.chat')},
   {t:'Monte sua reserva de emergência',p:'Diga quanto custa seu mês essencial e quanto já tem guardado. O app mostra a meta e em quanto tempo você chega lá.',el:()=>$('.top nav a[href="#reserva"]')},
   {t:'Mande sugestões e problemas',p:'Achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.',el:()=>{const b=$('.fb-btn');return b&&!b.classList.contains('fb-hide')?b:null}},
-  {t:'Pronto, é só começar',p:'Para ver este tour de novo, toque na sua foto aqui em cima e escolha “Ver o tour de novo”.',el:()=>$('#avBtn')}
+  {t:'Pronto, é só começar',p:'Para ver este tutorial de novo, use o botão “Ver o tutorial” no Início ou toque na sua foto aqui em cima.',el:()=>$('#avBtn')}
 ];
 let tourI=0,tourHash='',tourFoco=null;
 const tourBox=$('#tour'),tourSpot=$('#tourSpot'),tourCard=$('#tourCard');
@@ -1324,6 +1328,7 @@ tourBox.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e
   else if(e.key==='Tab'){const f=[...tourCard.querySelectorAll('button:not([hidden])')],a=f.indexOf(document.activeElement);e.preventDefault();f[(a+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 addEventListener('resize',tourPos);addEventListener('scroll',tourPos,true);
 $('#tourM').onclick=()=>{setMenu(false);startTour()};
+document.querySelectorAll('[data-tour]').forEach(b=>b.onclick=()=>startTour());
 function maybeTour(){clearTimeout(maybeTour.t);maybeTour.t=setTimeout(()=>{if(!S.perfil?.tour&&tourBox.hidden&&!document.body.classList.contains('locked'))startTour()},700)}
 
 /* ---------- dica curta no topo de cada aba enquanto ela está vazia ---------- */
