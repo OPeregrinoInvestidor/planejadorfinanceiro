@@ -333,6 +333,68 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 @media(max-width:520px){.top nav{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}
   .refbar span.l{display:none}.refbar select{flex:1 1 0;font-size:15px;padding-inline:8px}#eye{padding:0 12px!important;margin-left:0}#eye #eyeT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.refbar #rInfo{flex-basis:100%;order:9}}
 @media(max-width:600px){body:has([data-page=gastos].show) .fb-btn{display:none}}
+/* ---------- conteúdo dentro do app ---------- */
+[data-page=conteudo] .wrap{max-width:980px}
+.ct-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--pine),#fff 22%),var(--pine) 70%);color:#fff;text-decoration:none;min-height:260px;position:relative}
+.ct-hero .tx{padding:clamp(18px,3vw,32px);display:grid;align-content:end;gap:10px;position:relative;z-index:1}
+.ct-hero .tx small{color:var(--on2);font-weight:600}
+.ct-hero .tx b{font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:800}
+.ct-hero .pl{width:56px;height:56px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ct-hero .pl::before{content:'';border-left:18px solid var(--sunink);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.ct-hero:hover .pl{transform:scale(1.06)}
+.ct-hero .ph{position:relative;min-height:220px}
+.ct-hero .ph svg,.ct-hero .ph img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
+.ct-sec{margin-top:clamp(28px,4vw,44px)}
+.ct-sec>h3{font-size:24px;margin-bottom:6px}
+.trilha{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--pine),#fff 30%));aspect-ratio:16/8;margin-top:12px}
+.trilha svg{position:absolute;inset:0;width:100%;height:100%}
+.et{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:5px 10px 5px 5px;min-height:40px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
+.et i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none;background:var(--line);color:var(--mut);font-size:13px}
+.et.dn i{background:#1a8a4a;color:#fff}.et.nx i{background:var(--sun);color:var(--sunink)}
+.et.nx{border-color:var(--sun)}.et[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+@media(max-width:640px){.et{font-size:12.5px;padding:3px 8px 3px 3px;min-height:34px}.et i{width:24px;height:24px}.et span{max-width:10.5em;overflow:hidden;text-overflow:ellipsis}.trilha{aspect-ratio:4/5}}
+.etp{background:var(--pine);color:var(--on);border-radius:16px;padding:clamp(16px,2.4vw,22px);margin-top:12px;display:grid;gap:12px}
+.etp .k{color:var(--on2);font-size:14px;font-weight:600}
+.etp h4{margin:0;font-size:22px;font-weight:800;line-height:1.15}
+.etp p{color:var(--on2)}
+.etp ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.etp li a,.etp li span.it{display:flex;align-items:center;gap:10px;text-decoration:none;background:color-mix(in srgb,var(--pine),#fff 10%);border-radius:12px;padding:10px 12px;min-height:48px;font-weight:600}
+.etp li a:hover{background:color-mix(in srgb,var(--pine),#fff 16%)}
+.etp li em{font-style:normal;margin-left:auto;font-size:13px;color:var(--on2);font-weight:500;white-space:nowrap}
+.etp li svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.etp li.ok svg{stroke:#5fd38d}
+.ct-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.ct-chips button{min-height:40px;border-radius:99px;padding:0 16px;border:2px solid var(--line);background:var(--bg)}
+.ct-chips button[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
+.ct-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.ct-card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;background:var(--card);border-radius:16px;padding:10px;border:1px solid transparent}
+.ct-card:hover{border-color:var(--pine2)}
+.ct-card .th{height:72px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ct-card .th svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2}
+.ct-card b{display:block;line-height:1.25}
+.ct-card small{color:var(--mut);font-size:13px}
+.ct-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:6px;background:var(--sun);color:var(--sunink)}
+.ct-tag.lido{background:var(--line);color:var(--mut)}
+.reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.reels a{flex:none;width:min(42vw,170px);aspect-ratio:9/15;border-radius:16px;scroll-snap-align:start;text-decoration:none;color:#fff;display:grid;align-content:end;padding:12px;font-weight:700;line-height:1.2;position:relative;overflow:hidden}
+.reels a::before{content:'';position:absolute;left:50%;top:38%;translate:-50% -50%;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.25)}
+.reels a span{position:relative}
+.quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:clamp(14px,2.4vw,24px);align-items:center;background:var(--card);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
+.quem .ft{width:120px;height:120px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--pine),#fff 18%))}
+.quem .ft img,.quem .ft svg{width:100%;height:100%;object-fit:cover;display:block}
+.quem p{color:var(--mut);margin-top:6px;max-width:60ch}
+.quem .seg{margin-top:12px}
+.quem .seg a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;text-decoration:none;color:#fff}
+@media(max-width:520px){.quem{grid-template-columns:minmax(0,1fr);justify-items:start}.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-hero .ph{min-height:200px;order:-1}}
+@media(max-width:700px){.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-hero .ph{order:-1;min-height:210px}}
+.lat{display:none}
+@media(min-width:1280px){body:has([data-page=conteudo].show) .lat{display:grid}}
+.lat{--m:calc((100vw - 980px)/2);--w:min(260px,calc(var(--m) - 40px));position:fixed;top:110px;bottom:24px;width:var(--w);z-index:1;align-content:center;justify-items:center;gap:10px;pointer-events:none}
+.lat.e{left:calc((var(--m) - var(--w))/2)}.lat.d{right:calc((var(--m) - var(--w))/2)}
+.lat .fr{width:100%;aspect-ratio:3/4.2;border-radius:999px 999px 24px 24px;overflow:hidden;background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--pine),#fff 20%));box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.lat .fr img,.lat .fr svg{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.lat small{font-weight:700;color:var(--mut);text-align:center;font-size:15px}
+body.locked .lat{display:none!important}
 /* tour de boas-vindas e dicas das abas vazias */
 .dica{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--sun),var(--bg) 82%);border:1px solid color-mix(in srgb,var(--sun),var(--bg) 55%);color:var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 18px;font-weight:500;max-width:62ch}
 .dica[hidden]{display:none}.dica b{color:inherit}
@@ -365,7 +427,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino Investidor</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="conteudo/" class="br-only">Conteúdo</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#conteudo" class="br-only">Conteúdo</a>
   </nav>
   <div class="who" id="who" hidden>
     <button id="avBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu do perfil"><span class="av" id="avI">?</span></button>
@@ -597,10 +659,21 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
   <div class="cards" id="goals"></div>
   <div class="summary" id="gSum"></div>
 </div></section>
+<!-- CONTEÚDO (dentro do app). Fotos, vídeo em destaque e Reels ficam em PEREG, no script. -->
+<section data-page="conteudo" class="band"><div class="wrap">
+  <a class="ct-hero" id="ctHero" target="_blank" rel="noopener"><div class="tx"><span class="pl" aria-hidden="true"></span><small id="ctHs"></small><b id="ctHt"></b></div><div class="ph" id="ctHf"></div></a>
+  <div class="ct-sec"><h3 id="ctTt">Sua trilha</h3><p class="note" style="margin:0">Seis etapas, da organização do mês até a liberdade financeira. Cada uma tem leitura e uma tarefa no app. Toque numa etapa para ver o que tem nela.</p>
+    <div class="trilha" id="ctTr"></div><div class="etp" id="ctEt" aria-live="polite"></div></div>
+  <div class="ct-sec"><h3>Tudo do Peregrino</h3><div class="ct-chips" id="ctCh" role="group" aria-label="Filtrar por tema"></div><div class="ct-list" id="ctLs"></div></div>
+  <div class="ct-sec"><h3>Reels</h3><div class="reels" id="ctRl"></div></div>
+  <div class="ct-sec quem" id="ctQm"></div>
+</div></section>
 </main>
+<div class="lat e" aria-hidden="true"><div class="fr" id="latE"></div><small id="latEt"></small></div>
+<div class="lat d" aria-hidden="true"><div class="fr" id="latD"></div><small id="latDt"></small></div>
 
 <footer class="band"><div class="wrap">
-  <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> <span class="br-only">· <a href="conteudo/" style="color:#fff">Conteúdo do Peregrino</a></span> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
+  <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> <span class="br-only">· <a href="#conteudo" style="color:#fff">Conteúdo do Peregrino</a></span> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
   <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-tour>Ver o tutorial</button><button id="instF" class="inst-only">Instalar app</button><button id="wipe">Apagar tudo</button></span>
 </div></footer>
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-spot" id="tourSpot"></div>
@@ -755,17 +828,17 @@ function renderHist(){
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setRef(b.dataset.m)});
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','perfil'];
+const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','conteudo','perfil'].filter(p=>BR||p!=='conteudo');
 function route(){
   const h=location.hash.slice(1),pg=PAGES.includes(h)?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
   document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===pg));
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
-  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',perfil:'Perfil'}[pg];
+  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',conteudo:'Conteúdo',perfil:'Perfil'}[pg];
   document.title=t?`${T(t)} · O Peregrino Investidor`:T('O Peregrino Investidor · Planejador financeiro pessoal gratuito');
   $('#refbar').hidden=!['inicio','orcamento','gastos','dividas'].includes(pg);
-  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos')refreshQuotes(false);
+  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos')refreshQuotes(false);if(pg==='conteudo')renderConteudo();
 }
 addEventListener('hashchange',route);
 
@@ -897,6 +970,7 @@ function renderHome(){
     ['investimentos','Investimentos',(()=>{const c=invCalc();return brl(c.tot)})(),(()=>{const c=invCalc();return c.n?(c.n===1?tl`1 ativo na carteira`:tl`${c.n} ativos na carteira`):'lance sua primeira compra'})()],
     ['metas','Metas',S.goals.length===1?tl`1 meta`:tl`${S.goals.length} metas`,tot?tl`pedem ${brl(tot)} por mês`:'crie a primeira'],
     ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':tl`livre em ${dur(plan.months)}`):'cadastre se tiver alguma']];
+  if(BR){const tr=trilha(),nx=tr.find(e=>!e.ok);TL.push(['conteudo','Sua trilha',`${tr.filter(e=>e.ok).length} de ${tr.length}`,nx?`próxima: ${nx.t}`:'trilha completa']);}
   $('#tiles').innerHTML=TL.map(([h,t,v,s])=>`<a class="tile" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i></a>`).join('');
   const tr=$('#trail'),Ln=tr.getTotalLength();
   const items=[{n:T('Reserva'),p:r.p,a:r.meta}];for(const g of S.goals)if(g.alvo)items.push({n:g.n||T('Meta'),p:Math.min(1,g.guard/g.alvo),a:g.alvo});
@@ -1403,6 +1477,65 @@ for(const pg of Object.keys(DICA)){const host=$(`[data-page="${pg}"] .wrap`);if(
   const d=document.createElement('p');d.className='dica';d.dataset.dica=pg;d.hidden=true;d.innerHTML=DICA_I+'<span></span>';
   host.prepend(d)}
 function dicas(){for(const[pg,[txt,vazio]]of Object.entries(DICA)){const d=$(`[data-dica="${pg}"]`);if(d)try{d.hidden=!vazio();if(!d.hidden)d.lastChild.innerHTML=tl([typeof txt==='function'?txt():txt])}catch(e){d.hidden=true}}}
+
+/* ---------- conteúdo dentro do app ----------
+   Para trocar as fotos, o vídeo em destaque ou os Reels, mude só PEREG abaixo.
+   fotos: endereço de cada imagem (ex.: 'fotos/ramon-esquerda.png'). Vazio = mostra o peregrino desenhado no lugar. */
+const PEREG={
+  fotos:{esq:'',dir:'',rosto:'',capa:''},
+  legendas:{esq:'Um passo de cada vez.',dir:'O Peregrino Investidor'},
+  bio:'Conteúdo em linguagem simples sobre organizar o dinheiro, sair das dívidas, montar a reserva e começar a investir. Tudo conversa com o planejador.',
+  destaque:{t:'Assista ao vídeo em destaque do Peregrino',sub:'Vídeo no Instagram',url:'https://www.instagram.com/reel/Dghp5JaPm9i/'},
+  reels:[], // ex.: {t:'3 erros no cartão de crédito',url:'https://www.instagram.com/reel/CODIGO/'}
+  insta:'https://www.instagram.com/operegrinoinvestidor/',yt:'https://www.youtube.com/@operegrinoinvestidor',
+  artigos:[
+    {id:'como-dividir-o-orcamento',t:'Como dividir o orçamento do mês em seis categorias',tema:'Orçamento',min:7,data:'2026-12-12'},
+    {id:'como-sair-das-dividas',t:'Como sair das dívidas: um plano em cinco passos',tema:'Dívidas',min:7,data:'2026-12-12'},
+    {id:'reserva-de-emergencia',t:'Reserva de emergência: quanto guardar e onde deixar o dinheiro',tema:'Reserva',min:6,data:'2026-12-12'},
+    {id:'primeiros-investimentos',t:'Primeiros investimentos: por onde começar',tema:'Investimentos',min:8,data:'2026-12-12'}]
+};
+const TEMAC={'Orçamento':'#2f8fc0','Dívidas':'#c05a2a','Reserva':'#1d8a6e','Investimentos':'#5a63c9','Metas':'#b08a12','Vídeos':'#b03a7a'};
+const ICO_ART='<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',ICO_VID='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg>',ICO_OK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',ICO_GO='<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+const lidos=()=>S.perfil?.lidos||{};
+function trilha(){const r=reserve(),c=cm();return[
+  {t:'Organize o mês',d:'Saiba quanto entra e para onde vai cada real.',art:['como-dividir-o-orcamento'],tk:'Lance suas receitas no Orçamento',h:'orcamento',ok:sum(c.inc)>0},
+  {t:'Saia das dívidas',d:'Liste o que deve e veja a melhor ordem de pagar. Sem dívidas? Marque e siga em frente.',art:['como-sair-das-dividas'],tk:'Cadastre suas dívidas ou marque que não tem',h:'dividas',ok:!!(c.debtsSet||c.debts?.length)},
+  {t:'Monte a reserva',d:'Um colchão para imprevistos, guardado em lugar seguro.',art:['reserva-de-emergencia'],tk:'Diga quanto já tem guardado ou quanto vai guardar por mês',h:'reserva',ok:!!(S.res.guard>0||S.res.apo>0)},
+  {t:'Primeiro investimento',d:'Com a reserva encaminhada, o dinheiro começa a trabalhar.',art:['primeiros-investimentos'],tk:'Lance sua primeira aplicação',h:'investimentos',ok:(S.lanc||[]).length>0},
+  {t:'Seus sonhos com data',d:'Viagem, casa, carro: cada meta com valor e prazo.',art:[],tk:'Crie sua primeira meta',h:'metas',ok:S.goals.length>0},
+  {t:'Liberdade financeira',d:'Aporte todo mês e acompanhe a carteira crescer.',art:[],tk:'Anote um aporte em Liberdade financeira no chat de gastos',h:'gastos',ok:S.log.some(x=>x.c==='Liberdade financeira')}
+].map((e,i)=>({...e,i}))}
+const pergFoto=(src,alt)=>src?`<img src="${esc(src)}" alt="${esc(alt||'')}">`:`<svg viewBox="-34 -76 68 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-40 4 L-12 -30 L0 -20 L14 -38 L40 4Z" fill="color-mix(in srgb,var(--pine),#fff 35%)" opacity=".5"/>${avatarSVG(S.perfil&&S.perfil.av)}</svg>`;
+let ctSel=null,ctFil='Tudo';
+function renderConteudo(){
+  const P=PEREG,L=lidos(),tr=trilha(),nx=tr.find(e=>!e.ok);
+  const h=$('#ctHero');h.href=P.destaque.url;$('#ctHs').textContent=P.destaque.sub;$('#ctHt').textContent=P.destaque.t;
+  $('#ctHf').innerHTML=P.fotos.capa?pergFoto(P.fotos.capa,''):`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="330" cy="60" r="30" fill="#ffb000"/><path d="M0 260 L0 170 L90 110 L150 150 L240 60 L400 150 L400 260Z" fill="#0b2b27" opacity=".45"/><path d="M240 60 L275 100 L258 106 L240 86 L226 100 L214 92Z" fill="#fff" opacity=".85"/><g transform="translate(250 250) scale(2.6)">${avatarSVG(S.perfil&&S.perfil.av)}</g></svg>`;
+  $('#ctTt').textContent=nx?`Sua trilha: etapa ${nx.i+1} de ${tr.length}`:'Trilha completa';
+  if(ctSel==null||ctSel>=tr.length)ctSel=nx?nx.i:tr.length-1;
+  const PT=[[24,88],[66,74],[30,59],[68,44],[34,28],[66,12]];
+  const d='M'+PT.map(([x,y],k)=>k?`C${PT[k-1][0]} ${(PT[k-1][1]+y)/2} ${x} ${(PT[k-1][1]+y)/2} ${x} ${y}`:`${x} ${y}`).join(' ');
+  $('#ctTr').innerHTML=`<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="560" cy="64" r="30" fill="#ffb000"/><path d="M0 420 L0 250 L120 160 L210 230 L330 120 L420 190 L500 70 L640 180 L640 420Z" style="fill:color-mix(in srgb,var(--pine),#fff 15%)" opacity=".5"/><path d="M500 70 L540 118 L522 124 L500 98 L484 116 L470 106Z" fill="#fff" opacity=".85"/><path d="M0 420 L0 330 C140 300 260 340 400 310 C520 290 580 320 640 300 L640 420Z" style="fill:color-mix(in srgb,var(--pine),#fff 6%)" opacity=".7"/></svg><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#f3e3bd" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11" vector-effect="non-scaling-stroke"/></svg>`+
+    tr.map(e=>`<button class="et${e.ok?' dn':nx&&e.i===nx.i?' nx':''}" data-et="${e.i}" aria-pressed="${e.i===ctSel}" style="left:${PT[e.i][0]}%;top:${PT[e.i][1]}%"><i>${e.ok?'✓':e.i+1}</i><span>${esc(e.t)}</span></button>`).join('');
+  const e=tr[ctSel],arts=e.art.map(id=>P.artigos.find(a=>a.id===id)).filter(Boolean);
+  $('#ctEt').innerHTML=`<span class="k">Etapa ${e.i+1} de ${tr.length}${e.ok?' · concluída':nx&&e.i===nx.i?' · sua próxima etapa':''}</span><h4>${esc(e.t)}</h4><p>${esc(e.d)}</p><ul>`+
+    arts.map(a=>`<li class="${L[a.id]?'ok':''}"><a href="conteudo/${esc(a.id)}.html" data-art="${esc(a.id)}">${L[a.id]?ICO_OK:ICO_ART}<span>${esc(a.t)}</span><em>${L[a.id]?'lido':a.min+' min'}</em></a></li>`).join('')+
+    (arts.length?'':`<li><span class="it">${ICO_ART}<span>Artigo desta etapa em breve</span></span></li>`)+
+    `<li class="${e.ok?'ok':''}"><a href="#${e.h}">${e.ok?ICO_OK:ICO_GO}<span>${esc(e.tk)}</span><em>${e.ok?'feito':'no app'}</em></a></li></ul>`;
+  const temas=['Tudo',...new Set(P.artigos.map(a=>a.tema)),'Vídeos'];
+  $('#ctCh').innerHTML=temas.map(t=>`<button data-tm="${esc(t)}" aria-pressed="${t===ctFil}">${esc(t)}</button>`).join('');
+  const hoje=Date.parse(today()),novo=d=>d&&hoje-Date.parse(d)<30*864e5;
+  const its=[...P.artigos.map(a=>({...a,k:'art',url:`conteudo/${a.id}.html`})),{k:'vid',t:P.destaque.t,tema:'Vídeos',url:P.destaque.url,sub:P.destaque.sub},...P.reels.map(r=>({k:'vid',t:r.t,tema:'Vídeos',url:r.url,sub:'Reel no Instagram'}))].filter(x=>ctFil==='Tudo'||x.tema===ctFil);
+  $('#ctLs').innerHTML=its.map(x=>`<a class="ct-card" href="${esc(x.url)}"${x.k==='art'?` data-art="${esc(x.id)}"`:' target="_blank" rel="noopener"'}><span class="th" style="background:linear-gradient(135deg,${TEMAC[x.tema]||'#12453f'},var(--pine))">${x.k==='art'?ICO_ART:ICO_VID}</span><span>${x.k==='art'&&L[x.id]?'<span class="ct-tag lido">Lido</span>':novo(x.data)?'<span class="ct-tag">Novo</span>':''}<b>${esc(x.t)}</b><small>${x.k==='art'?`${esc(x.tema)} · ${x.min} min de leitura`:esc(x.sub)}</small></span></a>`).join('');
+  const RC=['linear-gradient(180deg,#ff9f3a,#b03a7a)','linear-gradient(180deg,#6e8ff5,#12453f)','linear-gradient(180deg,#4de3b0,#0f3a57)','linear-gradient(180deg,#f2c14e,#7a4b24)'];
+  $('#ctRl').innerHTML=(P.reels.length?P.reels:[{t:'Veja todos os Reels no Instagram',url:P.insta}]).map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="background:${RC[i%RC.length]}"><span>${esc(r.t)}</span></a>`).join('');
+  $('#ctQm').innerHTML=`<div class="ft">${pergFoto(P.fotos.rosto,'Foto do Peregrino')}</div><div><h3>Quem é o Peregrino</h3><p>${esc(P.bio)}</p><div class="seg"><a href="${esc(P.insta)}" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af)">Instagram</a><a href="${esc(P.yt)}" target="_blank" rel="noopener" style="background:#e62117">YouTube</a></div></div>`;
+  $('#latE').innerHTML=pergFoto(P.fotos.esq,'');$('#latD').innerHTML=pergFoto(P.fotos.dir,'');
+  $('#latD').style.transform=P.fotos.dir?'':'scaleX(-1)';
+  $('#latEt').textContent=P.legendas.esq;$('#latDt').textContent=P.legendas.dir}
+$('#ctTr').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;ctSel=+b.dataset.et;renderConteudo();$('#ctEt').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+$('#ctCh').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;ctFil=b.dataset.tm;renderConteudo()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-art]');if(!a||!S.perfil)return;S.perfil.lidos={...lidos(),[a.dataset.art]:today()};save()});
 
 renderAll();
 initAuth();
