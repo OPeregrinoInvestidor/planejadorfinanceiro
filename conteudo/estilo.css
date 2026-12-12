@@ -12,7 +12,7 @@ a{color:inherit}
 .brand{display:flex;gap:10px;align-items:center;font-weight:800!important}
 .top nav{display:flex;gap:18px;flex-wrap:wrap}
 .top nav a{opacity:.9}.top nav a:hover{opacity:1;text-decoration:underline}
-main{max-width:720px;margin:0 auto;padding:28px max(5vw,16px) 56px}
+main{max-width:720px;margin:0 auto;padding:28px max(5vw,16px) 96px}
 main.lista{max-width:1000px}
 .trilha{font-size:14px;color:var(--mut);margin:0 0 18px}
 .trilha a{color:var(--mut)}
