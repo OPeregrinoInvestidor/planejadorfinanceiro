@@ -24,3 +24,17 @@ create policy "atualizar o proprio plano" on public.planos
 
 create policy "apagar o proprio plano" on public.planos
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Permite que cada pessoa exclua a própria conta pelo botão "Excluir minha conta".
+-- Apaga só o usuário que está logado; a linha em planos é apagada junto (on delete cascade).
+create or replace function public.excluir_conta()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = (select auth.uid());
+$$;
+
+revoke execute on function public.excluir_conta() from public, anon;
+grant execute on function public.excluir_conta() to authenticated;
