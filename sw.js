@@ -2,7 +2,7 @@
    Guarda só os arquivos do próprio site (páginas, bibliotecas e ícones) para o app abrir rápido e funcionar sem internet.
    Nunca guarda respostas de outros endereços (Supabase, cotações, contador de visitas, fontes): essas passam direto pela rede,
    então os dados de uma conta nunca ficam no cache e não aparecem para outra pessoa depois de sair. */
-const VERSAO = 'pi-v3';
+const VERSAO = 'pi-v4';
 const ARQUIVOS = [
   './', 'index.html', 'importar.js', 'privacidade.html', 'manifest.webmanifest',
   'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',
@@ -28,7 +28,9 @@ self.addEventListener('fetch', e => {
 
   // Páginas: tenta a rede primeiro (para receber atualizações) e usa a cópia guardada se estiver sem internet.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => {
+    // cache: 'no-cache' confere com o servidor se a página mudou, para não mostrar uma versão antiga guardada pelo navegador.
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => {
+      if (r.redirected) return Response.redirect(r.url, 302);
       if (r.ok) { const c = r.clone(); caches.open(VERSAO).then(ca => ca.put(req, c)); }
       return r;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
