@@ -1,0 +1,44 @@
+/* Estilo das páginas de Conteúdo do Peregrino (artigos e lista). Mesmas cores e fonte do app. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1413);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#566765,#9fb2ae);
+--line:light-dark(#dbe4e2,#243633);--card:light-dark(#f3f7f6,#111f1d);--pine:light-dark(#12453f,#0d332e);--pine2:light-dark(#1d5c54,#3f8a7f);
+--sun:#ffb000;--sunink:#2a1d00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Archivo,system-ui,sans-serif}
+a{color:inherit}
+.top{background:var(--pine);color:#f1f7f5;padding:14px max(5vw,16px)}
+.top .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.top a{color:#f1f7f5;text-decoration:none;font-weight:600}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800!important}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{opacity:.9}.top nav a:hover{opacity:1;text-decoration:underline}
+main{max-width:720px;margin:0 auto;padding:28px max(5vw,16px) 56px}
+main.lista{max-width:1000px}
+.trilha{font-size:14px;color:var(--mut);margin:0 0 18px}
+.trilha a{color:var(--mut)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.08;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(23px,3vw,28px);line-height:1.2;margin:40px 0 10px;font-weight:800}
+h3{font-size:20px;line-height:1.25;margin:28px 0 6px}
+p,ul,ol{margin:0 0 16px}
+li{margin-bottom:6px}
+.sub{font-size:20px;color:var(--mut);margin-bottom:10px}
+.meta{font-size:14px;color:var(--mut);margin-bottom:28px}
+.caixa{background:var(--card);border-left:5px solid var(--sun);border-radius:10px;padding:16px 20px;margin:24px 0}
+.caixa p:last-child,.caixa ul:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cta{display:inline-block;background:var(--sun);color:var(--sunink)!important;text-decoration:none;font-weight:700;border-radius:99px;padding:12px 24px;margin:8px 0 4px}
+.aviso{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+.relacionados{margin-top:36px}
+.relacionados ul{padding-left:1.2em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin:28px 0;padding:0;list-style:none}
+.cards li{margin:0}
+.cards a{display:flex;flex-direction:column;gap:8px;height:100%;background:var(--card);border-radius:16px;padding:20px 22px;text-decoration:none;border:1px solid transparent}
+.cards a:hover{border-color:var(--pine2)}
+.cards .tema{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--pine2)}
+.cards b{font-size:21px;line-height:1.2}
+.cards span{color:var(--mut);font-size:16px}
+footer{background:var(--pine);color:#cfe7e4;font-size:14px;padding:22px max(5vw,16px)}
+footer .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:#fff}
