@@ -363,7 +363,7 @@ var EN = {
 'Não deu para enviar agora. Tente de novo em instantes.': 'Could not send right now. Try again in a moment.', 'Abrindo o Mercado Pago...': 'Opening checkout...',
 'Não deu para abrir o pagamento agora. Tente de novo em instantes.': 'Could not open checkout right now. Try again in a moment.', 'Cancelando...': 'Cancelling...',
 'Assinatura cancelada. Você continua com o Peregrino+ até o fim do período pago.': 'Subscription cancelled. You keep Peregrino+ until the end of the paid period.',
-'Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.': 'Could not cancel right now. Please try again.', 'Conferindo seu pagamento...': 'Checking your payment...', 'E-mail da sua conta no Mercado Pago': 'Email of your payment account',
+'Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.': 'Could not cancel right now. Please try again.', 'Conferindo seu pagamento...': 'Checking your payment...', 'Termos de uso': 'Terms of use', 'termos de uso': 'terms of use', 'Ao criar a conta você concorda com os': 'By creating an account you agree to the', 'e a': 'and the', 'Ao assinar, você concorda com os': 'By subscribing you agree to the', ', que explicam renovação, cancelamento e reembolso (inclusive os 7 dias para desistir com o dinheiro de volta).': ', which explain renewal, cancellation and refunds.', 'E-mail da sua conta no Mercado Pago': 'Email of your payment account',
 'Use o mesmo e-mail com que você entra no Mercado Pago, senão o pagamento pode ser recusado.': 'Use the same email you sign in with at the payment provider, or the payment may be declined.'
 };
 
