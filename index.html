@@ -331,7 +331,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino Investidor</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#dividas">Dívidas</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="conteudo/">Conteúdo</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="conteudo/">Conteúdo</a>
   </nav>
   <div class="who" id="who" hidden>
     <button id="avBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu do perfil"><span class="av" id="avI">?</span></button>
@@ -703,7 +703,7 @@ function renderHist(){
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setRef(b.dataset.m)});
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','dividas','reserva','investimentos','metas','perfil'];
+const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','perfil'];
 function route(){
   const h=location.hash.slice(1),pg=PAGES.includes(h)?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
   document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===pg));
@@ -839,10 +839,10 @@ function renderHome(){
   const L=monthLog(S.ref),spent=sum(L),debt=cm().debts.reduce((t,d)=>t+(+d.s||0),0),plan=payoff(S.dExtra,true,S.strat),{tot}=goalCalc();
   const T=[['orcamento','Orçamento',b.inc||b.exp?(b.left>=0?`Sobram ${brl(b.left)}`:`Faltam ${brl(-b.left)}`):'Comece aqui','o plano do mês'],
     ['gastos','Registro de gastos',brl(spent),`gastos em ${MES[+S.ref.slice(5)-1]}${b.exp?` de ${brl(b.exp)} planejados`:''}`],
-    ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':`livre em ${dur(plan.months)}`):'cadastre se tiver alguma'],
     ['reserva','Reserva de emergência',pct(r.p*100),r.meta?`de ${brl(r.meta)}`:'defina sua meta'],
     ['investimentos','Investimentos',(()=>{const c=invCalc();return brl(c.tot)})(),(()=>{const c=invCalc();return c.n?`${c.n} ${c.n===1?'ativo':'ativos'} na carteira`:'lance sua primeira compra'})()],
-    ['metas','Metas',`${S.goals.length} ${S.goals.length===1?'meta':'metas'}`,tot?`pedem ${brl(tot)} por mês`:'crie a primeira']];
+    ['metas','Metas',`${S.goals.length} ${S.goals.length===1?'meta':'metas'}`,tot?`pedem ${brl(tot)} por mês`:'crie a primeira'],
+    ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':`livre em ${dur(plan.months)}`):'cadastre se tiver alguma']];
   $('#tiles').innerHTML=T.map(([h,t,v,s])=>`<a class="tile" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i></a>`).join('');
   const tr=$('#trail'),Ln=tr.getTotalLength();
   const items=[{n:'Reserva',p:r.p,a:r.meta}];for(const g of S.goals)if(g.alvo)items.push({n:g.n||'Meta',p:Math.min(1,g.guard/g.alvo),a:g.alvo});
