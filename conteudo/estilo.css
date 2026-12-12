@@ -1,13 +1,14 @@
 /* Estilo das páginas de Conteúdo do Peregrino (artigos e lista). Mesmas cores e fonte do app. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1413);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#566765,#9fb2ae);
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--on:#f1f7f5;--on2:#cfe7e4;--bg:light-dark(#fff,#0b1413);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#566765,#9fb2ae);
 --line:light-dark(#dbe4e2,#243633);--card:light-dark(#f3f7f6,#111f1d);--pine:light-dark(#12453f,#0d332e);--pine2:light-dark(#1d5c54,#3f8a7f);
 --sun:#ffb000;--sunink:#2a1d00}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Archivo,system-ui,sans-serif}
 a{color:inherit}
-.top{background:var(--pine);color:#f1f7f5;padding:14px max(5vw,16px)}
+.top{background:var(--pine);color:var(--on);padding:14px max(5vw,16px)}
 .top .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
-.top a{color:#f1f7f5;text-decoration:none;font-weight:600}
+.top a{color:var(--on);text-decoration:none;font-weight:600}
 .brand{display:flex;gap:10px;align-items:center;font-weight:800!important}
 .top nav{display:flex;gap:18px;flex-wrap:wrap}
 .top nav a{opacity:.9}.top nav a:hover{opacity:1;text-decoration:underline}
@@ -39,9 +40,9 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cards .tema{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--pine2)}
 .cards b{font-size:21px;line-height:1.2}
 .cards span{color:var(--mut);font-size:16px}
-footer{background:var(--pine);color:#cfe7e4;font-size:14px;padding:22px max(5vw,16px)}
+footer{background:var(--pine);color:var(--on2);font-size:14px;padding:22px max(5vw,16px)}
 footer .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
-footer a{color:#fff}
+footer a{color:var(--on)}
 /* Redes sociais (Instagram e YouTube) */
 .top nav{align-items:center}
 .redes{display:flex;gap:6px;align-items:center}

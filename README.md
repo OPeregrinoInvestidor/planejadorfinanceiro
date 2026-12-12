@@ -44,6 +44,7 @@ Os artigos ficam na pasta `conteudo/`, cada um em sua própria página (bom para
 
 - `conteudo/index.html`: a lista de artigos.
 - `conteudo/estilo.css`: o visual de todas as páginas de conteúdo.
+- `conteudo/tema.js`: aplica nas páginas de conteúdo o tema que a pessoa escolheu no planejador (se mudar as cores dos temas em `index.html`, mude aqui também).
 - `conteudo/modelo-de-artigo.html`: o modelo para criar artigos novos.
 
 O app tem links para o conteúdo no menu ("Conteúdo"), no rodapé, na tela de entrar e no topo das páginas Orçamento, Dívidas, Reserva e Investimentos.
