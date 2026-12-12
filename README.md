@@ -27,3 +27,9 @@ O site também funciona como app: no celular, "Adicionar à tela inicial" (iPhon
 - `sw.js`: guarda só os arquivos do próprio site para abrir rápido e sem internet. Não guarda nada do Supabase nem de outros endereços, então os dados de uma conta nunca ficam no cache. Ao mudar bibliotecas ou ícones, aumente `VERSAO` em `sw.js`.
 
 O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
+
+## Google (SEO)
+
+- Título, descrição, imagem de compartilhamento (`icons/og-image.png`, 1200×630) e dados estruturados ficam no `<head>` de `index.html`.
+- `sitemap.xml` lista as páginas; envie pelo Google Search Console. Ao criar uma página nova, inclua-a lá.
+- `robots.txt` só é lido pelo Google na raiz do domínio, então hoje vale apenas se o site ganhar domínio próprio.
