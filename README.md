@@ -67,4 +67,4 @@ Dicas: escreva o título como a pessoa pesquisaria no Google ("como sair das dí
 - O código continua em português. Textos fixos são traduzidos sozinhos; frases com valores usam `tl\`...\`` e ficam no dicionário com `{0}`, `{1}`.
 - Nomes e descrições digitados pela pessoa ficam em elementos com `translate="no"` e nunca são traduzidos.
 - Ações dos EUA (stocks, ETFs e REITs) usam a cotação da Finnhub (plano gratuito, chave `FINNHUB_TOKEN` em `index.html`), nas duas versões. Na versão Brasil, o valor vira reais pelo dólar do dia (AwesomeAPI), e o custo usa o dólar do dia da compra.
-- Só no Brasil (classe `br-only`): artigos, cotações da brapi, CDI e importar extrato. Os valores já lançados não são convertidos ao trocar de país.
+- Só no Brasil (classe `br-only`): artigos, cotações da brapi, CDI e importar extrato. Ao trocar de moeda (pelo botão de idioma no canto superior direito, pelo Perfil ou pela tela de entrar), os valores já lançados são convertidos pelo dólar do dia (AwesomeAPI).
