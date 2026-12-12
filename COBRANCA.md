@@ -49,14 +49,12 @@ Em **Edge Functions > Secrets**, crie:
 
 ### 4. No Supabase: as funções
 
-Com o [Supabase CLI](https://supabase.com/docs/guides/cli) instalado, na pasta do projeto:
+Pelo próprio site do Supabase, em **Edge Functions > Deploy a new function > Via Editor**:
 
-```
-supabase login
-supabase link --project-ref scninmlzjckxxxqnoexh
-supabase functions deploy assinatura
-supabase functions deploy pagamento-webhook --no-verify-jwt
-```
+1. Nome `assinatura`: apague o código de exemplo, cole todo o `supabase/functions/assinatura/index.ts` e clique em **Deploy function**.
+2. Nome `pagamento-webhook`: cole todo o `supabase/functions/pagamento-webhook/index.ts` e faça o deploy. Depois, em **Details** dessa função, **desligue "Verify JWT"** (quem chama é o Mercado Pago, não um usuário) e salve.
+
+Ou, com o [Supabase CLI](https://supabase.com/docs/guides/cli): `supabase functions deploy assinatura` e `supabase functions deploy pagamento-webhook --no-verify-jwt`.
 
 - `assinatura`: o site chama para assinar (abre o pagamento do Mercado Pago), cancelar e conferir.
 - `pagamento-webhook`: o Mercado Pago chama quando uma assinatura é criada, renovada, pausada ou cancelada. A função sempre busca a assinatura no próprio Mercado Pago antes de gravar, então um aviso falso não libera nada.
