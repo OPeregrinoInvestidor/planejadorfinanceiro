@@ -12,6 +12,10 @@ O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as b
 
 A chave do Supabase no código é a chave pública (publishable), feita para ficar no navegador. Nunca coloque a chave secreta (service_role / secret) no site.
 
+## Planos e cobrança
+
+A estrutura do plano Grátis e do Peregrino+ (por módulo, com pagamento pelo Mercado Pago) já está no código, com a cobrança **desligada**. Como funciona e como ligar: `COBRANCA.md`.
+
 ## Importar extrato do banco
 
 `importar.js` lê extratos em OFX, CSV, TXT ou Excel (Nubank, Inter, Itaú, BB, Bradesco, Caixa, BTG e outros) direto no navegador: o arquivo nunca é enviado a servidor nenhum. A pessoa revisa os gastos, ajusta categorias e só então eles entram no registro de gastos, como se tivessem sido anotados à mão. Entradas ficam de fora, pagamentos de fatura e o que já foi importado aparecem desmarcados, e as categorias escolhidas são lembradas na próxima importação. O script conversa com a página pelo objeto `window.PI`, definido no fim do script principal de `index.html`.

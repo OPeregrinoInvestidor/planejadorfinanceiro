@@ -1,0 +1,85 @@
+// O Peregrino Investidor: recebe os avisos do Mercado Pago sobre assinaturas e atualiza a tabela "assinaturas".
+// PREPARADA, MAS NÃO PUBLICADA: veja COBRANCA.md. Publique com "Verify JWT" desligado (quem chama é o Mercado Pago, não um usuário).
+// Segurança: o aviso só diz "a assinatura X mudou". A função busca a assinatura X direto no Mercado Pago com a chave secreta,
+// então um aviso falso não consegue liberar o Peregrino+ para ninguém. Se MP_WEBHOOK_SECRET existir, a assinatura do aviso também é conferida.
+// ---------- Mercado Pago e tabela "assinaturas" (igual nas duas funções) ----------
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const MP = "https://api.mercadopago.com";
+const token = () => Deno.env.get("MP_ACCESS_TOKEN") ?? "";
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+async function mp(path: string, init: RequestInit = {}) {
+  const r = await fetch(MP + path, {
+    ...init,
+    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Mercado Pago ${r.status}: ${j.message ?? ""}`);
+  return j;
+}
+
+// Lê a assinatura direto no Mercado Pago (nunca confia no que chegou no aviso) e grava o resultado.
+// Status do Mercado Pago: pending (sem cartão ainda), authorized (ativa), paused, cancelled.
+async function sincronizar(preapprovalId: string) {
+  const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
+  const uid = a.external_reference;
+  if (!uid || !/^[0-9a-f-]{36}$/.test(uid)) return null;
+  const { data: antes } = await db.from("assinaturas").select("valido_ate,assinatura_id").eq("user_id", uid).maybeSingle();
+  // Uma assinatura nova que ainda não foi paga não apaga outra que está ativa.
+  if (a.status === "pending" && antes?.assinatura_id && antes.assinatura_id !== a.id) return null;
+  const proximo = a.next_payment_date ? new Date(a.next_payment_date) : null;
+  let validoAte: string | null = antes?.valido_ate ?? null;
+  if (a.status === "authorized" && proximo) {
+    // Dá 3 dias de folga para a cobrança da renovação cair.
+    validoAte = new Date(proximo.getTime() + 3 * 864e5).toISOString();
+  }
+  const linha = {
+    user_id: uid,
+    plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? "plus" : "gratis",
+    status: a.status,
+    periodo: a.auto_recurring?.frequency === 12 ? "ano" : "mes",
+    valido_ate: validoAte,
+    provedor: "mercadopago",
+    cliente_id: a.payer_id ? String(a.payer_id) : null,
+    assinatura_id: a.id,
+    atualizado: new Date().toISOString(),
+  };
+  const { error } = await db.from("assinaturas").upsert(linha);
+  if (error) throw error;
+  return linha;
+}
+// ---------- fim da parte comum ----------
+
+async function assinaturaValida(req: Request, dataId: string) {
+  const segredo = Deno.env.get("MP_WEBHOOK_SECRET");
+  if (!segredo) return true;
+  const partes = Object.fromEntries((req.headers.get("x-signature") ?? "").split(",").map((p) => p.trim().split("=")));
+  const manifesto = `id:${dataId.toLowerCase()};request-id:${req.headers.get("x-request-id") ?? ""};ts:${partes.ts ?? ""};`;
+  const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(segredo), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", chave, new TextEncoder().encode(manifesto));
+  const hex = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex === partes.v1;
+}
+
+Deno.serve(async (req) => {
+  const url = new URL(req.url);
+  const corpo = await req.json().catch(() => ({}));
+  const tipo: string = corpo.type ?? url.searchParams.get("type") ?? url.searchParams.get("topic") ?? "";
+  const dataId: string = String(corpo.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "");
+  if (!dataId) return new Response("ok");
+  if (!(await assinaturaValida(req, url.searchParams.get("data.id") ?? dataId))) return new Response("assinatura inválida", { status: 401 });
+  try {
+    if (tipo === "subscription_preapproval") {
+      await sincronizar(dataId);
+    } else if (tipo === "subscription_authorized_payment") {
+      // Cobrança mensal ou anual: descobre de qual assinatura é e atualiza a validade.
+      const pg = await mp(`/authorized_payments/${encodeURIComponent(dataId)}`);
+      if (pg.preapproval_id) await sincronizar(pg.preapproval_id);
+    }
+  } catch (e) {
+    console.error(e);
+    return new Response("erro", { status: 500 }); // o Mercado Pago tenta de novo depois
+  }
+  return new Response("ok");
+});

@@ -508,6 +508,41 @@ body.locked .lat{display:none!important}
 .tour-skip{background:none;border:0;color:var(--mut);padding-inline:8px!important;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}
 @media print{.tour,.dica{display:none!important}}
+/* planos */
+.planos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);margin-top:8px;align-items:stretch}
+.plano{background:var(--card);border:2px solid transparent;border-radius:20px;padding:clamp(18px,2.4vw,28px);display:grid;gap:14px;align-content:start;position:relative}
+.plano.plus{background:var(--pine);color:#fff;border-color:var(--sun)}
+.plano.plus .note,.plano.plus small{color:#cfe7e4}
+.plano h3{font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plano .preco{font-size:clamp(28px,3.4vw,38px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.plano .preco small{font-size:16px;font-weight:600}
+.plano ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.plano li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;line-height:1.4}
+.plano li::before{content:'';width:20px;height:20px;border-radius:50%;margin-top:1px;background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.plano.plus li::before{background-color:var(--sun);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%232a1d00' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plano li small{display:block;font-size:13.5px;color:var(--mut)}
+.selo{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:3px 11px;background:var(--sun);color:var(--sunink);line-height:1.4}
+.selo.mut{background:color-mix(in srgb,var(--pine) 14%,transparent);color:var(--ink)}
+.plano .per{display:inline-flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px;gap:2px;justify-self:start}
+.plano .per button{border:0;background:none;color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;min-height:36px}
+.plano .per button[aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+.plano .aviso{display:grid;gap:8px}
+.plano .aviso input{width:100%}
+.plano .aviso button{background:var(--sun);color:var(--sunink);border-color:var(--sun);font-weight:800}
+.pfaq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:clamp(22px,3vw,36px)}
+.pfaq div{background:var(--card);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.pfaq b{font-size:16.5px}
+.pfaq span{color:var(--mut);font-size:15px}
+.pPlano{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:10px 12px}
+.plano li.pl span{font-weight:700}
+.btn-plus{border:0;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border-radius:99px;background:var(--sun);color:var(--sunink);font-weight:800;text-decoration:none}
+.blq{max-width:560px;margin:clamp(10px,4vw,40px) auto;text-align:center;display:grid;gap:14px;justify-items:center;background:var(--card);border-radius:22px;padding:clamp(22px,4vw,40px)}
+.blq svg{width:56px;height:56px}
+.blq ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.blq li{background:var(--bg);border-radius:99px;padding:5px 12px;font-size:14.5px;font-weight:600}
+.blq .seg a:not(.btn-plus){display:inline-flex;align-items:center;min-height:46px;padding:10px 16px}
+.top nav a.lock::after{content:'';display:inline-block;width:11px;height:12px;margin-inline-start:5px;vertical-align:-1px;background:currentColor;opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 12'%3E%3Crect y='5' width='11' height='7' rx='1.6'/%3E%3Cpath d='M2.5 5V3.6a3 3 0 0 1 6 0V5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 12'%3E%3Crect y='5' width='11' height='7' rx='1.6'/%3E%3Cpath d='M2.5 5V3.6a3 3 0 0 1 6 0V5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:760px){.planos{grid-template-columns:minmax(0,1fr)}.plano.plus{order:-1}}
 </style>
 <script>try{const t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t)window.__th=t;if(t&&(t.m==='escuro'))document.documentElement.dataset.theme='dark';else if(t&&t.m!=='auto')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <script src="feedback.js?v=1" defer></script>
@@ -527,6 +562,7 @@ body.locked .lat{display:none!important}
     <div class="menu" id="menu" role="menu" hidden>
       <div class="mh"><b id="mName"></b><small id="whoEmail"></small></div>
       <a href="#perfil" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
+      <a href="#planos" role="menuitem" class="plan-only" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>Planos</a>
       <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ver o tutorial</button>
       <button role="menuitem" id="instM" class="inst-only"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar app no celular</button>
       <button role="menuitem" id="logout"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span id="logoutT">Sair</span></button>
@@ -697,6 +733,7 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Conta</h3>
       <div class="pfid"><span class="av" id="pAv">?</span><div><b id="pEmail"></b><small id="pTipo"></small><div class="photo"><label>Escolher foto<input type="file" id="pFoto" accept="image/*"></label><button id="pFotoX" hidden>Remover foto</button></div></div></div>
       <div style="display:grid;gap:14px">
+        <div class="pPlano plan-only" hidden><span>Seu plano:</span> <b id="pPlano">Grátis</b> <a href="#planos" id="pPlanoL" style="margin-inline-start:auto">Ver planos</a></div>
         <label>Como você quer ser chamado<input id="pNome" autocomplete="nickname" placeholder="Seu nome"></label>
         <div id="pSenhaBox"><b>Senha</b><p class="note" style="margin:4px 0 10px">Enviamos um link para o seu e-mail. Ao abrir o link, você cria a nova senha.</p><button id="pSenha">Enviar link para alterar a senha</button><p class="note" id="pMsg" role="status"></p>
           <b style="display:block;margin-top:18px">Excluir conta</b><p class="note" style="margin:4px 0 10px">Apaga sua conta e todos os seus dados para sempre. Não dá para desfazer.</p><button id="pDel" style="color:var(--red);border-color:var(--red)">Excluir minha conta</button> <button id="pDelNo" hidden>Cancelar</button><p class="note" id="pDelMsg" role="status"></p></div>
@@ -723,6 +760,54 @@ body.locked .lat{display:none!important}
     <div class="crow"><b>Cor principal (faixas e menu)</b><div class="sw" data-k="p"></div></div>
     <div class="crow"><b>Fundo</b><div class="sw" data-k="b"></div></div>
     <div class="crow" style="margin:0"><b>Destaque (botões e realces)</b><div class="sw" data-k="a"></div></div>
+  </div>
+</div></section>
+
+<!-- PLANOS: o Grátis e o Peregrino+. A cobrança fica desligada (COBRANCA_ATIVA=false) até tudo estar pronto: até lá, todos usam tudo. -->
+<section data-page="planos" class="band"><div class="wrap">
+  <div class="sec-head"><div><h2>Planos</h2><p>Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro.</p></div></div>
+  <div class="planos">
+    <div class="plano" id="plGratis">
+      <h3>Grátis <span class="selo mut" id="plGratisSelo" hidden>Seu plano</span></h3>
+      <div class="preco" id="plGratisPreco"></div>
+      <p class="note" style="margin:0">Para sempre, sem cartão de crédito.</p>
+      <ul id="plGratisL"></ul>
+    </div>
+    <div class="plano plus" id="plPlus">
+      <h3>Peregrino+ <span class="selo" id="plPlusSelo">Em breve</span></h3>
+      <div class="per" role="group" aria-label="Período"><button type="button" data-per="mes" aria-pressed="false">Mensal</button><button type="button" data-per="ano" aria-pressed="true">Anual</button></div>
+      <div><div class="preco" id="plPlusPreco"></div><small id="plPlusSub"></small></div>
+      <p style="margin:0">Todos os módulos do Peregrino:</p>
+      <ul id="plPlusL"></ul>
+      <div class="aviso" id="plAviso">
+        <label style="color:#fff">Quer saber quando abrir?<input type="email" id="plEmail" autocomplete="email" placeholder="Seu e-mail"></label>
+        <button type="button" id="plAvisar">Quero ser avisado</button>
+        <p class="note" id="plMsg" role="status" style="margin:0"></p>
+      </div>
+      <label id="plMpBox" hidden style="color:#fff">E-mail da sua conta no Mercado Pago<input type="email" id="plMpEmail" autocomplete="email"><small style="display:block;font-weight:400">Use o mesmo e-mail com que você entra no Mercado Pago, senão o pagamento pode ser recusado.</small></label>
+      <button type="button" class="btn-plus" id="plAssinar" hidden>Assinar o Peregrino+</button>
+      <div id="plCancelBox" hidden><button type="button" id="plCancel" style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">Cancelar assinatura</button></div>
+      <p class="note" id="plPlusMsg" role="status" style="margin:0"></p>
+    </div>
+  </div>
+  <div class="pfaq">
+    <div><b>E os meus dados?</b><span>Nada se perde. Se um módulo não estiver no seu plano, os dados dele ficam guardados e voltam a aparecer quando você assinar.</span></div>
+    <div id="plFaqBreve"><b>Já posso assinar?</b><span>Ainda não. Por enquanto ninguém é cobrado. Deixe seu e-mail e avisamos quando abrir.</span></div>
+    <div><b>Como vai ser o pagamento?</b><span>No cartão de crédito, pelo Mercado Pago, todo mês ou uma vez por ano. O Peregrino não vê nem guarda os dados do seu cartão.</span></div>
+    <div><b>Posso cancelar?</b><span>Quando quiser, aqui mesmo ou no app do Mercado Pago. Você continua com o Peregrino+ até o fim do período pago e depois volta para o Grátis, sem perder seus dados.</span></div>
+  </div>
+</div></section>
+
+<!-- MÓDULO FORA DO PLANO: aparece no lugar da página quando a pessoa não tem o módulo (só com a cobrança ligada). -->
+<section data-page="bloqueado" class="band"><div class="wrap">
+  <div class="blq">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="21" rx="5" fill="var(--pine)"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--pine)" stroke-width="4"/><circle cx="24" cy="31" r="3.2" fill="var(--sun)"/></svg>
+    <span class="selo">Peregrino+</span>
+    <h2 id="blqT"></h2>
+    <p>Este módulo faz parte do Peregrino+. Com ele, você também tem:</p>
+    <ul id="blqL"></ul>
+    <p class="note" style="margin:0">Se você já usou este módulo, seus dados continuam guardados.</p>
+    <div class="seg" style="justify-content:center"><a class="btn-plus" href="#planos">Ver os planos</a><a href="#inicio">Voltar ao início</a></div>
   </div>
 </div></section>
 
@@ -801,7 +886,7 @@ body.locked .lat{display:none!important}
 <div class="lat d" aria-hidden="true"><div class="fr" id="latD"></div><small id="latDt"></small></div>
 
 <footer class="band"><div class="wrap">
-  <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> <span class="br-only">· <a href="#conteudo" style="color:#fff">Conteúdo do Peregrino</a></span> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
+  <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> <span class="br-only">· <a href="#conteudo" style="color:#fff">Conteúdo do Peregrino</a></span> <span class="plan-only" hidden>· <a href="#planos" style="color:#fff">Planos</a> </span>· <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
   <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-tour>Ver o tutorial</button><button id="instF" class="inst-only">Instalar app</button><button id="wipe">Apagar tudo</button></span>
 </div></footer>
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-spot" id="tourSpot"></div>
@@ -957,17 +1042,19 @@ function renderHist(){
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setRef(b.dataset.m)});
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','conteudo','perfil'].filter(p=>BR||p!=='conteudo');
+const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','conteudo','perfil','planos'].filter(p=>BR||p!=='conteudo');
 function route(){
-  const h=location.hash.slice(1),pg=PAGES.includes(h)?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
-  document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===pg));
+  const h=location.hash.slice(1),pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
+  const blq=!temRecurso(pg);marcarModulos();
+  document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===(blq?'bloqueado':pg)));
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
-  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',conteudo:'Conteúdo',perfil:'Perfil'}[pg];
+  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
   document.title=t?`${T(t)} · O Peregrino Investidor`:T('O Peregrino Investidor · Planejador financeiro pessoal gratuito');
-  $('#refbar').hidden=!['inicio','orcamento','gastos','dividas'].includes(pg);
-  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();
+  $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
+  if(blq){renderBloqueado(pg);return}
+  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();if(pg==='planos')renderPlanos();
 }
 addEventListener('hashchange',route);
 
@@ -1746,6 +1833,111 @@ async function loadSb(){try{await load('vendor/supabase.js');sb=supabase.createC
     if(ev==='SIGNED_IN'&&session&&am!=='nova')onLogin(session.user);
   },0)});return true}catch(e){return false}}
 
+/* ---------- planos e cobrança ----------
+   Cada parte do app é um MÓDULO. Em MODULOS, cada módulo diz em qual plano entra: 'gratis' ou 'plus'.
+   O Peregrino+ sempre tem tudo. Para mudar um módulo de plano, troque só a palavra ao lado dele.
+   COBRANCA_ATIVA=false (hoje): tudo é liberado para todos, e a página Planos e o "Seu plano" do Perfil ficam escondidos.
+   Pagamento: Mercado Pago (assinatura mensal ou anual no cartão), só na versão Brasil. A versão EUA mostra "Em breve".
+   Para ligar a cobrança, siga COBRANCA.md: criar a tabela (supabase/assinaturas.sql), publicar as duas funções do Supabase
+   (assinatura e pagamento-webhook) e mudar COBRANCA_ATIVA para true.
+   Para ver como fica antes de ligar: abra o site com ?planos=gratis (simula quem tem o Grátis) ou ?planos=plus. ?planos=off volta ao normal.
+   A assinatura de cada pessoa fica na tabela "assinaturas", que só o servidor (webhook do pagamento) consegue alterar. */
+const COBRANCA_ATIVA=false;
+const MODULOS={
+  orcamento:    ['gratis','Orçamento do mês'],
+  gastos:       ['gratis','Registro de gastos por chat e voz'],
+  conteudo:     ['gratis','Artigos e trilha do Peregrino'],
+  reserva:      ['plus','Reserva de emergência'],
+  metas:        ['plus','Metas'],
+  dividas:      ['plus','Controle de dívidas'],
+  investimentos:['plus','Investimentos'],
+  importar:     ['plus','Importar extrato do banco'],
+  exportar:     ['plus','Baixar em Excel e PDF']
+};
+const SO_BR=['conteudo','importar'];
+/* Onde dá para assinar: no Brasil, pelo Mercado Pago. Nos EUA ainda não (o Mercado Pago não cobra em dólar). */
+const PAGAMENTO={BR:'mercadopago',US:null};
+/* Preços por país, na moeda de cada um. Os preços do Brasil também estão em supabase/functions/assinatura/index.ts: mude nos dois. */
+const PRECOS={BR:{mes:14.90,ano:119},US:{mes:2.99,ano:24}};
+const PLANO_NOME={gratis:'Grátis',plus:'Peregrino+'};
+let PL_TESTE=null;try{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}catch(e){}
+/* ?planos=real liga a cobrança de verdade só neste navegador, para testar o pagamento antes de ligar para todos. */
+const PL_REAL=PL_TESTE==='real';if(PL_REAL)PL_TESTE=null;
+const COBRA=COBRANCA_ATIVA||PL_REAL;
+const cobrando=()=>COBRA||!!PL_TESTE;
+let ASS={uid:null,plano:'gratis'},plPer='ano';
+function planoAtual(){if(PL_TESTE)return PL_TESTE;return COBRA&&user&&ASS.uid===user.id?ASS.plano:'gratis'}
+/* temRecurso('investimentos') diz se a pessoa pode usar o módulo. Com a cobrança desligada, sempre true. */
+function temRecurso(k){return !cobrando()||!MODULOS[k]||MODULOS[k][0]==='gratis'||planoAtual()==='plus'}
+async function carregarAssinatura(){
+  if(!COBRA||PL_TESTE||!sb||!user||ASS.uid===user.id)return;
+  try{const{data,error}=await sb.from('assinaturas').select('plano,status,valido_ate').eq('user_id',user.id).maybeSingle();if(error)throw error;
+    /* Vale o Peregrino+ até o fim do período pago, mesmo depois de cancelar. */
+    const ok=data&&data.plano==='plus'&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
+    ASS={uid:user.id,plano:ok?'plus':'gratis',status:data&&data.status}}catch(e){ASS={uid:user.id,plano:'gratis'}}
+  marcarModulos();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'))route()}
+/* Mostra a página Planos e um cadeado no menu nos módulos que a pessoa não tem. */
+function marcarModulos(){const on=cobrando();
+  document.querySelectorAll('.plan-only').forEach(el=>el.hidden=!on);
+  document.querySelectorAll('.top nav a').forEach(a=>{const k=a.getAttribute('href').slice(1);a.classList.toggle('lock',on&&!temRecurso(k))})}
+const precoFmt=v=>(+v).toLocaleString(LG,{style:'currency',currency:LOC.cur,minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const modsDe=p=>Object.entries(MODULOS).filter(([k,[pl]])=>(p==='plus'||pl==='gratis')&&(BR||!SO_BR.includes(k)));
+function renderPlanos(){
+  const pais=PRECOS[LOC.pais]?LOC.pais:'BR',pr=PRECOS[pais],cur=planoAtual();
+  const li=([k,[pl,n]])=>`<li class="${pl==='plus'?'pl':''}"><span>${esc(T(n))}</span></li>`;
+  $('#plGratisL').innerHTML=modsDe('gratis').map(li).join('');
+  $('#plPlusL').innerHTML=modsDe('plus').map(li).join('');
+  $('#plGratisPreco').textContent=precoFmt(0);
+  $('#plGratisSelo').hidden=cur!=='gratis';
+  document.querySelectorAll('#plPlus [data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===plPer));
+  if(plPer==='ano'){$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.ano))}<small> ${esc(T('por ano'))}</small>`;
+    $('#plPlusSub').textContent=tl`Dá ${precoFmt(Math.floor(pr.ano/12*100)/100)} por mês. Economia de ${Math.round((1-pr.ano/(pr.mes*12))*100)}% sobre o mensal.`}
+  else{$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.mes))}<small> ${esc(T('por mês'))}</small>`;$('#plPlusSub').textContent=T('Cancele quando quiser.')}
+  const aberto=COBRA&&!PL_TESTE&&!!PAGAMENTO[LOC.pais];
+  $('#plPlusSelo').textContent=cur==='plus'?T('Seu plano'):aberto?T('Novo'):T('Em breve');
+  const ab=$('#plAssinar');ab.hidden=!aberto||cur==='plus';ab.textContent=T(user?'Assinar o Peregrino+':'Entre na sua conta para assinar');
+  $('#plAviso').hidden=aberto||cur==='plus';$('#plFaqBreve').hidden=aberto;
+  $('#plMpBox').hidden=!aberto||cur==='plus'||!user;if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
+  $('#plCancelBox').hidden=!(COBRA&&cur==='plus'&&ASS.status==='authorized');
+  if(!$('#plEmail').value&&user)$('#plEmail').value=user.email||'';
+  try{if(localStorage.getItem('pi-plus-aviso'))$('#plMsg').textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}catch(e){}
+  /* Voltando do Mercado Pago (?assinatura=ok): confere a assinatura na hora, sem esperar o aviso do Mercado Pago. */
+  if(COBRA&&user&&!renderPlanos.conf&&/[?&]assinatura=ok/.test(location.search)){renderPlanos.conf=1;$('#plPlusMsg').textContent=T('Conferindo seu pagamento...');
+    chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;history.replaceState(null,'',location.pathname+location.hash);$('#plPlusMsg').textContent='';return carregarAssinatura()}).then(()=>renderPlanos());return}
+  carregarAssinatura();
+}
+function renderBloqueado(k){const n=MODULOS[k]?MODULOS[k][1]:'';$('#blqT').textContent=T(n);
+  $('#blqL').innerHTML=modsDe('plus').filter(([m,[pl]])=>pl==='plus'&&m!==k).map(([,[,n]])=>`<li>${esc(T(n))}</li>`).join('')}
+$('#plPlus').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(b){plPer=b.dataset.per;renderPlanos()}});
+/* Assinar e cancelar passam pela função "assinatura" do Supabase, que guarda a chave secreta do Mercado Pago. O site nunca vê essa chave. */
+async function chamarAssinatura(corpo){const{data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)throw new Error('sem sessão');
+  const r=await fetch(SUPA_URL+'/functions/v1/assinatura',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(corpo)}),j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.erro||r.status);return j}
+$('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
+  if(!user){try{localStorage.removeItem('pi-anon')}catch(e){}location.reload();return}
+  $('#plAssinar').disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
+  try{const em=$('#plMpEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plAssinar').disabled=false;$('#plMpEmail').focus();return}
+  const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;location.href=j.link}
+  catch(e){m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.');$('#plAssinar').disabled=false}});
+$('#plCancel').addEventListener('click',async()=>{const b=$('#plCancel'),m=$('#plPlusMsg');
+  if(!b.dataset.ok){b.dataset.ok='1';b.textContent=T('Toque de novo para confirmar');setTimeout(()=>{delete b.dataset.ok;b.textContent=T('Cancelar assinatura')},5000);return}
+  b.disabled=true;m.textContent=T('Cancelando...');
+  try{await chamarAssinatura({acao:'cancelar'});ASS.uid=null;m.textContent=T('Assinatura cancelada. Você continua com o Peregrino+ até o fim do período pago.');await carregarAssinatura();renderPlanos()}
+  catch(e){m.textContent=T('Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.')}b.disabled=false});
+/* "Quero ser avisado": guarda o pedido na mesma tabela da bolha de sugestões (supabase/feedback.sql), que ninguém lê pelo site. */
+$('#plAvisar').addEventListener('click',async()=>{const em=$('#plEmail').value.trim(),m=$('#plMsg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plEmail').focus();return}
+  $('#plAvisar').disabled=true;m.textContent=T('Enviando...');
+  try{const r=await fetch(SUPA_URL+'/rest/v1/feedback',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({tipo:'ideia',mensagem:'[Peregrino+] Quero ser avisado quando o plano abrir.',contato:em.slice(0,200),pagina:'#planos · '+LOC.pais,aparelho:navigator.userAgent.slice(0,400)})});
+    if(!r.ok)throw 0;try{localStorage.setItem('pi-plus-aviso','1')}catch(e){}m.textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}
+  catch(e){m.textContent=T('Não deu para enviar agora. Tente de novo em instantes.')}
+  $('#plAvisar').disabled=false});
+/* Importar extrato e baixar Excel/PDF: antes de abrir, confere o plano (roda antes dos botões, na fase de captura). */
+document.addEventListener('click',e=>{const imp=e.target.closest('#impOpen'),ex=e.target.closest('.exp');const k=imp?'importar':ex?'exportar':null;
+  if(k&&!temRecurso(k)){e.preventDefault();e.stopImmediatePropagation();location.hash='planos'}},true);
+window.PI_PLANOS={COBRANCA_ATIVA,MODULOS,planoAtual,temRecurso};
+
 /* ---------- perfil e aparência ---------- */
 const PRESETS=[['claro','Claro','Padrão do site',{p:'#12453f',b:'#ffffff',a:'#ffb000'}],['escuro','Escuro','Fundo escuro para a noite',{p:'#0d332e',b:'#0b1413',a:'#ffb000'}],['auto','Automático','Segue o claro/escuro do aparelho',{p:'#12453f',b:'#ffffff',a:'#ffb000',half:'#0b1413'}],
  ['oceano','Oceano','Azul profundo',{p:'#0f3a57',b:'#ffffff',a:'#ffb000'}],['vinho','Vinho','Bordô elegante',{p:'#4a1530',b:'#ffffff',a:'#ffb000'}],['terra','Terra','Marrom e mostarda',{p:'#4a2e1c',b:'#ffffff',a:'#f2c14e'}],['grafite','Grafite','Cinza escuro e laranja',{p:'#1f2429',b:'#ffffff',a:'#ff7a1a'}],['custom','Personalizado','Você escolhe as cores',null]];
@@ -1774,7 +1966,7 @@ function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',
 $('#avOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-avk]').dataset.avk,v=b.dataset.v,a=avOf(S.perfil.av);
   if(k==='ac')a[v]=!a[v];else if(k==='pelo')a.pelo[a.k]=v;else if(k==='k'){if(v==='mulher'&&a.k!=='mulher'&&a.cab==='curto')a.cab='longo';if(v==='homem'&&a.k!=='homem'&&a.cab==='longo')a.cab='curto';a.k=v}else a[k]=v;
   S.perfil.av=a;touched();renderAv()};
-function renderPerfil(){const P=S.perfil;renderAv();
+function renderPerfil(){const P=S.perfil;renderAv();$('#pPlano').textContent=T(PLANO_NOME[planoAtual()]);$('#pPlanoL').textContent=T(planoAtual()==='plus'?'Gerenciar assinatura':'Ver planos');
   setAv($('#pAv'));$('#pFotoX').hidden=!P.foto;$('#pEmail').textContent=user?user.email:'Sem conta';
   $('#pTipo').textContent=user?'Conta conectada: seus dados ficam salvos na nuvem.':'Usando sem conta: os dados ficam só neste aparelho.';
   if(document.activeElement!==$('#pNome'))$('#pNome').value=P.nome||'';$('#pSenhaBox').hidden=!user;$('#pEntrar').hidden=!!user||!SUPA_URL;
