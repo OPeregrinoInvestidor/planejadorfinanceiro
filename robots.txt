@@ -1,0 +1,5 @@
+# O Google só lê o robots.txt da raiz do domínio (operegrinoinvestidor.github.io/robots.txt).
+# Este arquivo serve se o site passar para um domínio próprio. O mapa do site é enviado pelo Google Search Console.
+User-agent: *
+Allow: /
+Sitemap: https://operegrinoinvestidor.github.io/planejadorfinanceiro/sitemap.xml
