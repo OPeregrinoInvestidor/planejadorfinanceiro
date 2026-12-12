@@ -275,9 +275,15 @@ const br = d => d.split('-').reverse().join('/');
 
 const css = document.createElement('style');
 css.textContent = `
-#imp .ib{display:grid;gap:12px;margin-top:6px}
+#imp .open{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:36px;padding:4px 10px;border:0;background:none;color:var(--pine2);font-size:14px;font-weight:600;border-radius:8px}
+#imp .open:hover{text-decoration:underline}#imp .open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#imp dialog{border:0;border-radius:18px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 48px rgba(0,0,0,.3)}
+#imp dialog::backdrop{background:rgba(0,0,0,.45)}
+#imp .dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 12px 0 20px}#imp .dh h3{margin:0;font-size:19px}
+#imp .ib{display:grid;gap:12px;padding:8px 20px 20px}
 #imp .ib>p{margin:0}
-#imp .drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px 14px;background:var(--bg);cursor:pointer}
+#imp .ib.rv>.intro,#imp .ib.rv>.how{display:none}#imp .ib.rv .drop{padding:10px}#imp .ib.rv .drop span{display:none}
+#imp .drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px 14px;background:var(--card);cursor:pointer}
 #imp .drop.over{border-color:var(--pine2);background:var(--sky)}
 #imp .drop span{font-size:14px;color:var(--mut)}
 #imp .how{font-size:14px;color:var(--mut)}#imp .how summary{cursor:pointer;font-weight:600;color:var(--pine2);min-height:36px;display:flex;align-items:center}
@@ -287,8 +293,8 @@ css.textContent = `
 #imp .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #imp .tools button{min-height:40px;padding:6px 12px;font-size:14px}
 #imp .tools .chk{font-size:14px;margin-left:4px}
-#imp .list{display:grid;gap:6px;max-height:min(460px,60vh);overflow:auto;padding:2px;border-radius:12px}
-#imp .ir{display:grid;grid-template-columns:28px 48px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+#imp .list{display:grid;gap:6px;max-height:min(460px,52vh);overflow:auto;padding:2px;border-radius:12px}
+#imp .ir{display:grid;grid-template-columns:28px 48px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 #imp .ir.off{opacity:.55}
 #imp .ir>input{width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--pine2)}
 #imp .ir .d{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -301,9 +307,10 @@ css.textContent = `
 body.discreto #imp :is(.ir .v,.rh b){filter:blur(7px)}`;
 document.head.appendChild(css);
 
-host.innerHTML = `<details class="man" id="impD"><summary>Importar extrato do banco (OFX, CSV ou Excel)</summary>
+host.innerHTML = `<button type="button" class="open" id="impOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importar extrato do banco</button>
+<dialog id="impD" aria-labelledby="impT"><div class="dh"><h3 id="impT">Importar extrato do banco</h3><button type="button" class="x" id="impX" aria-label="Fechar">×</button></div>
 <div class="ib">
-  <p class="note">Traga os gastos direto do extrato da conta ou da fatura do cartão, sem digitar um por um. O arquivo é lido aqui no seu aparelho e não é enviado para lugar nenhum. Antes de salvar, você confere cada gasto e a categoria.</p>
+  <p class="note intro">Traga os gastos direto do extrato da conta ou da fatura do cartão, sem digitar um por um. O arquivo é lido aqui no seu aparelho e não é enviado para lugar nenhum. Antes de salvar, você confere cada gasto e a categoria.</p>
   <div class="drop" id="impDrop"><button type="button" class="pri" id="impPick">Escolher arquivo do extrato</button><span>ou arraste o arquivo para cá · OFX, CSV, TXT, XLS ou XLSX</span></div>
   <input type="file" id="impF" accept=".ofx,.csv,.txt,.xls,.xlsx,.ods,application/x-ofx,text/csv" multiple hidden>
   <details class="how"><summary>Como baixar o extrato no meu banco</summary><ul>
@@ -319,7 +326,7 @@ host.innerHTML = `<details class="man" id="impD"><summary>Importar extrato do ba
     <div class="list" id="impList"></div>
     <div class="act"><button type="button" class="pri" id="impSave"></button><button type="button" id="impCancel">Cancelar</button></div>
   </div>
-</div></details>`;
+</div></dialog>`;
 
 let parsed = [], rows = [];
 
@@ -375,6 +382,7 @@ function render() {
   $('#impInfo').textContent = info.join(' ');
   totals();
   $('#impRev').hidden = false;
+  host.querySelector('.ib').classList.add('rv');
 }
 
 function totals() {
@@ -426,11 +434,18 @@ function save() {
   PI.touched();
   rows = []; parsed = [];
   $('#impRev').hidden = true;
-  $('#impMsg').textContent = `Pronto: ${sel.length} ${sel.length === 1 ? 'gasto salvo' : 'gastos salvos'} em ${months.map(m => PI.monthName(m)).join(', ')}.` + (months.includes(S.ref) ? '' : ' Mostrando o mês mais recente do extrato.');
+  $('#impMsg').textContent = '';
   if (!months.includes(S.ref)) PI.setRef(months[months.length - 1]); else PI.renderAll();
+  fechar();
 }
 
+const dlg = $('#impD');
+$('#impOpen').onclick = () => { host.querySelector('.ib').classList.toggle('rv', !$('#impRev').hidden); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); };
+const fechar = () => { dlg.close ? dlg.close() : dlg.removeAttribute('open'); };
+$('#impX').onclick = fechar;
+dlg.addEventListener('click', e => { if (e.target === dlg) fechar(); });
 $('#impPick').onclick = () => $('#impF').click();
+dlg.addEventListener('close', () => host.querySelector('.ib').classList.remove('rv'));
 $('#impF').onchange = e => { const f = [...e.target.files]; e.target.value = ''; handleFiles(f); };
 const drop = $('#impDrop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
@@ -448,7 +463,7 @@ $('#impAll').onclick = () => { rows.forEach(r => r.on = true); render(); };
 $('#impNone').onclick = () => { rows.forEach(r => r.on = false); render(); };
 $('#impInv').onchange = build;
 $('#impSave').onclick = save;
-$('#impCancel').onclick = () => { rows = []; parsed = []; $('#impRev').hidden = true; $('#impMsg').textContent = ''; };
+$('#impCancel').onclick = () => { rows = []; parsed = []; $('#impRev').hidden = true; $('#impMsg').textContent = ''; fechar(); };
 
 // Para testes automatizados.
 window.PIImport = { pDate, pNum, parseOFX, parseSheet, csvRows, suggest, learnKey };
