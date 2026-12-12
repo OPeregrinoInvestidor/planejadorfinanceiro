@@ -305,7 +305,20 @@ var EN = {
 'Enviando…': 'Sending…', 'Escreva um pouco mais antes de enviar.': 'Write a little more before sending.', 'Espere alguns segundos antes de enviar outra mensagem.': 'Wait a few seconds before sending another message.',
 'Você já enviou muitas mensagens hoje. Tente de novo amanhã.': 'You have sent many messages today. Try again tomorrow.',
 'Sem internet agora. Tente de novo quando conectar.': 'No internet right now. Try again when you are connected.', 'Não foi possível enviar. Tente de novo em instantes.': 'Could not send. Try again in a moment.',
-'Obrigado!': 'Thank you!', 'Sua mensagem foi enviada.': 'Your message was sent.', 'Não preencha': 'Do not fill in'
+'Obrigado!': 'Thank you!', 'Sua mensagem foi enviada.': 'Your message was sent.', 'Não preencha': 'Do not fill in',
+/* ---------- investimentos: resumo, gráficos e carteira ---------- */
+'Veja quanto seu dinheiro vale hoje, onde ele está e como cresceu. Para lançar uma compra ou aplicação, desça até Novo lançamento.': 'See what your money is worth today, where it is and how it has grown. To add a purchase or deposit, scroll down to New entry.',
+'Evolução do patrimônio': 'Net worth over time', '6 meses': '6 months', '12 meses': '12 months', 'Tudo': 'All', 'Período': 'Period',
+'Composição da carteira': 'Portfolio mix', 'Por tipo': 'By type', 'Por ativo': 'By holding', 'Ver por': 'View by',
+'Patrimônio': 'Net worth', 'Valor aplicado': 'Amount invested', 'Perda': 'Loss',
+'Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.': 'Every stock purchase and fixed-income deposit. The portfolio above adds them all up.',
+'% carteira': '% of portfolio', 'Últimos 12 meses': 'Last 12 months', 'Rentabilidade total': 'Total return',
+'<b>{0}</b> da carteira': '<b>{0}</b> of portfolio', '1 ativo': '1 holding', '{0} ativos': '{0} holdings', '1 aplicação': '1 deposit', '{0} aplicações': '{0} deposits',
+'Ações Brasil': 'Brazilian stocks', 'FIIs e ETFs': 'REITs and ETFs', 'FII / ETF': 'REIT / ETF', '1 tipo': '1 type', '{0} tipos': '{0} types',
+'Ir para Novo lançamento': 'Go to New entry', 'Lance sua primeira compra para ver seu patrimônio crescer aqui.': 'Add your first purchase to watch your net worth grow here.',
+'Sua carteira aparece aqui, separada por tipo e por ativo.': 'Your portfolio shows up here, split by type and by holding.',
+'ações pelo preço de compra': 'stocks at purchase price',
+'Até {0}, parte das ações aparece pelo preço de compra, porque o app ainda não tinha a cotação desses meses. Daqui para frente, o fechamento de cada mês fica guardado.': 'Through {0}, some stocks show at their purchase price because the app did not have prices for those months yet. From now on, each month’s closing price is saved.'
 };
 
 /* Textos que o app põe como HTML (<p class="note">...</p>) também valem quando aparecem soltos na página. */
