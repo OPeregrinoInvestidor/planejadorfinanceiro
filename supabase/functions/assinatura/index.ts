@@ -52,6 +52,8 @@ async function sincronizar(preapprovalId: string) {
 
 // Preços do Brasil. Se mudar aqui, mude também PRECOS em index.html.
 const PRECOS = { mes: 14.9, ano: 119 };
+// Para um teste com dinheiro de verdade: crie o segredo PRECO_TESTE (por exemplo 2) e toda assinatura nova sai por esse valor. Apague o segredo depois.
+const PRECO_TESTE = Number(Deno.env.get("PRECO_TESTE") ?? "") || 0;
 const SITE = Deno.env.get("SITE_URL") ?? "https://operegrinoinvestidor.github.io/planejadorfinanceiro/";
 
 const cors = {
@@ -81,7 +83,7 @@ Deno.serve(async (req) => {
           payer_email: typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email.slice(0, 200) : user.email,
           back_url: SITE + "?assinatura=ok#planos",
           status: "pending",
-          auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECOS[p], currency_id: "BRL" },
+          auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECO_TESTE > 0 ? PRECO_TESTE : PRECOS[p], currency_id: "BRL" },
         }),
       });
       return resp({ link: a.init_point });
