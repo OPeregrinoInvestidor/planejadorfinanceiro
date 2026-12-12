@@ -191,6 +191,12 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .pvr.tot{padding-bottom:14px;border-bottom:1px solid var(--line)}
 .pvr.tot .hd b{font-weight:800;font-size:18px}
 .who{position:relative;margin-left:auto}
+.lang-top{position:relative;margin-left:auto}.lang-top+.who{margin-left:0}
+#langBtn{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--on) 35%,transparent);background:none;color:var(--on);font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+#langBtn:hover,#langBtn[aria-expanded=true]{border-color:var(--on)}
+#langMenu button{width:100%;justify-content:flex-start;gap:10px;border:0;background:none;border-radius:10px;min-height:44px;padding:8px 12px;font-weight:600;color:var(--ink);display:flex;align-items:center}
+#langMenu button:hover{background:var(--card)}#langMenu button.on{background:var(--sky)}
+#langMenu p{margin:4px 12px 8px;font-size:13px;color:var(--mut)}
 .av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sun);color:var(--sunink);font-weight:800;font-size:17px;text-transform:uppercase}
 #avBtn{padding:0;border:2px solid transparent;background:none;border-radius:50%;min-height:44px;width:44px;display:grid;place-items:center}
 #avBtn:hover,#avBtn[aria-expanded=true]{border-color:var(--on2)}
@@ -234,8 +240,8 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .th{display:grid;gap:8px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-weight:600}
 .th.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun);background:var(--bg);color:var(--ink)}
 .chk{display:flex!important;align-items:center;gap:10px;font-weight:500;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--pine2);margin:0}
-.top .wrap{flex-wrap:nowrap}.top nav{flex:1 1 0;order:2}.who{order:3}
-@media(max-width:520px){.top .wrap{flex-wrap:wrap}.top nav{order:3;flex-basis:100%}.who{order:2}}
+.top .wrap{flex-wrap:nowrap}.top nav{flex:1 1 0;order:2}.lang-top{order:3}.who{order:4}
+@media(max-width:520px){.top .wrap{flex-wrap:wrap}.top nav{order:3;flex-basis:100%}.who,.lang-top{order:2}#langBtn{padding:0 8px;font-size:13px}#langBtn .lg{display:none}.top .brand{font-size:14px;gap:8px}.top .wrap{column-gap:8px}}
 .mock{height:86px;border-radius:9px;overflow:hidden;display:grid;grid-template-rows:20px 1fr;border:1px solid rgba(0,0,0,.08)}
 .mock .mt{display:flex;align-items:center;gap:4px;padding:0 6px}.mock .mt i{width:16px;height:6px;border-radius:3px;opacity:.7}
 .mock .mb{padding:7px;display:grid;gap:5px;align-content:start}.mock .mb i{height:6px;border-radius:3px;display:block}
@@ -429,6 +435,8 @@ body.locked .lat{display:none!important}
   <nav aria-label="Páginas">
     <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#conteudo" class="br-only">Conteúdo</a>
   </nav>
+  <div class="lang-top" id="langTop"><button id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma e moeda"></button>
+    <div class="menu" id="langMenu" role="menu" hidden></div></div>
   <div class="who" id="who" hidden>
     <button id="avBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu do perfil"><span class="av" id="avI">?</span></button>
     <div class="menu" id="menu" role="menu" hidden>
@@ -591,7 +599,7 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Preferências</h3>
       <div style="display:grid;gap:14px">
         <label>País, idioma e moeda<select id="pPais"></select></label>
-        <p class="note" id="pPaisN" style="margin:-6px 0 0">Muda a língua do app, a moeda e o jeito de escrever números e datas. Os valores que você já lançou não são convertidos.</p>
+        <p class="note" id="pPaisN" style="margin:-6px 0 0">Muda a língua do app, a moeda e o jeito de escrever números e datas. Os valores que você já lançou são convertidos pelo dólar do dia.</p>
         <label>Abrir o site em<select id="pInicio"><option value="inicio">Início</option><option value="orcamento">Orçamento</option><option value="gastos">Registro de gastos</option><option value="dividas">Controle de dívidas</option></select></label>
         <label class="chk"><input type="checkbox" id="pDisc"> Modo discreto: esconder os valores na tela (bom para usar em público)</label>
         <div><b>Seus dados</b><div class="seg" style="margin-top:8px"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button></div></div>
@@ -993,19 +1001,55 @@ function fmtAll(){document.querySelectorAll('input.val').forEach(fmtIn)}
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input.val'))return;const v=num(el.value);el.value=v?fin(v):''});
 document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('input.val'))setTimeout(()=>fmtIn(el),0)});
 /* País: fica no perfil (vai junto com a conta) e em pi-pais (para abrir já no idioma certo). Se mudar, recarrega a página. */
-function syncPais(){const P=S.perfil,L=window.PI_PAISES||{};
+/* Só vale para os dados de verdade: a conta conectada ou o uso sem conta. Antes do login, S é só a cópia deste aparelho. */
+const donoDados=()=>!!user||(()=>{try{return localStorage.getItem('pi-anon')==='1'}catch(e){return false}})();
+function syncPais(){const P=S.perfil,L=window.PI_PAISES||{};if(!donoDados())return false;
+  /* País escolhido na tela de entrar, antes do login: vale para a conta (com conversão dos valores, se a moeda mudar). */
+  let esc=null;try{esc=sessionStorage.getItem('pi-pais-escolha')}catch(e){}
+  if(esc){try{sessionStorage.removeItem('pi-pais-escolha')}catch(e){}if(user&&esc===LOC.pais&&L[P.pais]&&P.pais!==LOC.pais){adotarPais(P.pais);return false}}
   if(!L[P.pais])P.pais=LOC.explicit?LOC.pais:(Object.keys(S.months).length||S.log.length?'BR':LOC.pais);
   if(P.pais===LOC.pais)return false;
   try{localStorage.setItem('pi-pais',P.pais);if(localStorage.getItem('pi-pais')!==P.pais)return false}catch(e){return false}
   location.reload();return true}
-async function setPais(c){if(!(window.PI_PAISES||{})[c]||c===LOC.pais)return;S.perfil.pais=c;save();
-  if(typeof user!=='undefined'&&user){clearTimeout(pushT);await push()}
+/* Troca de país. Se a moeda muda, os valores já lançados são convertidos pelo dólar do dia (AwesomeAPI). */
+async function dolarHoje(){try{const r=await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL'),j=await r.json(),v=+(j&&j.USDBRL&&j.USDBRL.bid);if(v)return v}catch(e){}
+  try{const f=JSON.parse(localStorage.getItem('pi-fx')||'{}');if(+f.v)return +f.v}catch(e){}return +S.fx||0}
+function temValores(){return Object.values(S.months).some(m=>(m.inc||[]).length||(m.debts||[]).length)||S.log.length||S.goals.length||(S.lanc||[]).length||+S.res.guard||+S.res.apo||+S.res.custo||+S.dExtra}
+function converter(k){const c=v=>Math.round((+v||0)*k*100)/100;
+  for(const m of Object.values(S.months)){for(const x of m.inc||[])x.v=c(x.v);for(const x of m.exp||[])x.v=c(x.v);for(const d of m.debts||[]){d.s=c(d.s);d.p=c(d.p)}}
+  for(const x of S.log)x.v=c(x.v);for(const g of S.goals){g.alvo=c(g.alvo);g.guard=c(g.guard)}
+  S.dExtra=c(S.dExtra);S.res.guard=c(S.res.guard);S.res.apo=c(S.res.apo);if(S.res.custo!=null)S.res.custo=c(S.res.custo);
+  for(const l of S.lanc||[]){if(l.t==='rf')l.v=c(l.v);else if(!isUS(l))l.p=c(l.p)}}
+async function adotarPais(de){const L=window.PI_PAISES,a=L[de].cur,b=LOC.cur;
+  if(a!==b&&temValores()){const r=await dolarHoje();if(!r){try{localStorage.setItem('pi-pais',de)}catch(e){}location.reload();return}converter(a==='BRL'?1/r:r);S.fx=r;
+    try{sessionStorage.setItem('pi-conv',JSON.stringify({para:b,r}))}catch(e){}}
+  S.perfil.pais=LOC.pais;save();renderAll();mostraConv()}
+let trocando=false;
+async function setPais(c){const L=window.PI_PAISES||{};if(!L[c]||c===LOC.pais||trocando)return;trocando=true;
+  if(donoDados()){const de=L[LOC.pais].cur,para=L[c].cur;
+    if(de!==para&&temValores()){const r=await dolarHoje();
+      if(!r){trocando=false;$('#tMsg').textContent=T('Não consegui buscar o dólar de hoje para converter os valores. Verifique a internet e tente de novo.');$('#undo').hidden=true;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;$('#undo').hidden=false},6000);return}
+      const k=de==='BRL'&&para==='USD'?1/r:de==='USD'&&para==='BRL'?r:1;converter(k);S.fx=r;
+      try{sessionStorage.setItem('pi-conv',JSON.stringify({para,r}))}catch(e){}}
+    S.perfil.pais=c;save();if(user){clearTimeout(pushT);await push()}}
+  else try{sessionStorage.setItem('pi-pais-escolha',c)}catch(e){}
   try{localStorage.setItem('pi-pais',c)}catch(e){}location.reload()}
+function mostraConv(){try{const cv=JSON.parse(sessionStorage.getItem('pi-conv')||'null');if(cv){sessionStorage.removeItem('pi-conv');const d=(+cv.r).toLocaleString(LG,{style:'currency',currency:'BRL'});
+    setTimeout(()=>{$('#tMsg').textContent=cv.para==='USD'?tl`Valores convertidos para dólar, com o dólar a ${d}.`:tl`Valores convertidos para real, com o dólar a ${d}.`;$('#undo').hidden=true;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;$('#undo').hidden=false},7000)},600)}}catch(e){}}
 {const L=window.PI_PAISES||{},ks=Object.keys(L);
   $('#pPais').innerHTML=ks.map(k=>`<option value="${k}"${k===LOC.pais?' selected':''}>${L[k].bandeira} ${L[k].nome}</option>`).join('');
   $('#pPais').setAttribute('translate','no');$('#pPais').onchange=e=>setPais(e.target.value);
   $('#aLang').innerHTML=ks.map(k=>`<button type="button" data-pais="${k}" translate="no" class="${k===LOC.pais?'on':''}" aria-pressed="${k===LOC.pais}">${L[k].bandeira} ${L[k].idioma}</button>`).join('');
-  $('#aLang').onclick=e=>{const b=e.target.closest('[data-pais]');if(b)setPais(b.dataset.pais)}}
+  $('#aLang').onclick=e=>{const b=e.target.closest('[data-pais]');if(b)setPais(b.dataset.pais)};
+  /* botão de idioma e moeda no canto superior direito */
+  const lb=$('#langBtn'),lm=$('#langMenu'),abre=o=>{lm.hidden=!o;lb.setAttribute('aria-expanded',o)};
+  lb.innerHTML=`<span aria-hidden="true">${L[LOC.pais].bandeira}</span><span><span class="lg">${LOC.lang.slice(0,2).toUpperCase()} · </span>${LOC.cur==='BRL'?'R$':'US$'}</span>`;lb.setAttribute('translate','no');
+  lm.innerHTML=ks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k===LOC.pais}" class="${k===LOC.pais?'on':''}" data-pais="${k}" translate="no"><span aria-hidden="true">${L[k].bandeira}</span>${L[k].idioma} · ${L[k].cur==='BRL'?'R$':'US$'}</button>`).join('')+`<p>${T('Os valores já lançados são convertidos pelo dólar do dia.')}</p>`;
+  lb.onclick=e=>{e.stopPropagation();abre(lm.hidden)};
+  lm.onclick=e=>{const b=e.target.closest('[data-pais]');if(b){abre(false);setPais(b.dataset.pais)}};
+  document.addEventListener('click',e=>{if(!lm.hidden&&!e.target.closest('#langTop'))abre(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lm.hidden){abre(false);lb.focus()}});
+  mostraConv()}
 function renderAll(){migCats(S);S.perfil={nome:'',inicio:'inicio',disc:false,tema:window.__th||{m:'claro'},...(S.perfil||{})};if(syncPais())return;applyTheme(S.perfil.tema);applyDisc();renderInvList();if(!$('#who').hidden)showWho();renderRef();fillAlvos();S.chat=S.chat||[];renderChat();renderLists();fillReserve();renderGoalList();renderDebtList();$('#dExtra').value=fin(S.dExtra);$('#gTaxa').value=fin(S.gTaxa);renderCalc();route();fmtAll()}
 
 $('#wipe').onclick=()=>{const w=$('#wipe');
@@ -1273,7 +1317,7 @@ function authMode(m){am=m;amsg('');
 }
 $('#authTabs').onclick=e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)};
 $('#aForgot').onclick=()=>authMode(am==='esqueci'?'entrar':'esqueci');
-$('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}lock(false);showWho();maybeTour()};
+$('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}if(!(window.PI_PAISES||{})[S.perfil.pais]&&!temValores()){S.perfil.pais=LOC.pais;save()}lock(false);showWho();maybeTour()};
 $('#aEye').onclick=()=>{const i=$('#aPass'),s=i.type==='password';i.type=s?'text':'password';$('#aEye').textContent=s?'Ocultar':'Mostrar';$('#aEye').setAttribute('aria-label',s?'Ocultar senha':'Mostrar senha')};
 /* ---------- avatar do peregrino ---------- */
 const AVK=[['homem','Homem'],['mulher','Mulher'],['tigre','Tigre'],['urso','Urso'],['raposa','Raposa'],['coruja','Coruja'],['cachorro','Cachorro'],['gato','Gato'],['leao','Leão']];
