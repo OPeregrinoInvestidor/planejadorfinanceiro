@@ -10,8 +10,8 @@
 (function () {
 'use strict';
 var PAISES = {
-  BR: { pais: 'BR', lang: 'pt-BR', cur: 'BRL', bandeira: '🇧🇷', idioma: 'Português', nome: 'Brasil · Português · R$' },
-  US: { pais: 'US', lang: 'en-US', cur: 'USD', bandeira: '🇺🇸', idioma: 'English', nome: 'United States · English · US$' }
+  BR: { pais: 'BR', lang: 'pt-BR', cur: 'BRL', bandeira: '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27 10 15 17.5 3 10Z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.6 9.2q4.6-1.4 8.8 1.4" stroke="#fff" stroke-width=".8" fill="none"/></svg>', moeda: 'R$', idioma: 'Português', nome: 'Brasil · Português · R$' },
+  US: { pais: 'US', lang: 'en-US', cur: 'USD', bandeira: '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><path d="M0 0h30v1.54H0zM0 3.08h30v1.54H0zM0 6.15h30v1.54H0zM0 9.23h30v1.54H0zM0 12.31h30v1.54H0zM0 15.38h30v1.54H0zM0 18.46h30V20H0z" fill="#b22234"/><rect width="13" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.2" cy="2" r=".6"/><circle cx="5.4" cy="2" r=".6"/><circle cx="8.6" cy="2" r=".6"/><circle cx="11" cy="2" r=".6"/><circle cx="3.8" cy="4.2" r=".6"/><circle cx="7" cy="4.2" r=".6"/><circle cx="10" cy="4.2" r=".6"/><circle cx="2.2" cy="6.4" r=".6"/><circle cx="5.4" cy="6.4" r=".6"/><circle cx="8.6" cy="6.4" r=".6"/><circle cx="11" cy="6.4" r=".6"/><circle cx="3.8" cy="8.6" r=".6"/><circle cx="7" cy="8.6" r=".6"/><circle cx="10" cy="8.6" r=".6"/></g></svg>', moeda: 'US$', idioma: 'English', nome: 'United States · English · US$' }
 };
 var guardado = null;
 try { guardado = localStorage.getItem('pi-pais'); } catch (e) {}

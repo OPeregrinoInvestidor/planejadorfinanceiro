@@ -194,9 +194,15 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .lang-top{position:relative;margin-left:auto}.lang-top+.who{margin-left:0}
 #langBtn{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--on) 35%,transparent);background:none;color:var(--on);font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 #langBtn:hover,#langBtn[aria-expanded=true]{border-color:var(--on)}
-#langMenu button{width:100%;justify-content:flex-start;gap:10px;border:0;background:none;border-radius:10px;min-height:44px;padding:8px 12px;font-weight:600;color:var(--ink);display:flex;align-items:center}
-#langMenu button:hover{background:var(--card)}#langMenu button.on{background:var(--sky)}
-#langMenu p{margin:4px 12px 8px;font-size:13px;color:var(--mut)}
+.flag{width:30px;height:20px;border-radius:4px;flex:none;stroke:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+#langBtn .flag{width:27px;height:18px}#langMenu{min-width:0;width:230px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#langMenu button{border:2px solid transparent;background:none;border-radius:12px;padding:12px 6px 10px;color:var(--ink);display:grid;justify-items:center;gap:6px;font-size:17px;font-weight:800}
+#langMenu button .flag{width:48px;height:32px;border-radius:6px;stroke:none;fill:initial}#langMenu button small{font-size:12px;font-weight:600;color:var(--mut)}
+#langMenu button.on{border-color:var(--pine2)}
+#langMenu button:hover{background:var(--card)}
+#langMenu p{margin:8px 6px 4px;font-size:12.5px;color:var(--mut);text-align:center}
+.authbox .lang button{display:flex;align-items:center;gap:8px;font-weight:700}.authbox .lang .flag{width:24px;height:16px}
 .av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sun);color:var(--sunink);font-weight:800;font-size:17px;text-transform:uppercase}
 #avBtn{padding:0;border:2px solid transparent;background:none;border-radius:50%;min-height:44px;width:44px;display:grid;place-items:center}
 #avBtn:hover,#avBtn[aria-expanded=true]{border-color:var(--on2)}
@@ -241,7 +247,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .th.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun);background:var(--bg);color:var(--ink)}
 .chk{display:flex!important;align-items:center;gap:10px;font-weight:500;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--pine2);margin:0}
 .top .wrap{flex-wrap:nowrap}.top nav{flex:1 1 0;order:2}.lang-top{order:3}.who{order:4}
-@media(max-width:520px){.top .wrap{flex-wrap:wrap}.top nav{order:3;flex-basis:100%}.who,.lang-top{order:2}#langBtn{padding:0 8px;font-size:13px}#langBtn .lg{display:none}.top .brand{font-size:14px;gap:8px}.top .wrap{column-gap:8px}}
+@media(max-width:520px){.top .wrap{flex-wrap:wrap}.top nav{order:3;flex-basis:100%}.who,.lang-top{order:2}#langBtn{padding:0 10px;font-size:13px}.top .brand{font-size:14px;gap:8px}.top .wrap{column-gap:8px}}
 .mock{height:86px;border-radius:9px;overflow:hidden;display:grid;grid-template-rows:20px 1fr;border:1px solid rgba(0,0,0,.08)}
 .mock .mt{display:flex;align-items:center;gap:4px;padding:0 6px}.mock .mt i{width:16px;height:6px;border-radius:3px;opacity:.7}
 .mock .mb{padding:7px;display:grid;gap:5px;align-content:start}.mock .mb i{height:6px;border-radius:3px;display:block}
@@ -1037,14 +1043,14 @@ async function setPais(c){const L=window.PI_PAISES||{};if(!L[c]||c===LOC.pais||t
 function mostraConv(){try{const cv=JSON.parse(sessionStorage.getItem('pi-conv')||'null');if(cv){sessionStorage.removeItem('pi-conv');const d=(+cv.r).toLocaleString(LG,{style:'currency',currency:'BRL'});
     setTimeout(()=>{$('#tMsg').textContent=cv.para==='USD'?tl`Valores convertidos para dólar, com o dólar a ${d}.`:tl`Valores convertidos para real, com o dólar a ${d}.`;$('#undo').hidden=true;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;$('#undo').hidden=false},7000)},600)}}catch(e){}}
 {const L=window.PI_PAISES||{},ks=Object.keys(L);
-  $('#pPais').innerHTML=ks.map(k=>`<option value="${k}"${k===LOC.pais?' selected':''}>${L[k].bandeira} ${L[k].nome}</option>`).join('');
+  $('#pPais').innerHTML=ks.map(k=>`<option value="${k}"${k===LOC.pais?' selected':''}>${L[k].nome}</option>`).join('');
   $('#pPais').setAttribute('translate','no');$('#pPais').onchange=e=>setPais(e.target.value);
-  $('#aLang').innerHTML=ks.map(k=>`<button type="button" data-pais="${k}" translate="no" class="${k===LOC.pais?'on':''}" aria-pressed="${k===LOC.pais}">${L[k].bandeira} ${L[k].idioma}</button>`).join('');
+  $('#aLang').innerHTML=ks.map(k=>`<button type="button" data-pais="${k}" translate="no" class="${k===LOC.pais?'on':''}" aria-pressed="${k===LOC.pais}" aria-label="${L[k].idioma} · ${L[k].moeda}">${L[k].bandeira}<b>${L[k].moeda}</b></button>`).join('');
   $('#aLang').onclick=e=>{const b=e.target.closest('[data-pais]');if(b)setPais(b.dataset.pais)};
   /* botão de idioma e moeda no canto superior direito */
   const lb=$('#langBtn'),lm=$('#langMenu'),abre=o=>{lm.hidden=!o;lb.setAttribute('aria-expanded',o)};
-  lb.innerHTML=`<span aria-hidden="true">${L[LOC.pais].bandeira}</span><span><span class="lg">${LOC.lang.slice(0,2).toUpperCase()} · </span>${LOC.cur==='BRL'?'R$':'US$'}</span>`;lb.setAttribute('translate','no');
-  lm.innerHTML=ks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k===LOC.pais}" class="${k===LOC.pais?'on':''}" data-pais="${k}" translate="no"><span aria-hidden="true">${L[k].bandeira}</span>${L[k].idioma} · ${L[k].cur==='BRL'?'R$':'US$'}</button>`).join('')+`<p>${T('Os valores já lançados são convertidos pelo dólar do dia.')}</p>`;
+  lb.innerHTML=`${L[LOC.pais].bandeira}<b>${L[LOC.pais].moeda}</b>`;lb.setAttribute('translate','no');lb.setAttribute('aria-label',`${L[LOC.pais].idioma} · ${L[LOC.pais].moeda}`);
+  lm.innerHTML=`<div class="lgrid">`+ks.map(k=>`<button type="button" role="menuitemradio" aria-checked="${k===LOC.pais}" class="${k===LOC.pais?'on':''}" data-pais="${k}" translate="no" aria-label="${L[k].idioma} · ${L[k].moeda}">${L[k].bandeira}<b>${L[k].moeda}</b><small>${L[k].idioma}</small></button>`).join('')+`</div><p>${T('Os valores já lançados são convertidos pelo dólar do dia.')}</p>`;
   lb.onclick=e=>{e.stopPropagation();abre(lm.hidden)};
   lm.onclick=e=>{const b=e.target.closest('[data-pais]');if(b){abre(false);setPais(b.dataset.pais)}};
   document.addEventListener('click',e=>{if(!lm.hidden&&!e.target.closest('#langTop'))abre(false)});
