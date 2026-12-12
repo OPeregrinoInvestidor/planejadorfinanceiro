@@ -765,7 +765,7 @@ body.locked .lat{display:none!important}
 
 <!-- PLANOS: o Grátis e o Peregrino+. A cobrança fica desligada (COBRANCA_ATIVA=false) até tudo estar pronto: até lá, todos usam tudo. -->
 <section data-page="planos" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2>Planos</h2><p>Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro.</p></div></div>
+  <div class="sec-head"><div><h2>Planos</h2><p>Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro, e no primeiro mês ele é por nossa conta.</p></div></div>
   <div class="planos">
     <div class="plano" id="plGratis">
       <h3>Grátis <span class="selo mut" id="plGratisSelo" hidden>Seu plano</span></h3>
@@ -791,6 +791,7 @@ body.locked .lat{display:none!important}
     </div>
   </div>
   <div class="pfaq">
+    <div><b>Como funciona o mês grátis?</b><span>No primeiro acesso, você ganha 30 dias de Peregrino+, sem cartão de crédito. No fim, a conta volta sozinha para o Grátis, sem cobrança nenhuma.</span></div>
     <div><b>E os meus dados?</b><span>Nada se perde. Se um módulo não estiver no seu plano, os dados dele ficam guardados e voltam a aparecer quando você assinar.</span></div>
     <div id="plFaqBreve"><b>Já posso assinar?</b><span>Ainda não. Por enquanto ninguém é cobrado. Deixe seu e-mail e avisamos quando abrir.</span></div>
     <div><b>Como vai ser o pagamento?</b><span>No cartão de crédito, pelo Mercado Pago, todo mês ou uma vez por ano. O Peregrino não vê nem guarda os dados do seu cartão.</span></div>
@@ -1847,7 +1848,7 @@ const COBRANCA_ATIVA=false;
 const MODULOS={
   orcamento:    ['gratis','Orçamento do mês'],
   gastos:       ['gratis','Registro de gastos por chat e voz'],
-  conteudo:     ['gratis','Artigos e trilha do Peregrino'],
+  conteudo:     ['plus','Artigos e trilha do Peregrino'],
   reserva:      ['plus','Reserva de emergência'],
   metas:        ['plus','Metas'],
   dividas:      ['plus','Controle de dívidas'],
@@ -1867,7 +1868,16 @@ const PL_REAL=PL_TESTE==='real';if(PL_REAL)PL_TESTE=null;
 const COBRA=COBRANCA_ATIVA||PL_REAL;
 const cobrando=()=>COBRA||!!PL_TESTE;
 let ASS={uid:null,plano:'gratis'},plPer='ano';
-function planoAtual(){if(PL_TESTE)return PL_TESTE;return COBRA&&user&&ASS.uid===user.id?ASS.plano:'gratis'}
+/* Teste grátis: todo mundo ganha TESTE_DIAS de Peregrino+ a partir do primeiro acesso (com conta, a data de criação da conta;
+   sem conta, o primeiro acesso neste aparelho). Quem já usava antes de a cobrança ligar ganha os mesmos dias a partir de INICIO_COBRANCA.
+   Ao ligar a cobrança, preencha INICIO_COBRANCA com a data do dia (AAAA-MM-DD). Para não dar teste, use TESTE_DIAS=0. */
+const TESTE_DIAS=30,INICIO_COBRANCA='';
+let PRIMEIRO=null;try{PRIMEIRO=localStorage.getItem('pi-primeiro-acesso');if(!PRIMEIRO){PRIMEIRO=new Date().toISOString();localStorage.setItem('pi-primeiro-acesso',PRIMEIRO)}}catch(e){PRIMEIRO=new Date().toISOString()}
+function diasDeTeste(){if(!TESTE_DIAS)return 0;let ini=new Date(user&&user.created_at||PRIMEIRO);
+  if(INICIO_COBRANCA){const c=new Date(INICIO_COBRANCA+'T00:00:00');if(c>ini)ini=c}
+  const resta=(ini.getTime()+TESTE_DIAS*864e5-Date.now())/864e5;return resta>0?Math.ceil(resta):0}
+const assinante=()=>COBRA&&!!user&&ASS.uid===user.id&&ASS.plano==='plus';
+function planoAtual(){if(PL_TESTE)return PL_TESTE;if(!COBRA)return 'gratis';return assinante()||diasDeTeste()>0?'plus':'gratis'}
 /* temRecurso('investimentos') diz se a pessoa pode usar o módulo. Com a cobrança desligada, sempre true. */
 function temRecurso(k){return !cobrando()||!MODULOS[k]||MODULOS[k][0]==='gratis'||planoAtual()==='plus'}
 async function carregarAssinatura(){
@@ -1884,7 +1894,7 @@ function marcarModulos(){const on=cobrando();
 const precoFmt=v=>(+v).toLocaleString(LG,{style:'currency',currency:LOC.cur,minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const modsDe=p=>Object.entries(MODULOS).filter(([k,[pl]])=>(p==='plus'||pl==='gratis')&&(BR||!SO_BR.includes(k)));
 function renderPlanos(){
-  const pais=PRECOS[LOC.pais]?LOC.pais:'BR',pr=PRECOS[pais],cur=planoAtual();
+  const pais=PRECOS[LOC.pais]?LOC.pais:'BR',pr=PRECOS[pais],cur=planoAtual(),pago=PL_TESTE?cur==='plus':assinante(),dt=PL_TESTE?0:COBRA&&!pago?diasDeTeste():0;
   const li=([k,[pl,n]])=>`<li class="${pl==='plus'?'pl':''}"><span>${esc(T(n))}</span></li>`;
   $('#plGratisL').innerHTML=modsDe('gratis').map(li).join('');
   $('#plPlusL').innerHTML=modsDe('plus').map(li).join('');
@@ -1895,11 +1905,11 @@ function renderPlanos(){
     $('#plPlusSub').textContent=tl`Dá ${precoFmt(Math.floor(pr.ano/12*100)/100)} por mês. Economia de ${Math.round((1-pr.ano/(pr.mes*12))*100)}% sobre o mensal.`}
   else{$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.mes))}<small> ${esc(T('por mês'))}</small>`;$('#plPlusSub').textContent=T('Cancele quando quiser.')}
   const aberto=COBRA&&!PL_TESTE&&!!PAGAMENTO[LOC.pais];
-  $('#plPlusSelo').textContent=cur==='plus'?T('Seu plano'):aberto?T('Novo'):T('Em breve');
-  const ab=$('#plAssinar');ab.hidden=!aberto||cur==='plus';ab.textContent=T(user?'Assinar o Peregrino+':'Entre na sua conta para assinar');
-  $('#plAviso').hidden=aberto||cur==='plus';$('#plFaqBreve').hidden=aberto;
-  $('#plMpBox').hidden=!aberto||cur==='plus'||!user;if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
-  $('#plCancelBox').hidden=!(COBRA&&cur==='plus'&&ASS.status==='authorized');
+  $('#plPlusSelo').textContent=pago?T('Seu plano'):dt?(dt===1?T('Teste grátis: último dia'):tl`Teste grátis: faltam ${dt} dias`):aberto?T('Novo'):T('Em breve');
+  const ab=$('#plAssinar');ab.hidden=!aberto||pago;ab.textContent=T(user?'Assinar o Peregrino+':'Entre na sua conta para assinar');
+  $('#plAviso').hidden=aberto||pago;$('#plFaqBreve').hidden=aberto;
+  $('#plMpBox').hidden=!aberto||pago||!user;if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
+  $('#plCancelBox').hidden=!(COBRA&&pago&&ASS.status==='authorized');
   if(!$('#plEmail').value&&user)$('#plEmail').value=user.email||'';
   try{if(localStorage.getItem('pi-plus-aviso'))$('#plMsg').textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}catch(e){}
   /* Voltando do Mercado Pago (?assinatura=ok): confere a assinatura na hora, sem esperar o aviso do Mercado Pago. */
@@ -1967,7 +1977,7 @@ function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',
 $('#avOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-avk]').dataset.avk,v=b.dataset.v,a=avOf(S.perfil.av);
   if(k==='ac')a[v]=!a[v];else if(k==='pelo')a.pelo[a.k]=v;else if(k==='k'){if(v==='mulher'&&a.k!=='mulher'&&a.cab==='curto')a.cab='longo';if(v==='homem'&&a.k!=='homem'&&a.cab==='longo')a.cab='curto';a.k=v}else a[k]=v;
   S.perfil.av=a;touched();renderAv()};
-function renderPerfil(){const P=S.perfil;renderAv();$('#pPlano').textContent=T(PLANO_NOME[planoAtual()]);$('#pPlanoL').textContent=T(planoAtual()==='plus'?'Gerenciar assinatura':'Ver planos');
+function renderPerfil(){const P=S.perfil;renderAv();{const dt=COBRA&&!assinante()?diasDeTeste():0;$('#pPlano').textContent=T(PLANO_NOME[planoAtual()])+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(assinante()?'Gerenciar assinatura':'Ver planos')}
   setAv($('#pAv'));$('#pFotoX').hidden=!P.foto;$('#pEmail').textContent=user?user.email:'Sem conta';
   $('#pTipo').textContent=user?'Conta conectada: seus dados ficam salvos na nuvem.':'Usando sem conta: os dados ficam só neste aparelho.';
   if(document.activeElement!==$('#pNome'))$('#pNome').value=P.nome||'';$('#pSenhaBox').hidden=!user;$('#pEntrar').hidden=!!user||!SUPA_URL;
