@@ -192,6 +192,12 @@ var EN = {
 'Juros': 'Interest', '% do CDI': '% of CDI', '% ao ano (taxa fixa)': '% per year (fixed rate)', 'Quanto do CDI (%)': 'Share of CDI (%)', 'Taxa (% ao ano)': 'Rate (% per year)',
 'Lançar': 'Add', 'Lançamentos': 'Entries', 'Carteira atual': 'Current portfolio',
 'Cotações ao vivo por enquanto só para ações da bolsa brasileira. O valor de hoje das suas ações usa o preço que você pagou.': 'Live quotes are only available for Brazilian stocks for now. Today’s value of your stocks uses the price you paid.',
+'Ações do Brasil': 'Brazilian stocks', 'Ações EUA · stocks, ETFs e REITs': 'Stocks · ETFs and REITs', 'Ações EUA': 'US stocks', 'Ação EUA': 'US stock', 'EUA': 'US',
+'As ações usam a cotação do dia, com atraso de alguns minutos.': 'Stocks use today’s price, delayed by a few minutes.', 'Ex.: AAPL, VOO ou O': 'E.g. AAPL, VOO or O',
+'Preço unitário (US$)': 'Price per share (US$)', 'Para uma compra antiga, digite o preço que você pagou.': 'For an older purchase, enter the price you paid.', 'Dólar a {0}.': 'Dollar at {0}.',
+'Atualizando cotações...': 'Updating quotes...', 'Não foi possível buscar as cotações agora (': 'Could not get quotes right now (', '). Tente de novo mais tarde.': '). Try again later.',
+'Sem cotação para': 'No quote for', 'Cotações atualizadas às': 'Quotes updated at', 'cotação indisponível': 'quote unavailable', 'código não encontrado': 'ticker not found',
+'sem conexão com a cotação': 'could not reach the quote service',
 'Atualizar cotações': 'Update quotes', 'CDI atual (% ao ano)': 'Current CDI (% per year)', 'Ações': 'Stocks', 'Renda fixa': 'Fixed income', 'Renda variável': 'Equities',
 'Renda fixa x Renda variável': 'Fixed income vs. equities',
 'O valor de hoje da renda fixa é uma estimativa com juros compostos desde a data da aplicação, antes do imposto de renda. Rentabilidade passada não garante rentabilidade futura.':
