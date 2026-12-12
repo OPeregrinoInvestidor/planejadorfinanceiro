@@ -2,7 +2,7 @@
    Guarda só os arquivos do próprio site (páginas, bibliotecas e ícones) para o app abrir rápido e funcionar sem internet.
    Nunca guarda respostas de outros endereços (Supabase, cotações, contador de visitas, fontes): essas passam direto pela rede,
    então os dados de uma conta nunca ficam no cache e não aparecem para outra pessoa depois de sair. */
-const VERSAO = 'pi-v7';
+const VERSAO = 'pi-v8';
 const ARQUIVOS = [
   './', 'index.html', 'importar.js', 'feedback.js', 'privacidade.html', 'manifest.webmanifest',
   'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',
@@ -37,7 +37,18 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Bibliotecas e ícones: usa a cópia guardada e atualiza em segundo plano.
+  // Scripts e estilos do próprio site (importar.js, feedback.js, conteudo/estilo.css, conteudo/tema.js...):
+  // rede primeiro, para nunca misturar uma página nova com um script antigo; sem internet, usa a cópia guardada.
+  const fixo = /\/(vendor|icons)\//.test(url.pathname);
+  if (!fixo) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
+      if (r.ok && r.type === 'basic') { const c = r.clone(); caches.open(VERSAO).then(ca => ca.put(req, c)); }
+      return r;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || Response.error())));
+    return;
+  }
+
+  // Bibliotecas e ícones (mudam pouco): usa a cópia guardada e atualiza em segundo plano.
   e.respondWith(caches.open(VERSAO).then(ca => ca.match(req).then(hit => {
     const rede = fetch(req).then(r => { if (r.ok && r.type === 'basic') ca.put(req, r.clone()); return r; });
     if (hit) { e.waitUntil(rede.catch(() => {})); return hit; }
