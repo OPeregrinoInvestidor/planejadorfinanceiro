@@ -33,3 +33,19 @@ O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
 - Título, descrição, imagem de compartilhamento (`icons/og-image.png`, 1200×630) e dados estruturados ficam no `<head>` de `index.html`.
 - `sitemap.xml` lista as páginas; envie pelo Google Search Console. Ao criar uma página nova, inclua-a lá.
 - `robots.txt` só é lido pelo Google na raiz do domínio, então hoje vale apenas se o site ganhar domínio próprio.
+
+## Assistente com IA
+
+A página **Assistente** responde dúvidas sobre o planejamento ("dá para viajar em julho?") usando o Claude, da Anthropic. Só funciona com conta.
+
+- O site monta um resumo do planejamento e chama a função `supabase/functions/assistente` (Supabase Edge Function). A função confere o login, conta o uso e pergunta ao Claude.
+- A chave da Anthropic fica só no Supabase, como segredo `ANTHROPIC_API_KEY`. Nunca coloque essa chave no site.
+- Limites (em `supabase/assistente.sql`, função `ia_registrar_pergunta`): 10 perguntas por dia por pessoa, 50 para quem estiver na tabela `ia_assinantes` (pensada para uma futura versão paga) e 200 por dia somando todo mundo. Para mudar, edite os números e rode o arquivo de novo.
+- O modelo fica na constante `MODELO` no começo da função.
+
+### Como ligar
+
+1. Na Anthropic (console.anthropic.com): crie a conta, adicione créditos em Billing, defina um limite de gasto mensal em Limits e crie uma chave em API Keys.
+2. No Supabase, em SQL Editor, rode `supabase/assistente.sql`.
+3. No Supabase, em Edge Functions > Secrets, crie o segredo `ANTHROPIC_API_KEY` com a chave.
+4. Em Edge Functions > Deploy a new function > Via Editor, dê o nome `assistente`, cole o conteúdo de `supabase/functions/assistente/index.ts` e clique em Deploy.

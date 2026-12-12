@@ -157,6 +157,9 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 #mic{width:48px;padding:0;font-size:0}
 #mic svg{width:22px;height:22px;fill:currentColor}
 #mic.rec{background:var(--red);color:#fff;border-color:var(--red)}
+.chat.ia{height:min(520px,62vh)}
+.msg.b.ia p{margin:0 0 8px}.msg.b.ia p:last-child,.msg.b.ia ul:last-child{margin-bottom:0}.msg.b.ia ul{margin:0 0 8px;padding-left:20px}
+.msg.b.wait{color:var(--mut)}.msg.b.err{border-left:4px solid var(--red)}
 .hints{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px}
 .hints button{font-size:14px;font-weight:500;min-height:36px;padding:4px 12px;border-radius:99px;background:var(--bg)}
 details.man{margin-bottom:22px;background:light-dark(#e6ecea,#18262a);border:1px solid var(--line);border-radius:14px;padding:4px 16px 4px}details.man[open]{padding-bottom:16px}details.man summary{cursor:pointer;font-weight:600;color:var(--pine2);min-height:44px;display:flex;align-items:center}
@@ -336,7 +339,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino Investidor</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#dividas">Dívidas</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#dividas">Dívidas</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#assistente">Assistente</a>
   </nav>
   <div class="who" id="who" hidden>
     <button id="avBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu do perfil"><span class="av" id="avI">?</span></button>
@@ -563,6 +566,16 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
   <p class="note">O valor de hoje da renda fixa é uma estimativa com juros compostos desde a data da aplicação, antes do imposto de renda. Rentabilidade passada não garante rentabilidade futura.</p>
 </div></section>
 
+<!-- ASSISTENTE -->
+<section data-page="assistente" class="band"><div class="wrap">
+  <div class="sec-head"><div><h2>Assistente</h2><p>Pergunte sobre o seu planejamento, como "dá para viajar em julho?". O assistente lê seus números e responde em poucos segundos.</p></div></div>
+  <div class="chat ia"><div class="msgs" id="iaMsgs" aria-live="polite"></div>
+  <form class="cbar" id="iaForm"><input id="iaIn" placeholder="Ex.: dá para viajar em julho gastando R$ 3.000?" autocomplete="off" maxlength="600" aria-label="Escreva sua pergunta"><button class="pri" type="submit" id="iaBtn">Perguntar</button></form></div>
+  <div class="hints" id="iaHints"><button>Dá para viajar em julho gastando R$ 3.000?</button><button>Como está meu orçamento este mês?</button><button>Qual dívida devo quitar primeiro?</button><button>Em quanto tempo completo minha reserva?</button></div>
+  <p class="note" id="iaNota">Para responder, sua pergunta e um resumo do seu planejamento (valores, categorias, dívidas, reserva, metas e investimentos) são enviados à Anthropic, empresa do Claude, a inteligência artificial usada aqui. Seu e-mail não é enviado. As respostas são orientações gerais e não substituem um profissional. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
+  <div class="box" id="iaEntrar" hidden><h3>Entre na sua conta para usar o assistente</h3><p class="note" style="margin:0 0 12px">O assistente é gratuito, com um limite de perguntas por dia para cada conta.</p><button class="pri" id="iaEntrarB">Entrar ou criar conta</button></div>
+</div></section>
+
 <!-- METAS -->
 <section data-page="metas" class="band"><div class="wrap">
   <div class="sec-head"><div><h2 id="hGoal">Metas</h2><p>Para cada sonho, quanto falta e quanto guardar por mês até o prazo.</p></div>
@@ -717,17 +730,17 @@ function renderHist(){
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setRef(b.dataset.m)});
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','dividas','reserva','investimentos','metas','perfil'];
+const PAGES=['inicio','orcamento','gastos','dividas','reserva','investimentos','metas','assistente','perfil'];
 function route(){
   const h=location.hash.slice(1),pg=PAGES.includes(h)?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
   document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===pg));
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
   if(route.done)window.scrollTo(0,0);route.done=true;
-  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',perfil:'Perfil'}[pg];
+  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',assistente:'Assistente',perfil:'Perfil'}[pg];
   document.title=t?`${t} · O Peregrino Investidor`:'O Peregrino Investidor · Planejador financeiro pessoal gratuito';
   $('#refbar').hidden=!['inicio','orcamento','gastos','dividas'].includes(pg);
-  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos')refreshQuotes(false);
+  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos')refreshQuotes(false);if(pg==='assistente')renderIA();
 }
 addEventListener('hashchange',route);
 
@@ -862,7 +875,8 @@ function renderHome(){
     ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':`livre em ${dur(plan.months)}`):'cadastre se tiver alguma'],
     ['reserva','Reserva de emergência',pct(r.p*100),r.meta?`de ${brl(r.meta)}`:'defina sua meta'],
     ['investimentos','Investimentos',(()=>{const c=invCalc();return brl(c.tot)})(),(()=>{const c=invCalc();return c.n?`${c.n} ${c.n===1?'ativo':'ativos'} na carteira`:'lance sua primeira compra'})()],
-    ['metas','Metas',`${S.goals.length} ${S.goals.length===1?'meta':'metas'}`,tot?`pedem ${brl(tot)} por mês`:'crie a primeira']];
+    ['metas','Metas',`${S.goals.length} ${S.goals.length===1?'meta':'metas'}`,tot?`pedem ${brl(tot)} por mês`:'crie a primeira'],
+    ['assistente','Assistente','Pergunte','"dá para viajar em julho?"']];
   $('#tiles').innerHTML=T.map(([h,t,v,s])=>`<a class="tile" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i></a>`).join('');
   const tr=$('#trail'),Ln=tr.getTotalLength();
   const items=[{n:'Reserva',p:r.p,a:r.meta}];for(const g of S.goals)if(g.alvo)items.push({n:g.n||'Meta',p:Math.min(1,g.guard/g.alvo),a:g.alvo});
@@ -1277,6 +1291,60 @@ $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
   if(r.error){b.disabled=false;$('#pDelMsg').textContent='Não foi possível excluir agora. Tente de novo mais tarde.';return}
   try{localStorage.removeItem(LKcur);localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   clearTimeout(pushT);ready=false;await sb.auth.signOut({scope:'local'});location.reload()};
+
+/* ---------- assistente com IA ---------- */
+// O site manda a pergunta e um resumo do planejamento para a função "assistente" do Supabase,
+// que confere o login e o limite diário e pergunta ao Claude. A chave da IA nunca fica no site.
+let iaHist=[],iaBusy=false;
+function iaResumo(){const b=budget(),mo=cm(),L=monthLog(S.ref),f=v=>brl2(v),lin=[];
+  if(S.perfil?.nome)lin.push(`Nome: ${S.perfil.nome}`);
+  lin.push(`Mês de referência: ${monthName(S.ref)}${S.ref===thisMonth()?' (mês atual)':''}`);
+  lin.push(`\nRECEITAS DO MÊS: ${f(b.inc)}`);for(const x of mo.inc||[])if(+x.v)lin.push(`- ${x.d||x.c} (${x.c}): ${f(x.v)}`);
+  const by={};for(const x of L)by[x.c]=(by[x.c]||0)+(+x.v||0);
+  lin.push(`\nORÇAMENTO POR CATEGORIA (planejado pelo % da receita x gasto registrado no mês):`);
+  for(const[c]of CATS)lin.push(`- ${c}: ${pct(+S.alvo[c]||0)} = ${f(b.cats[c]||0)} planejado; gasto ${f(by[c]||0)}`);
+  lin.push(`Total planejado: ${f(b.exp)}. Total gasto: ${f(b.real)} em ${L.length} lançamentos. Sobra do mês (receita menos gastos): ${f(b.left)}. Taxa de poupança: ${pct(b.saveRate)}.`);
+  const top=L.slice().sort((a,c)=>c.v-a.v).slice(0,8);if(top.length)lin.push('Maiores gastos do mês: '+top.map(x=>`${x.d||x.c} ${f(x.v)} (${x.dt.split('-').reverse().join('/')})`).join('; '));
+  const hist=monthsWithData().filter(m=>m!==S.ref&&(S.months[m]||monthLog(m).length)).slice(0,6);
+  if(hist.length){lin.push('\nMESES ANTERIORES:');for(const m of hist)lin.push(`- ${monthName(m)}: receitas ${f(sum((S.months[m]||{}).inc||[]))}, gastos ${f(sum(monthLog(m)))}`)}
+  const ds=(mo.debts||[]).filter(d=>+d.s>0);
+  if(ds.length){const po=payoff(+S.dExtra||0,true,S.strat);lin.push(`\nDÍVIDAS (estratégia: ${S.strat==='bn'?'bola de neve, menor saldo primeiro':'avalanche, maior juro primeiro'}; extra por mês: ${f(S.dExtra)}):`);
+    for(const d of ds)lin.push(`- ${d.n||'Dívida'}: saldo ${f(d.s)}, juros ${pct(+d.j||0)} ao mês, parcela ${f(d.p)}`);
+    lin.push(po.stuck?'Com as parcelas atuais, as dívidas não terminam (os juros são maiores que os pagamentos).':`Todas quitadas em ${dur(po.months)}, pagando ${f(po.interest)} de juros.`)}
+  else lin.push('\nDÍVIDAS: nenhuma registrada.');
+  const r=reserve();lin.push(`\nRESERVA DE EMERGÊNCIA: custo essencial ${f(r.custo)} por mês, meta de ${S.res.mes} meses = ${f(r.meta)}; guardado ${f(S.res.guard)}; aporte mensal ${f(S.res.apo)}${r.meses?`; completa em ${dur(r.meses)}`:''}.`);
+  const gc=goalCalc();if(gc.out.length){lin.push(`\nMETAS (rendimento considerado ${pct(+S.gTaxa||0)} ao ano):`);
+    for(const o of gc.out)lin.push(`- ${o.g.n||'Meta'}: alvo ${f(o.g.alvo)}, guardado ${f(o.g.guard)}, prazo ${o.g.prazo?monthName(o.g.prazo):'sem prazo'}${o.m?`, precisa de ${f(o.m)} por mês`:''}`);
+    lin.push(`Aporte mensal somado para as metas: ${f(gc.tot)}.`)}else lin.push('\nMETAS: nenhuma cadastrada.');
+  const c=carteira();lin.push(`\nINVESTIMENTOS: patrimônio ${f(c.tot)} (renda variável ${f(c.rv)}, renda fixa ${f(c.rf)}), ${c.ac.length} ações e ${c.RF.length} aplicações de renda fixa.`);
+  if(c.ac.length)lin.push('Ações: '+c.ac.slice(0,10).map(a=>`${a.tk} ${f(a.val)}`).join('; '));
+  if(c.RF.length)lin.push('Renda fixa: '+c.RF.slice(0,10).map(l=>`${l.n||'Aplicação'} ${f(l.now)}`).join('; '));
+  return lin.join('\n')}
+function iaFmt(t){const out=[];let ul=null;
+  for(const raw of String(t).split(/\n+/)){const l=raw.trim();if(!l)continue;
+    const h=esc(l.replace(/^[-*•]\s+/,'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*/,'');
+    if(/^[-*•]\s+/.test(l)){if(!ul){ul=[];out.push(ul)}ul.push(`<li>${h}</li>`)}else{ul=null;out.push(`<p>${h}</p>`)}}
+  return out.map(x=>Array.isArray(x)?`<ul>${x.join('')}</ul>`:x).join('')}
+function renderIA(){const on=!!(user&&sb);$('#iaEntrar').hidden=on;$('#iaForm').closest('.chat').hidden=!on;$('#iaHints').hidden=!on;$('#iaNota').hidden=!on;if(!on)return;
+  const el=$('#iaMsgs');
+  el.innerHTML=(iaHist.length?'':`<div class="msg b ia"><p>Olá${S.perfil?.nome?', '+esc(S.perfil.nome):''}! Eu leio o seu planejamento e respondo dúvidas sobre ele. Pergunte, por exemplo, se dá para fazer uma viagem, quanto falta para a reserva ou qual dívida quitar primeiro.</p></div>`)+
+    iaHist.map(m=>m.papel==='u'?`<div class="msg u">${esc(m.texto)}</div>`:`<div class="msg b ia${m.erro?' err':''}">${m.erro?esc(m.texto):iaFmt(m.texto)}</div>`).join('')+
+    (iaBusy?'<div class="msg b wait">Pensando nos seus números...</div>':'');
+  el.scrollTop=el.scrollHeight;$('#iaBtn').disabled=iaBusy}
+async function iaAsk(q){q=q.trim().slice(0,600);if(!q||iaBusy||!user||!sb)return;
+  const historico=iaHist.filter(m=>!m.erro).slice(-8).map(({papel,texto})=>({papel,texto}));
+  iaHist.push({papel:'u',texto:q});iaBusy=true;renderIA();
+  let msg;
+  try{const{data,error}=await sb.functions.invoke('assistente',{body:{pergunta:q,resumo:iaResumo(),historico}});
+    if(error){let j=null;try{j=await error.context.json()}catch(e){}
+      msg={papel:'a',erro:true,texto:j&&j.erro||(error.name==='FunctionsFetchError'?'Sem conexão com o assistente. Verifique a internet e tente de novo.':'O assistente está indisponível agora. Tente de novo em alguns minutos.')}}
+    else{msg={papel:'a',texto:data.resposta};if(typeof data.restantes==='number'&&data.restantes<=3)msg.texto+=`\n\n(Você ainda pode fazer ${data.restantes} ${data.restantes===1?'pergunta':'perguntas'} hoje.)`}
+  }catch(e){msg={papel:'a',erro:true,texto:'Não foi possível falar com o assistente agora. Tente de novo.'}}
+  iaHist.push(msg);iaBusy=false;renderIA();
+  if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'assistente-pergunta',title:'Pergunta ao assistente',event:true})}
+$('#iaForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#iaIn').value;$('#iaIn').value='';iaAsk(t);$('#iaIn').focus()});
+$('#iaHints').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#iaIn').value=b.textContent;$('#iaIn').focus()}});
+$('#iaEntrarB').onclick=()=>{try{localStorage.removeItem('pi-anon')}catch(e){}location.reload()};
 
 renderAll();
 initAuth();
