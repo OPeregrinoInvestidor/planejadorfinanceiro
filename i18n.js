@@ -343,7 +343,27 @@ var EN = {
 'Juros por mês': 'Interest per month', '<b>{0}</b> do que você paga vira juros': '<b>{0}</b> of what you pay goes to interest', 'Livre das dívidas': 'Debt-free', 'Sem data': 'No date',
 'As parcelas não cobrem os juros.': 'Payments do not cover the interest.', 'em <b>{0}</b>': 'in <b>{0}</b>', 'O gráfico aparece quando as parcelas cobrem os juros.': 'The chart appears once payments cover the interest.',
 'Saldo devedor mês a mês': 'Balance owed month by month', 'Com o plano de quitação': 'With the payoff plan', 'Pagando só as parcelas': 'Paying only the minimums', 'Com o plano': 'With the plan', 'Só as parcelas': 'Minimums only',
-'Quem você deve': 'Who you owe', '{0} · {1} a.m.': '{0} · {1}/mo'
+'Quem você deve': 'Who you owe', '{0} · {1} a.m.': '{0} · {1}/mo',
+/* ---------- planos ---------- */
+'Planos': 'Plans', 'Seu plano:': 'Your plan:', 'Ver planos': 'See plans', 'Gerenciar assinatura': 'Manage subscription', 'Grátis': 'Free', 'Seu plano': 'Your plan',
+'Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro.': 'Start with Free, with your budget and spending log. Peregrino+ unlocks every module so you can manage all your money.',
+'Para sempre, sem cartão de crédito.': 'Forever, no credit card needed.', 'Em breve': 'Coming soon', 'Novo': 'New', 'Período': 'Billing period', 'Mensal': 'Monthly', 'Anual': 'Yearly',
+'Todos os módulos do Peregrino:': 'Every Peregrino module:', 'Quer saber quando abrir?': 'Want to know when it opens?', 'Seu e-mail': 'Your email', 'Quero ser avisado': 'Notify me',
+'Assinar o Peregrino+': 'Subscribe to Peregrino+', 'Entre na sua conta para assinar': 'Sign in to subscribe', 'Cancelar assinatura': 'Cancel subscription', 'Toque de novo para confirmar': 'Tap again to confirm',
+'por ano': 'per year', 'por mês': 'per month', 'Cancele quando quiser.': 'Cancel anytime.', 'Dá {0} por mês. Economia de {1}% sobre o mensal.': 'That is {0} a month. You save {1}% over monthly.',
+'Orçamento do mês': 'Monthly budget', 'Registro de gastos por chat e voz': 'Spending log by chat and voice', 'Artigos e trilha do Peregrino': 'Peregrino articles and trail',
+'Reserva de emergência': 'Emergency fund', 'Controle de dívidas': 'Debt tracker', 'Importar extrato do banco': 'Import bank statements', 'Baixar em Excel e PDF': 'Download as Excel and PDF',
+'E os meus dados?': 'What about my data?', 'Nada se perde. Se um módulo não estiver no seu plano, os dados dele ficam guardados e voltam a aparecer quando você assinar.': 'Nothing is lost. If a module is not in your plan, its data stays saved and comes back when you subscribe.',
+'Já posso assinar?': 'Can I subscribe now?', 'Ainda não. Por enquanto ninguém é cobrado. Deixe seu e-mail e avisamos quando abrir.': 'Not yet. For now nobody is charged. Leave your email and we will let you know when it opens.',
+'Como vai ser o pagamento?': 'How will payment work?', 'No cartão de crédito, pelo Mercado Pago, todo mês ou uma vez por ano. O Peregrino não vê nem guarda os dados do seu cartão.': 'By credit card, through a secure payment provider, monthly or once a year. Peregrino never sees or stores your card details.',
+'Posso cancelar?': 'Can I cancel?', 'Quando quiser, aqui mesmo ou no app do Mercado Pago. Você continua com o Peregrino+ até o fim do período pago e depois volta para o Grátis, sem perder seus dados.': 'Anytime, right here. You keep Peregrino+ until the end of the paid period, then go back to Free without losing your data.',
+'Este módulo faz parte do Peregrino+. Com ele, você também tem:': 'This module is part of Peregrino+. With it, you also get:', 'Se você já usou este módulo, seus dados continuam guardados.': 'If you have used this module before, your data is still saved.',
+'Ver os planos': 'See the plans', 'Voltar ao início': 'Back to home',
+'Digite um e-mail válido.': 'Enter a valid email.', 'Enviando...': 'Sending...', 'Pronto! Avisamos você quando o Peregrino+ abrir.': 'Done! We will let you know when Peregrino+ opens.',
+'Não deu para enviar agora. Tente de novo em instantes.': 'Could not send right now. Try again in a moment.', 'Abrindo o Mercado Pago...': 'Opening checkout...',
+'Não deu para abrir o pagamento agora. Tente de novo em instantes.': 'Could not open checkout right now. Try again in a moment.', 'Cancelando...': 'Cancelling...',
+'Assinatura cancelada. Você continua com o Peregrino+ até o fim do período pago.': 'Subscription cancelled. You keep Peregrino+ until the end of the paid period.',
+'Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.': 'Could not cancel right now. Please try again.', 'Conferindo seu pagamento...': 'Checking your payment...'
 };
 
 /* Textos que o app põe como HTML (<p class="note">...</p>) também valem quando aparecem soltos na página. */

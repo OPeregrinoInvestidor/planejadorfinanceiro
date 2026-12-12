@@ -1,0 +1,73 @@
+# Cobrança e planos
+
+Hoje a cobrança está **desligada**: todo mundo usa tudo de graça, e a página Planos não aparece em nenhum menu.
+A estrutura já está pronta para, quando você quiser, ligar a cobrança mudando poucas linhas.
+
+## Como funciona
+
+- **Dois planos:** Grátis e Peregrino+. O Peregrino+ sempre tem todos os módulos.
+- **Cada parte do app é um módulo.** A lista fica em `MODULOS`, no `index.html` (procure por `const MODULOS`). Ao lado de cada módulo está o plano dele, `'gratis'` ou `'plus'`. Para mover um módulo de plano, troque só essa palavra.
+- **Quem não tem o módulo** vê um cadeado no menu e, ao abrir a página, um convite para o Peregrino+. Os dados dele continuam guardados e voltam quando a pessoa assina.
+- **Preços:** em `PRECOS` (`index.html`) e em `supabase/functions/assinatura/index.ts`. Mude nos dois lugares.
+- **Pagamento:** Mercado Pago, assinatura no cartão de crédito, mensal ou anual. Só na versão Brasil. A versão dos EUA mostra "Em breve".
+- **Quem é assinante** fica na tabela `assinaturas` do Supabase. O site só consegue ler a própria linha, e só o servidor consegue escrever. Ninguém consegue se dar o Peregrino+ pelo navegador.
+- **"Quero ser avisado":** enquanto a cobrança está desligada, quem abrir a página Planos pode deixar o e-mail. Os pedidos chegam na tabela `feedback`, com a mensagem começando por `[Peregrino+]`.
+
+## Ver como fica antes de ligar
+
+Abra o site com `?planos=gratis` no fim do endereço (por exemplo `.../planejadorfinanceiro/?planos=gratis`). Seu navegador passa a simular uma conta no Grátis, com os cadeados. Use `?planos=plus` para simular um assinante e `?planos=off` para voltar ao normal. Isso só muda o seu navegador.
+
+## Passo a passo para ligar a cobrança
+
+### 1. No Mercado Pago
+
+1. Entre em [mercadopago.com.br/developers](https://www.mercadopago.com.br/developers) com a sua conta e vá em **Suas integrações > Criar aplicação**.
+   - Nome: `Peregrino Investidor`.
+   - Tipo de pagamento: **Pagamentos online**. Produto: **Assinaturas**.
+2. Na aplicação, abra **Credenciais de teste** e copie o **Access Token** de teste (começa com `TEST-`). Depois, para cobrar de verdade, ative as **Credenciais de produção** (o Mercado Pago pede dados do negócio e do site) e use o Access Token de produção (começa com `APP_USR-`).
+   - **O Access Token é secreto.** Não cole no site, no GitHub nem em conversa. Ele vai só nos segredos do Supabase (passo 3).
+3. Em **Webhooks > Configurar notificações**, coloque o endereço
+   `https://scninmlzjckxxxqnoexh.supabase.co/functions/v1/pagamento-webhook`
+   e marque os eventos de **Planos e assinaturas**. Copie a **assinatura secreta** que aparece ali.
+4. Para testar sem dinheiro de verdade, crie **contas de teste** (um vendedor e um comprador) em **Contas de teste** e use os cartões de teste do Mercado Pago.
+
+Para trocar do CPF para o CNPJ do MEI depois: crie a aplicação na conta do CNPJ e troque os dois segredos no Supabase. Nada no site muda. Quem já assina pela conta do CPF continua sendo cobrado lá até cancelar.
+
+### 2. No Supabase: a tabela
+
+Rode `supabase/assinaturas.sql` no **SQL Editor**.
+
+### 3. No Supabase: os segredos
+
+Em **Edge Functions > Secrets**, crie:
+
+| Nome | Valor |
+| --- | --- |
+| `MP_ACCESS_TOKEN` | o Access Token do Mercado Pago |
+| `MP_WEBHOOK_SECRET` | a assinatura secreta dos webhooks |
+| `SITE_URL` | o endereço do site, terminando em `/` |
+
+### 4. No Supabase: as funções
+
+Com o [Supabase CLI](https://supabase.com/docs/guides/cli) instalado, na pasta do projeto:
+
+```
+supabase login
+supabase link --project-ref scninmlzjckxxxqnoexh
+supabase functions deploy assinatura
+supabase functions deploy pagamento-webhook --no-verify-jwt
+```
+
+- `assinatura`: o site chama para assinar (abre o pagamento do Mercado Pago), cancelar e conferir.
+- `pagamento-webhook`: o Mercado Pago chama quando uma assinatura é criada, renovada, pausada ou cancelada. A função sempre busca a assinatura no próprio Mercado Pago antes de gravar, então um aviso falso não libera nada.
+
+### 5. No site
+
+Em `index.html`, mude `const COBRANCA_ATIVA=false;` para `true`, escolha em `MODULOS` o que fica no Grátis e publique.
+
+## Bom saber
+
+- O e-mail da conta do Peregrino é enviado ao Mercado Pago como e-mail de quem paga. O Mercado Pago pode recusar o pagamento se a pessoa pagar logada com outro e-mail.
+- A assinatura no Mercado Pago é no cartão de crédito. Pix não serve para cobrança recorrente automática.
+- Depois de cancelar, a pessoa continua com o Peregrino+ até o fim do período já pago. Se uma renovação falhar, há 3 dias de folga antes de voltar para o Grátis.
+- Antes de cobrar de verdade, atualize a política de privacidade (dados enviados ao Mercado Pago) e crie os termos de uso com as regras de cancelamento e reembolso. Pelo Código de Defesa do Consumidor, compras pela internet têm 7 dias de arrependimento.
