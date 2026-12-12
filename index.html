@@ -1838,13 +1838,13 @@ async function loadSb(){try{await load('vendor/supabase.js');sb=supabase.createC
 /* ---------- planos e cobrança ----------
    Cada parte do app é um MÓDULO. Em MODULOS, cada módulo diz em qual plano entra: 'gratis' ou 'plus'.
    O Peregrino+ sempre tem tudo. Para mudar um módulo de plano, troque só a palavra ao lado dele.
-   COBRANCA_ATIVA=false (hoje): tudo é liberado para todos, e a página Planos e o "Seu plano" do Perfil ficam escondidos.
+   COBRANCA_ATIVA=false: tudo é liberado para todos, e a página Planos e o "Seu plano" do Perfil ficam escondidos.
    Pagamento: Mercado Pago (assinatura mensal ou anual no cartão), só na versão Brasil. A versão EUA mostra "Em breve".
    Para ligar a cobrança, siga COBRANCA.md: criar a tabela (supabase/assinaturas.sql), publicar as duas funções do Supabase
    (assinatura e pagamento-webhook) e mudar COBRANCA_ATIVA para true.
    Para ver como fica antes de ligar: abra o site com ?planos=gratis (simula quem tem o Grátis) ou ?planos=plus. ?planos=off volta ao normal.
    A assinatura de cada pessoa fica na tabela "assinaturas", que só o servidor (webhook do pagamento) consegue alterar. */
-const COBRANCA_ATIVA=false;
+const COBRANCA_ATIVA=true;
 const MODULOS={
   orcamento:    ['gratis','Orçamento do mês'],
   gastos:       ['gratis','Registro de gastos por chat e voz'],
@@ -1871,7 +1871,7 @@ let ASS={uid:null,plano:'gratis'},plPer='ano';
 /* Teste grátis: todo mundo ganha TESTE_DIAS de Peregrino+ a partir do primeiro acesso (com conta, a data de criação da conta;
    sem conta, o primeiro acesso neste aparelho). Quem já usava antes de a cobrança ligar ganha os mesmos dias a partir de INICIO_COBRANCA.
    Ao ligar a cobrança, preencha INICIO_COBRANCA com a data do dia (AAAA-MM-DD). Para não dar teste, use TESTE_DIAS=0. */
-const TESTE_DIAS=30,INICIO_COBRANCA='';
+const TESTE_DIAS=30,INICIO_COBRANCA='2026-12-12';
 let PRIMEIRO=null;try{PRIMEIRO=localStorage.getItem('pi-primeiro-acesso');if(!PRIMEIRO){PRIMEIRO=new Date().toISOString();localStorage.setItem('pi-primeiro-acesso',PRIMEIRO)}}catch(e){PRIMEIRO=new Date().toISOString()}
 function diasDeTeste(){if(!TESTE_DIAS)return 0;let ini=new Date(user&&user.created_at||PRIMEIRO);
   if(INICIO_COBRANCA){const c=new Date(INICIO_COBRANCA+'T00:00:00');if(c>ini)ini=c}

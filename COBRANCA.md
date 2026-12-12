@@ -1,6 +1,6 @@
 # Cobrança e planos
 
-Hoje a cobrança está **desligada**: todo mundo usa tudo de graça, e a página Planos não aparece em nenhum menu.
+A cobrança está **ligada** desde 12/12/2026 (`COBRANCA_ATIVA=true`). Para desligar, volte para `false`: todo mundo passa a usar tudo de graça e a página Planos some dos menus.
 A estrutura já está pronta para, quando você quiser, ligar a cobrança mudando poucas linhas.
 
 ## Como funciona
