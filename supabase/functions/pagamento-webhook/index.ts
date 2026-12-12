@@ -15,7 +15,8 @@ async function mp(path: string, init: RequestInit = {}) {
     headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Mercado Pago ${r.status}: ${j.message ?? ""}`);
+  // Mostra nos Logs da função a resposta inteira do Mercado Pago (motivo do erro), nunca a chave.
+  if (!r.ok) throw new Error(`Mercado Pago ${r.status} em ${init.method ?? "GET"} ${path.split("?")[0]}: ${JSON.stringify(j)}`);
   return j;
 }
 
