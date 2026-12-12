@@ -318,7 +318,32 @@ var EN = {
 'Ir para Novo lançamento': 'Go to New entry', 'Lance sua primeira compra para ver seu patrimônio crescer aqui.': 'Add your first purchase to watch your net worth grow here.',
 'Sua carteira aparece aqui, separada por tipo e por ativo.': 'Your portfolio shows up here, split by type and by holding.',
 'ações pelo preço de compra': 'stocks at purchase price',
-'Até {0}, parte das ações aparece pelo preço de compra, porque o app ainda não tinha a cotação desses meses. Daqui para frente, o fechamento de cada mês fica guardado.': 'Through {0}, some stocks show at their purchase price because the app did not have prices for those months yet. From now on, each month’s closing price is saved.'
+'Até {0}, parte das ações aparece pelo preço de compra, porque o app ainda não tinha a cotação desses meses. Daqui para frente, o fechamento de cada mês fica guardado.': 'Through {0}, some stocks show at their purchase price because the app did not have prices for those months yet. From now on, each month’s closing price is saved.',
+/* ---------- gráficos das abas ---------- */
+'Receitas e gastos por mês': 'Income and spending by month', 'Gastos registrados': 'Logged spending', 'Para onde vai a receita': 'Where your income goes',
+'Receita do mês': 'Income this month', '1 fonte de renda': '1 income source', '{0} fontes de renda': '{0} income sources', 'Planejado nas categorias': 'Planned across categories',
+'<b>{0}</b> da receita': '<b>{0}</b> of income', 'Gasto até agora': 'Spent so far', '<b>{0}</b> do planejado': '<b>{0}</b> of plan', 'sem orçamento': 'no budget',
+'Falta no mês': 'Short this month', 'Lance as receitas para ver o gráfico dos meses.': 'Add your income to see the monthly chart.', 'Sobra': 'Left over',
+'Resumo do mês': 'Month summary', 'Resumo de {0}': '{0} summary', 'do planejado': 'of plan', 'Gasto': 'Spent', 'Ainda pode gastar': 'Still available', 'Passou do plano': 'Over plan',
+'Por dia até o fim do mês': 'Per day until month end', 'Média por dia': 'Daily average', 'Gasto acumulado': 'Spent to date', 'Ritmo planejado': 'Planned pace', 'Gasto acumulado no mês': 'Spending so far this month',
+'Registre um gasto no chat para ver o gráfico do mês.': 'Log an expense in the chat to see this month’s chart.', 'Dia {0}': 'Day {0}',
+'da meta': 'of target', 'Guardado': 'Saved', 'Completa em': 'Complete by', 'Completa': 'Complete', 'Mês {0}': 'Month {0}',
+'Caminho até a meta': 'Path to your target', 'Quantos meses você aguenta': 'How many months you can cover', 'Cobertura de hoje': 'Coverage today', 'Meta de cobertura': 'Coverage target',
+'{0} meses': '{0} months', '{0} mês': '{0} month', '1 mês': '1 month',
+'Seu guardado cobre <b>{0} de {1} meses</b> de custos essenciais ({2} por mês).': 'Your savings cover <b>{0} of {1} months</b> of essential costs ({2} a month).',
+'Informe o custo essencial para ver quantos meses o guardado cobre.': 'Enter your essential costs to see how many months your savings cover.',
+'Meta {0}': 'Target {0}', 'Reserva completa. Daqui em diante, o aporte pode ir para as metas.': 'Fund complete. From now on, your contributions can go to your goals.',
+'No ritmo atual leva {0}. O gráfico mostra os próximos 5 anos.': 'At this pace it takes {0}. The chart shows the next 5 years.', 'Aportando {0} por mês, sem contar o rendimento.': 'Adding {0} a month, not counting interest.',
+'Defina um aporte mensal para ver a reserva crescer mês a mês.': 'Set a monthly contribution to watch the fund grow month by month.',
+'Progresso de cada meta': 'Progress on each goal', 'Quanto já foi atingido': 'How much you have reached', 'Suas metas': 'Your goals', 'Total das metas': 'All goals combined', 'atingido': 'reached',
+'Alcançadas': 'Reached', '<b>{0}</b> do total': '<b>{0}</b> of the total', 'Falta guardar': 'Still to save', 'Aporte por mês': 'Monthly contribution', 'O orçamento separa <b>{0}</b>': 'Your budget sets aside <b>{0}</b>',
+'Folga': 'Spare', '{0} de {1} · faltam {2}': '{0} of {1} · {2} to go', '{0} · meta alcançada': '{0} · goal reached', '{0} de {1}': '{0} of {1}', 'Defina o valor da meta.': 'Set the goal amount.',
+'do total guardado': 'of the total saved', 'Defina o valor das metas para ver o gráfico.': 'Set your goal amounts to see the chart.',
+'1 dívida': '1 debt', '{0} dívidas': '{0} debts', 'Economia com o plano': 'Saved with the plan', 'Parcelas por mês': 'Monthly payments', '{0} + {1} extra': '{0} + {1} extra', 'sem valor extra': 'no extra amount',
+'Juros por mês': 'Interest per month', '<b>{0}</b> do que você paga vira juros': '<b>{0}</b> of what you pay goes to interest', 'Livre das dívidas': 'Debt-free', 'Sem data': 'No date',
+'As parcelas não cobrem os juros.': 'Payments do not cover the interest.', 'em <b>{0}</b>': 'in <b>{0}</b>', 'O gráfico aparece quando as parcelas cobrem os juros.': 'The chart appears once payments cover the interest.',
+'Saldo devedor mês a mês': 'Balance owed month by month', 'Com o plano de quitação': 'With the payoff plan', 'Pagando só as parcelas': 'Paying only the minimums', 'Com o plano': 'With the plan', 'Só as parcelas': 'Minimums only',
+'Quem você deve': 'Who you owe', '{0} · {1} a.m.': '{0} · {1}/mo'
 };
 
 /* Textos que o app põe como HTML (<p class="note">...</p>) também valem quando aparecem soltos na página. */
