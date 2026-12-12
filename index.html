@@ -442,6 +442,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
     <label>Valor<input id="lVal" data-m class="val" inputmode="decimal" placeholder="0,00" required></label>
     <button class="pri" type="submit">Adicionar gasto</button>
   </form></details>
+  <div id="imp"></div>
   <div class="grid2">
     <div class="box"><h3>Gastos do mês <small id="lTot"></small></h3><div class="log" id="log"></div></div>
     <div><h3 style="margin-bottom:12px">Planejado x gasto real</h3><div class="bars" id="cmp"></div><p class="note">Cada barra enche conforme você registra gastos na categoria, até o valor planejado no orçamento.</p></div>
@@ -1279,9 +1280,12 @@ $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
   try{localStorage.removeItem(LKcur);localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   clearTimeout(pushT);ready=false;await sb.auth.signOut({scope:'local'});location.reload()};
 
+/* Ponte para importar.js (importar extrato do banco). */
+window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load};
 renderAll();
 initAuth();
 }
 </script>
+<script src="importar.js" defer></script>
 </body>
 </html>
