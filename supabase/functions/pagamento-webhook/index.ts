@@ -1,4 +1,5 @@
-// O Peregrino Investidor: recebe os avisos do Mercado Pago sobre assinaturas e atualiza a tabela "assinaturas".
+// O Peregrino Investidor: recebe os avisos do Mercado Pago sobre assinaturas e pagamentos e atualiza a tabela "assinaturas".
+// Se um pagamento for devolvido ou contestado, a assinatura é cancelada e o Peregrino+ sai na hora.
 // PREPARADA, MAS NÃO PUBLICADA: veja COBRANCA.md. Publique com "Verify JWT" desligado (quem chama é o Mercado Pago, não um usuário).
 // Segurança: o aviso só diz "a assinatura X mudou". A função busca a assinatura X direto no Mercado Pago com a chave secreta,
 // então um aviso falso não consegue liberar o Peregrino+ para ninguém. Se MP_WEBHOOK_SECRET existir, a assinatura do aviso também é conferida.
@@ -69,6 +70,23 @@ async function sincronizar(preapprovalId: string) {
 }
 // ---------- fim da parte comum ----------
 
+// Pagamento devolvido (reembolso feito no Mercado Pago) ou contestado no cartão: cancela a assinatura e tira o Peregrino+ na hora.
+const DEVOLVIDO = ["refunded", "charged_back"];
+async function cancelarPorDevolucao(preapprovalId: string) {
+  const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
+  if (a.status === "authorized" || a.status === "paused" || a.status === "pending") {
+    await mp(`/preapproval/${a.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
+  }
+  const linha = await sincronizar(a.id);
+  if (!linha) return;
+  const agora = new Date().toISOString();
+  const { error } = await db.from("assinaturas")
+    .update({ plano: "gratis", status: "cancelled", valido_ate: agora, atualizado: agora })
+    .eq("user_id", linha.user_id).eq("assinatura_id", a.id);
+  if (error) throw error;
+  console.log(`Assinatura ${a.id} cancelada porque o pagamento foi devolvido.`);
+}
+
 async function assinaturaValida(req: Request, dataId: string) {
   const segredo = Deno.env.get("MP_WEBHOOK_SECRET");
   if (!segredo) return true;
@@ -93,7 +111,20 @@ Deno.serve(async (req) => {
     } else if (tipo === "subscription_authorized_payment") {
       // Cobrança mensal ou anual: descobre de qual assinatura é e atualiza a validade.
       const pg = await mp(`/authorized_payments/${encodeURIComponent(dataId)}`);
-      if (pg.preapproval_id) await sincronizar(pg.preapproval_id);
+      if (!pg.preapproval_id) return new Response("ok");
+      if (DEVOLVIDO.includes(pg.payment?.status)) await cancelarPorDevolucao(pg.preapproval_id);
+      else await sincronizar(pg.preapproval_id);
+    } else if (tipo === "payment") {
+      // Aviso de pagamento (precisa do evento "Pagamentos" ligado no Mercado Pago). Só age em devolução ou contestação.
+      const p = await mp(`/v1/payments/${encodeURIComponent(dataId)}`);
+      if (DEVOLVIDO.includes(p.status)) {
+        const pre = p.metadata?.preapproval_id ?? p.point_of_interaction?.transaction_data?.subscription_id;
+        if (pre) await cancelarPorDevolucao(String(pre));
+        else if (/^[0-9a-f-]{36}$/.test(p.external_reference ?? "")) {
+          const busca = await mp(`/preapproval/search?external_reference=${p.external_reference}&limit=20`).catch(() => ({ results: [] }));
+          for (const o of busca.results ?? []) if (o.status === "authorized" || o.status === "paused") await cancelarPorDevolucao(o.id);
+        }
+      }
     }
   } catch (e) {
     console.error(e);

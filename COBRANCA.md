@@ -31,7 +31,7 @@ Para testar o pagamento de verdade antes de ligar para todos, use `?planos=real`
    - **O Access Token é secreto.** Não cole no site, no GitHub nem em conversa. Ele vai só nos segredos do Supabase (passo 3).
 3. Em **Webhooks > Configurar notificações**, coloque o endereço
    `https://scninmlzjckxxxqnoexh.supabase.co/functions/v1/pagamento-webhook`
-   e marque os eventos de **Planos e assinaturas**. Copie a **assinatura secreta** que aparece ali.
+   e marque os eventos de **Planos e assinaturas** e de **Pagamentos** (este último é para cancelar sozinho quando você devolver um pagamento). Copie a **assinatura secreta** que aparece ali.
 4. Para testar sem dinheiro de verdade, crie **contas de teste** (um vendedor e um comprador) em **Contas de teste**. Assinaturas não aceitam as "credenciais de teste" (`TEST-`) da sua conta real: entre no painel de desenvolvedor com o **vendedor de teste**, crie a aplicação lá e use as **credenciais de produção** dele (`APP_USR-`) no `MP_ACCESS_TOKEN`. Pague logado como o **comprador de teste**, com os cartões de teste. O e-mail do comprador de teste é `test_user_<User ID>@testuser.com`.
 
 Para testar com dinheiro de verdade: use o Access Token de produção, crie o segredo `PRECO_TESTE` no Supabase (por exemplo `2`, em reais) e pague com **outra** conta do Mercado Pago (o Mercado Pago não deixa pagar a si mesmo). Depois, cancele a assinatura, devolva o pagamento no Mercado Pago e apague o segredo `PRECO_TESTE`.
