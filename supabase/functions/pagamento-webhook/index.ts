@@ -26,16 +26,17 @@ async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
   const uid = a.external_reference;
   if (!uid || !/^[0-9a-f-]{36}$/.test(uid)) return null;
-  const { data: antes } = await db.from("assinaturas").select("valido_ate,assinatura_id").eq("user_id", uid).maybeSingle();
-  // Uma assinatura nova que ainda não foi paga não apaga outra que está ativa.
-  if (a.status === "pending" && antes?.assinatura_id && antes.assinatura_id !== a.id) return null;
+  const { data: antes } = await db.from("assinaturas").select("*").eq("user_id", uid).maybeSingle();
+  // Só a assinatura atual manda na linha. Outra só a substitui quando fica ativa (por exemplo, na troca do mensal para o anual).
+  if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") return null;
   const proximo = a.next_payment_date ? new Date(a.next_payment_date) : null;
   let validoAte: string | null = antes?.valido_ate ?? null;
   if (a.status === "authorized" && proximo) {
     // Dá 3 dias de folga para a cobrança da renovação cair.
     validoAte = new Date(proximo.getTime() + 3 * 864e5).toISOString();
   }
-  const linha = {
+  const resumo = a.summarized ?? {};
+  const linha: Record<string, unknown> = {
     user_id: uid,
     plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? "plus" : "gratis",
     status: a.status,
@@ -46,8 +47,24 @@ async function sincronizar(preapprovalId: string) {
     assinatura_id: a.id,
     atualizado: new Date().toISOString(),
   };
-  const { error } = await db.from("assinaturas").upsert(linha);
+  // Colunas novas (rode supabase/assinaturas.sql de novo para criá-las). Se ainda não existirem, grava sem elas.
+  const extra = {
+    valor: a.auto_recurring?.transaction_amount ?? null,
+    ultimo_pagamento: resumo.last_charged_date ?? (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
+    proxima_cobranca: a.status === "authorized" ? a.next_payment_date ?? null : null,
+  };
+  let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
+  if (error) ({ error } = await db.from("assinaturas").upsert(linha));
   if (error) throw error;
+  // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa (troca de plano).
+  if (a.status === "authorized") {
+    const busca = await mp(`/preapproval/search?external_reference=${uid}&limit=20`).catch(() => ({ results: [] }));
+    for (const o of busca.results ?? []) {
+      if (o.id !== a.id && (o.status === "authorized" || o.status === "paused")) {
+        await mp(`/preapproval/${o.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) }).catch(() => {});
+      }
+    }
+  }
   return linha;
 }
 // ---------- fim da parte comum ----------
