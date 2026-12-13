@@ -20,6 +20,9 @@ alter table public.assinaturas enable row level security;
 -- Leitura: só a própria linha. Escrita: nenhuma pelo site (sem políticas de insert/update/delete).
 revoke all on public.assinaturas from anon, authenticated;
 grant select on public.assinaturas to authenticated;
+-- As funções do servidor (chave service_role) precisam ler e gravar aqui. Sem isto dá o erro 42501.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.assinaturas to service_role;
 
 drop policy if exists "ler a propria assinatura" on public.assinaturas;
 create policy "ler a propria assinatura" on public.assinaturas

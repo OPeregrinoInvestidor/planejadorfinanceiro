@@ -563,7 +563,9 @@ body.locked .lat{display:none!important}
 .pa-acoes button{min-height:46px;padding:10px 20px;border-radius:99px}
 .pa-fatos div{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
 .pa-fatos span{font-size:13px;color:var(--mut)}.pa-fatos b{font-size:16.5px}
-#paCancel{color:var(--red);border-color:var(--red)}
+#paSt{white-space:nowrap}
+#paCancel,#pCancel{color:var(--red);border-color:var(--red)}
+#pCancel{min-height:40px;padding:8px 16px;border-radius:99px}
 .pfaq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:clamp(22px,3vw,36px)}
 .pfaq div{background:var(--card);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
 .pfaq b{font-size:16.5px}
@@ -772,7 +774,8 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Conta</h3>
       <div class="pfid"><span class="av" id="pAv">?</span><div><b id="pEmail"></b><small id="pTipo"></small><div class="photo"><label>Escolher foto<input type="file" id="pFoto" accept="image/*"></label><button id="pFotoX" hidden>Remover foto</button></div></div></div>
       <div style="display:grid;gap:14px">
-        <div class="pPlano plan-only" hidden><span>Seu plano:</span> <b id="pPlano">Grátis</b> <a href="#planos" id="pPlanoL" style="margin-inline-start:auto">Ver planos</a></div>
+        <div class="pPlano plan-only" hidden><span>Seu plano:</span> <b id="pPlano">Grátis</b> <a href="#planos" id="pPlanoL" style="margin-inline-start:auto">Ver planos</a><button type="button" id="pCancel" class="pCancel" hidden>Cancelar assinatura</button></div>
+        <p class="note" id="pCancelMsg" role="status" hidden style="margin:4px 0 0"></p>
         <label>Como você quer ser chamado<input id="pNome" autocomplete="nickname" placeholder="Seu nome"></label>
         <div id="pSenhaBox"><b>Senha</b><p class="note" style="margin:4px 0 10px">Enviamos um link para o seu e-mail. Ao abrir o link, você cria a nova senha.</p><button id="pSenha">Enviar link para alterar a senha</button><p class="note" id="pMsg" role="status"></p>
           <b style="display:block;margin-top:18px">Excluir conta</b><p class="note" style="margin:4px 0 10px">Apaga sua conta e todos os seus dados para sempre. Não dá para desfazer.</p><button id="pDel" style="color:var(--red);border-color:var(--red)">Excluir minha conta</button> <button id="pDelNo" hidden>Cancelar</button><p class="note" id="pDelMsg" role="status"></p></div>
@@ -2039,20 +2042,28 @@ function renderPlanos(){
   carregarAssinatura();
 }
 /* Seção "Seu plano" no topo de Planos: plano ativo, valor, datas, dias de teste, trocar para o anual e cancelar. */
-function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');box.hidden=!pago;if(!pago)return;
-  const ativo=ASS.status==='authorized',ano=ASS.periodo==='ano',v=ASS.valor||(ano?pr.ano:pr.mes);
-  $('#paNome').textContent=T(ano?'Peregrino+ Anual':'Peregrino+ Mensal');
-  const st=$('#paSt');st.textContent=T(ativo?'Ativo':'Cancelado');st.classList.toggle('off',!ativo);
-  const f=[[T('Valor'),`${precoFmt(v)} ${T(ano?'por ano':'por mês')}`]];
-  if(ASS.ultimo)f.push([T('Último pagamento'),dataFmt(ASS.ultimo)]);
+function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');
+  /* Sempre mostra, para quem está logado, qual plano está valendo agora: assinatura, cancelada, teste grátis ou Grátis. */
+  const temAss=!!(ASS.sim||(ASS.uid&&ASS.status&&ASS.status!=='inactive'&&ASS.status!=='pending'));
+  box.hidden=!(user||ASS.sim)||!cobrando();if(box.hidden)return;
+  const ativo=temAss&&ASS.status==='authorized',ano=ASS.periodo==='ano',v=ASS.valor||(ano?pr.ano:pr.mes),st=$('#paSt'),f=[];
+  if(temAss){$('#paNome').textContent=T(ano?'Peregrino+ Anual':'Peregrino+ Mensal');st.textContent=T(ativo?'Ativo':'Cancelado');st.classList.toggle('off',!ativo);
+    f.push([T('Valor'),`${precoFmt(v)} ${T(ano?'por ano':'por mês')}`]);
+    if(ASS.ultimo)f.push([T('Último pagamento'),dataFmt(ASS.ultimo)])}
+  else{$('#paNome').textContent=dt?T('Peregrino+ (teste grátis)'):T('Grátis');st.textContent=T(dt?'Teste grátis':'Ativo');st.classList.toggle('off',false)}
   const semPagar=ativo&&!ASS.ultimo&&ASS.proxima&&new Date(ASS.proxima)>new Date();
   if(ativo&&ASS.proxima)f.push([T(semPagar?'Primeira cobrança':'Próxima cobrança'),dataFmt(ASS.proxima)]);
-  if(!ativo&&ASS.valido)f.push([T('Acesso até'),dataFmt(ASS.valido)]);
+  const comAcesso=temAss&&!ativo&&ASS.valido&&new Date(ASS.valido)>new Date();
+  if(comAcesso)f.push([T('Acesso até'),dataFmt(ASS.valido)]);
   if(dt)f.push([T('Teste grátis'),dt===1?T('último dia'):tl`faltam ${dt} dias`]);
-  $('#paFatos').innerHTML=f.map(([k,x])=>`<div><span>${esc(k)}</span><b>${esc(x)}</b></div>`).join('');
+  $('#paFatos').innerHTML=f.map(([k,x])=>`<div><span>${esc(k)}</span><b>${esc(x)}</b></div>`).join('');$('#paFatos').hidden=!f.length;
   $('#paAnual').hidden=!ativo||ano;$('#paAnual').textContent=tl`Mudar para o anual e economizar ${Math.round((1-pr.ano/(pr.mes*12))*100)}%`;
   $('#paCancelBox').hidden=!ativo;
-  $('#paNota').textContent=semPagar?tl`Você ainda não pagou nada. A primeira cobrança será em ${dataFmt(ASS.proxima)}, depois do fim do mês grátis. Se cancelar antes disso, nada é cobrado.`:ativo?T('A renovação é automática. Você pode cancelar quando quiser e continua com o Peregrino+ até o fim do período pago.'):T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser.')}
+  $('#paNota').textContent=semPagar?tl`Você ainda não pagou nada. A primeira cobrança será em ${dataFmt(ASS.proxima)}, depois do fim do mês grátis. Se cancelar antes disso, nada é cobrado.`
+    :ativo?T('A renovação é automática. Você pode cancelar quando quiser e continua com o Peregrino+ até o fim do período pago.')
+    :temAss?(comAcesso?T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser.'):T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser, aqui embaixo.'))
+    :dt?tl`Você ainda não assinou. Está usando o Peregrino+ de graça até ${dataFmt(fimTeste())}. Depois disso, volta para o Grátis, a menos que assine.`
+    :T('Você está no plano Grátis. Para usar todos os módulos, assine o Peregrino+ aqui embaixo.')}
 $('#paAnual').addEventListener('click',()=>{plPer='ano';renderPlanos();$('#plPlus').scrollIntoView({behavior:'smooth',block:'start'})});
 function renderBloqueado(k){const n=MODULOS[k]?MODULOS[k][1]:'';$('#blqT').textContent=T(n);
   $('#blqL').innerHTML=modsDe('plus').filter(([m,[pl]])=>pl==='plus'&&m!==k).map(([,[,n]])=>`<li>${esc(T(n))}</li>`).join('')}
@@ -2066,12 +2077,19 @@ $('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
   $('#plAssinar').disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
   try{const em=$('#plMpEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plAssinar').disabled=false;$('#plMpEmail').focus();return}
   const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;location.href=j.link}
-  catch(e){m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.');$('#plAssinar').disabled=false}});
-$('#paCancel').addEventListener('click',async()=>{const b=$('#paCancel'),m=$('#paMsg');if(ASS.sim){m.textContent=T('Simulação: nada foi cancelado.');return}
+  catch(e){$('#plAssinar').disabled=false;
+    /* Já assina este período: atualiza o plano na tela em vez de mostrar erro. */
+    if(e&&e.message==='Você já assina este plano.'){m.textContent=T('Você já assina este plano. Atualizando...');
+      chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;return carregarAssinatura()}).then(()=>{m.textContent=T('Você já assina este plano.');renderPlanos()});return}
+    m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.')}});
+/* Cancelar a assinatura: o mesmo fluxo em Planos e no Perfil, com um segundo toque para confirmar. */
+async function cancelarAssinatura(b,m){if(ASS.sim){m.textContent=T('Simulação: nada foi cancelado.');return}
   if(!b.dataset.ok){b.dataset.ok='1';b.textContent=T('Toque de novo para confirmar');setTimeout(()=>{delete b.dataset.ok;b.textContent=T('Cancelar assinatura')},5000);return}
-  b.disabled=true;m.textContent=T('Cancelando...');
-  try{await chamarAssinatura({acao:'cancelar'});ASS.uid=null;m.textContent=T('Assinatura cancelada. Você continua com o Peregrino+ até o fim do período pago.');await carregarAssinatura();renderPlanos()}
-  catch(e){m.textContent=T('Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.')}b.disabled=false});
+  delete b.dataset.ok;b.disabled=true;m.textContent=T('Cancelando...');
+  try{await chamarAssinatura({acao:'cancelar'});ASS.uid=null;await carregarAssinatura();m.textContent=T('Assinatura cancelada. Você continua com o Peregrino+ até o fim do período pago.');renderPlanos();renderPerfil()}
+  catch(e){m.textContent=T('Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.')}b.disabled=false;b.textContent=T('Cancelar assinatura')}
+$('#paCancel').addEventListener('click',()=>cancelarAssinatura($('#paCancel'),$('#paMsg')));
+$('#pCancel').addEventListener('click',()=>cancelarAssinatura($('#pCancel'),$('#pCancelMsg')));
 /* "Quero ser avisado": guarda o pedido na mesma tabela da bolha de sugestões (supabase/feedback.sql), que ninguém lê pelo site. */
 $('#plAvisar').addEventListener('click',async()=>{const em=$('#plEmail').value.trim(),m=$('#plMsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plEmail').focus();return}
@@ -2114,7 +2132,7 @@ function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',
 $('#avOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-avk]').dataset.avk,v=b.dataset.v,a=avOf(S.perfil.av);
   if(k==='ac')a[v]=!a[v];else if(k==='pelo')a.pelo[a.k]=v;else if(k==='k'){if(v==='mulher'&&a.k!=='mulher'&&a.cab==='curto')a.cab='longo';if(v==='homem'&&a.k!=='homem'&&a.cab==='longo')a.cab='curto';a.k=v}else a[k]=v;
   S.perfil.av=a;touched();renderAv()};
-function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const ass=assinante()||ASS.sim,dt=COBRA||ASS.sim?diasDeTeste():0,at=ass&&ASS.status==='authorized';$('#pPlano').textContent=(ass?T(ASS.periodo==='ano'?'Peregrino+ Anual':'Peregrino+ Mensal'):T(PLANO_NOME[planoAtual()]))+(at&&ASS.proxima?' · '+tl`próxima cobrança em ${dataFmt(ASS.proxima)}`:ass&&!at&&ASS.valido?' · '+tl`acesso até ${dataFmt(ASS.valido)}`:'')+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(ass?'Gerenciar assinatura':'Ver planos')}
+function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const ass=assinante()||ASS.sim,dt=COBRA||ASS.sim?diasDeTeste():0,at=ass&&ASS.status==='authorized';$('#pPlano').textContent=(ass?T(ASS.periodo==='ano'?'Peregrino+ Anual':'Peregrino+ Mensal'):T(PLANO_NOME[planoAtual()]))+(at&&ASS.proxima?' · '+(!ASS.ultimo&&new Date(ASS.proxima)>new Date()?tl`primeira cobrança em ${dataFmt(ASS.proxima)}`:tl`próxima cobrança em ${dataFmt(ASS.proxima)}`):ass&&!at&&ASS.valido?' · '+tl`acesso até ${dataFmt(ASS.valido)}`:!ass&&ASS.uid&&ASS.status==='cancelled'?' · '+T('assinatura cancelada'):'')+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(ass?'Gerenciar assinatura':'Ver planos');$('#pCancel').hidden=!at;$('#pCancelMsg').hidden=!$('#pCancelMsg').textContent}
   setAv($('#pAv'));$('#pFotoX').hidden=!P.foto;$('#pEmail').textContent=user?user.email:'Sem conta';
   $('#pTipo').textContent=user?'Conta conectada: seus dados ficam salvos na nuvem.':'Usando sem conta: os dados ficam só neste aparelho.';
   if(document.activeElement!==$('#pNome'))$('#pNome').value=P.nome||'';$('#pSenhaBox').hidden=!user;$('#pEntrar').hidden=!!user||!SUPA_URL;
