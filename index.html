@@ -831,6 +831,7 @@ body.locked .lat{display:none!important}
         <p class="note" id="plMsg" role="status" style="margin:0"></p>
       </div>
       <label id="plMpBox" hidden style="color:#fff">Seu e-mail para o pagamento<input type="email" id="plMpEmail" autocomplete="email"><small style="display:block;font-weight:400">Na próxima tela, pague com cartão de crédito, sem precisar de conta no Mercado Pago. Se você tem conta lá, use aqui o mesmo e-mail dela.</small></label>
+      <p class="note" id="plCobraEm" hidden style="margin:0;color:#fff;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px"></p>
       <button type="button" class="btn-plus" id="plAssinar" hidden>Assinar o Peregrino+</button>
       <div id="plCancelBox" hidden><button type="button" id="plCancel" style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">Cancelar assinatura</button></div>
       <p class="note" id="plPlusMsg" role="status" style="margin:0"></p>
@@ -1975,15 +1976,17 @@ const COBRA=COBRANCA_ATIVA||PL_REAL;
 const cobrando=()=>COBRA||!!PL_TESTE;
 let ASS={uid:null,plano:'gratis'},plPer='ano';
 /* ?planos=assinante simula, só neste navegador, alguém que assina o mensal (para ver a tela "Seu plano"). */
-if(PL_TESTE==='assinante'){PL_TESTE='plus';const d=n=>new Date(Date.now()+n*864e5).toISOString();ASS={uid:'sim',plano:'plus',status:'authorized',periodo:'mes',valor:14.9,ultimo:d(0),proxima:d(30),valido:d(33),sim:true}}
+if(PL_TESTE==='assinante'){PL_TESTE='plus';const d=n=>new Date(Date.now()+n*864e5).toISOString();ASS={uid:'sim',plano:'plus',status:'authorized',periodo:'mes',valor:14.9,ultimo:null,proxima:d(30),valido:d(33),sim:true}}
 /* Teste grátis: todo mundo ganha TESTE_DIAS de Peregrino+ a partir do primeiro acesso (com conta, a data de criação da conta;
    sem conta, o primeiro acesso neste aparelho). Quem já usava antes de a cobrança ligar ganha os mesmos dias a partir de INICIO_COBRANCA.
    Ao ligar a cobrança, preencha INICIO_COBRANCA com a data do dia (AAAA-MM-DD). Para não dar teste, use TESTE_DIAS=0. */
 const TESTE_DIAS=30,INICIO_COBRANCA='2026-12-12';
 let PRIMEIRO=null;try{PRIMEIRO=localStorage.getItem('pi-primeiro-acesso');if(!PRIMEIRO){PRIMEIRO=new Date().toISOString();localStorage.setItem('pi-primeiro-acesso',PRIMEIRO)}}catch(e){PRIMEIRO=new Date().toISOString()}
-function diasDeTeste(){if(!TESTE_DIAS)return 0;let ini=new Date(user&&user.created_at||PRIMEIRO);
-  if(INICIO_COBRANCA){const c=new Date(INICIO_COBRANCA+'T00:00:00');if(c>ini)ini=c}
-  const resta=(ini.getTime()+TESTE_DIAS*864e5-Date.now())/864e5;return resta>0?Math.ceil(resta):0}
+/* Fim do mês grátis. A função "assinatura" do Supabase faz a mesma conta para marcar a primeira cobrança. */
+function fimTeste(){let ini=new Date(user&&user.created_at||PRIMEIRO);
+  if(INICIO_COBRANCA){const c=new Date(INICIO_COBRANCA+'T00:00:00-03:00');if(c>ini)ini=c}
+  return new Date(ini.getTime()+TESTE_DIAS*864e5)}
+function diasDeTeste(){if(!TESTE_DIAS)return 0;const resta=(fimTeste().getTime()-Date.now())/864e5;return resta>0?Math.ceil(resta):0}
 const assinante=()=>COBRA&&!!user&&ASS.uid===user.id&&ASS.plano==='plus';
 function planoAtual(){if(PL_TESTE)return PL_TESTE;if(!COBRA)return 'gratis';return assinante()||diasDeTeste()>0?'plus':'gratis'}
 /* temRecurso('investimentos') diz se a pessoa pode usar o módulo. Com a cobrança desligada, sempre true. */
@@ -2023,7 +2026,8 @@ function renderPlanos(){
   $('#plPlusSelo').textContent=mensal?T('Economize no anual'):pago?T('Seu plano'):dt&&!pago?(dt===1?T('Teste grátis: último dia'):tl`Teste grátis: faltam ${dt} dias`):aberto?T('Novo'):T('Em breve');
   const ab=$('#plAssinar');ab.hidden=!(aberto||ASS.sim)||(pago&&!mensal);ab.textContent=T(!user&&!ASS.sim?'Entre na sua conta para assinar':mensal?'Mudar para o anual':'Assinar o Peregrino+');
   $('#plAviso').hidden=aberto||pago;$('#plFaqBreve').hidden=aberto||pago;
-  $('#plMpBox').hidden=!aberto||(pago&&!mensal)||!user;if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
+  $('#plMpBox').hidden=!aberto||(pago&&!mensal)||!user;
+  {const ce=$('#plCobraEm'),vis=!ab.hidden&&!pago&&diasDeTeste()>0;ce.hidden=!vis;if(vis)ce.textContent=tl`Assine agora e só pague a partir de ${dataFmt(fimTeste())}, quando acaba o seu mês grátis. Se cancelar antes disso, nada é cobrado.`}if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
   $('#plCancelBox').hidden=true;
   if(!$('#plEmail').value&&user)$('#plEmail').value=user.email||'';
   try{if(localStorage.getItem('pi-plus-aviso'))$('#plMsg').textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}catch(e){}
@@ -2039,13 +2043,14 @@ function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');box.hidden=!pago;i
   const st=$('#paSt');st.textContent=T(ativo?'Ativo':'Cancelado');st.classList.toggle('off',!ativo);
   const f=[[T('Valor'),`${precoFmt(v)} ${T(ano?'por ano':'por mês')}`]];
   if(ASS.ultimo)f.push([T('Último pagamento'),dataFmt(ASS.ultimo)]);
-  if(ativo&&ASS.proxima)f.push([T('Próxima cobrança'),dataFmt(ASS.proxima)]);
+  const semPagar=ativo&&!ASS.ultimo&&ASS.proxima&&new Date(ASS.proxima)>new Date();
+  if(ativo&&ASS.proxima)f.push([T(semPagar?'Primeira cobrança':'Próxima cobrança'),dataFmt(ASS.proxima)]);
   if(!ativo&&ASS.valido)f.push([T('Acesso até'),dataFmt(ASS.valido)]);
   if(dt)f.push([T('Teste grátis'),dt===1?T('último dia'):tl`faltam ${dt} dias`]);
   $('#paFatos').innerHTML=f.map(([k,x])=>`<div><span>${esc(k)}</span><b>${esc(x)}</b></div>`).join('');
   $('#paAnual').hidden=!ativo||ano;$('#paAnual').textContent=tl`Mudar para o anual e economizar ${Math.round((1-pr.ano/(pr.mes*12))*100)}%`;
   $('#paCancelBox').hidden=!ativo;
-  $('#paNota').textContent=ativo?T('A renovação é automática. Você pode cancelar quando quiser e continua com o Peregrino+ até o fim do período pago.'):T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser.')}
+  $('#paNota').textContent=semPagar?tl`Você ainda não pagou nada. A primeira cobrança será em ${dataFmt(ASS.proxima)}, depois do fim do mês grátis. Se cancelar antes disso, nada é cobrado.`:ativo?T('A renovação é automática. Você pode cancelar quando quiser e continua com o Peregrino+ até o fim do período pago.'):T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser.')}
 $('#paAnual').addEventListener('click',()=>{plPer='ano';renderPlanos();$('#plPlus').scrollIntoView({behavior:'smooth',block:'start'})});
 function renderBloqueado(k){const n=MODULOS[k]?MODULOS[k][1]:'';$('#blqT').textContent=T(n);
   $('#blqL').innerHTML=modsDe('plus').filter(([m,[pl]])=>pl==='plus'&&m!==k).map(([,[,n]])=>`<li>${esc(T(n))}</li>`).join('')}

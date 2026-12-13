@@ -71,6 +71,15 @@ async function sincronizar(preapprovalId: string) {
 const PRECOS = { mes: 14.9, ano: 119 };
 // Para um teste com dinheiro de verdade: crie o segredo PRECO_TESTE (por exemplo 2) e toda assinatura nova sai por esse valor. Apague o segredo depois.
 const PRECO_TESTE = Number(Deno.env.get("PRECO_TESTE") ?? "") || 0;
+// Mês grátis: igual a TESTE_DIAS e INICIO_COBRANCA em index.html. Quem assina durante o teste só paga a partir do fim dele.
+const TESTE_DIAS = 30;
+const INICIO_COBRANCA = "2026-12-12T00:00:00-03:00";
+function fimTeste(criado: string) {
+  let ini = new Date(criado);
+  const c = new Date(INICIO_COBRANCA);
+  if (c > ini) ini = c;
+  return new Date(ini.getTime() + TESTE_DIAS * 864e5);
+}
 const SITE = Deno.env.get("SITE_URL") ?? "https://operegrinoinvestidor.github.io/planejadorfinanceiro/";
 
 const cors = {
@@ -96,7 +105,10 @@ Deno.serve(async (req) => {
       const atuais = await mp(`/preapproval/search?external_reference=${user.id}&limit=20`).catch(() => ({ results: [] }));
       const ativa = (atuais.results ?? []).find((x: { status: string }) => x.status === "authorized");
       if (ativa && (ativa.auto_recurring?.frequency === 12 ? "ano" : "mes") === p) return resp({ erro: "Você já assina este plano." }, 409);
-      const comeco = ativa?.next_payment_date && new Date(ativa.next_payment_date) > new Date() ? ativa.next_payment_date : null;
+      let comeco: string | null = ativa?.next_payment_date && new Date(ativa.next_payment_date) > new Date() ? ativa.next_payment_date : null;
+      // Ainda no mês grátis e sem assinatura ativa: a primeira cobrança fica para o fim do teste.
+      const fim = fimTeste(user.created_at);
+      if (!comeco && fim > new Date()) comeco = fim.toISOString();
       const a = await mp("/preapproval", {
         method: "POST",
         body: JSON.stringify({
