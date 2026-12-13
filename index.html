@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=1"></script>
+<script src="i18n.js?v=2"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>O Peregrino Investidor · Planejador financeiro pessoal gratuito</title>
@@ -63,7 +63,23 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .top{position:sticky;top:0;z-index:5;background:var(--pine);color:var(--on);padding:env(safe-area-inset-top,0px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px))}
 #inst{border:0;border-radius:18px;padding:0;max-width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 48px rgba(0,0,0,.3)}
-#inst::backdrop{background:rgba(5,20,18,.55)}
+#inst::backdrop,#rst::backdrop{background:rgba(5,20,18,.55)}
+/* Restaurar do zero: botão discreto no fim de cada aba e a janela de confirmação. */
+.rstb{display:flex;justify-content:flex-end;margin-top:clamp(24px,3vw,40px);padding-top:16px;border-top:1px solid var(--line)}
+button.dng{background:none;color:var(--red);border-color:color-mix(in srgb,var(--red),transparent 55%)}
+button.dng:hover{border-color:var(--red)}
+#rst{border:0;border-radius:18px;padding:0;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 48px rgba(0,0,0,.3)}
+#rst .ib{padding:22px 22px 18px;display:grid;gap:12px}
+#rst h3{margin:0;font-size:22px}
+#rst .rso{display:grid;gap:8px}
+#rst .rso label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+#rst .rso label small{display:block;font-weight:500;color:var(--mut);font-size:13px;margin-top:2px}
+#rst .rso label:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red),transparent 93%)}
+#rst .rso label:has(input:disabled){opacity:.5;cursor:default}
+#rst .rso input{width:20px;height:20px;min-height:20px;margin:1px 0 0;flex:none;accent-color:var(--red)}
+#rst .act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#rstOk{background:var(--red);color:var(--bg);border-color:var(--red)}
+#rstOk:disabled{opacity:.45;cursor:default}
 #inst .ib{padding:22px 22px 18px;display:grid;gap:12px}
 #inst ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
 #inst .ih{display:flex;gap:12px;align-items:center}
@@ -663,6 +679,7 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Despesas por categoria <small id="tExp"></small></h3><div class="split" id="cats" hidden></div><div class="alvos" id="alvos"></div><p class="note" id="alvoTot"></p></div>
   </div>
   </div>
+  <div class="rstb"><button type="button" class="dng" data-rst="orc">Restaurar do zero: Orçamento</button></div>
 </div></section>
 
 <!-- GASTOS -->
@@ -679,6 +696,7 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Gastos do mês <small id="lTot"></small></h3><div class="log" id="log"></div><div id="imp"></div></div>
     <div><h3 style="margin-bottom:12px">Planejado x gasto real</h3><div class="bars" id="cmp"></div><p class="note">Cada barra enche conforme você registra gastos na categoria, até o valor planejado no orçamento.</p></div>
   </div>
+  <div class="rstb"><button type="button" class="dng" data-rst="gas">Restaurar do zero: Gastos</button></div>
 </div></section>
 
 <!-- DÍVIDAS -->
@@ -707,6 +725,7 @@ body.locked .lat{display:none!important}
     </div>
   </div>
 </div>
+  <div class="rstb"><button type="button" class="dng" data-rst="div">Restaurar do zero: Dívidas</button></div>
 </div></section>
 
 <!-- RESERVA -->
@@ -733,6 +752,7 @@ body.locked .lat{display:none!important}
     <div class="box"><div class="bh"><h3>Quantos meses você aguenta</h3></div><div id="rCob"></div></div>
 </div>
   </div>
+  <div class="rstb"><button type="button" class="dng" data-rst="res">Restaurar do zero: Reserva</button></div>
 </div></section>
 
 <!-- PERFIL -->
@@ -864,7 +884,7 @@ body.locked .lat{display:none!important}
       </form>
       <p class="note br-only" style="margin:10px 0 0">Dividendos, JCP e rendimentos de FIIs ainda não entram aqui. Em breve!</p>
     </div>
-    <div class="box"><h3>Histórico <small id="lcTot"></small></h3><div class="lcs" id="lcs"></div></div>
+    <div class="box"><div class="bh"><h3>Histórico <small id="lcTot"></small></h3><button type="button" class="dng" data-rst="inv" id="lcDel" hidden>Apagar todos os lançamentos</button></div><div class="lcs" id="lcs"></div></div>
   </div>
   <p class="note">O valor de hoje da renda fixa é uma estimativa com juros compostos desde a data da aplicação, antes do imposto de renda. Rentabilidade passada não garante rentabilidade futura.</p>
 </div></section>
@@ -883,6 +903,7 @@ body.locked .lat{display:none!important}
   </div>
   <div class="cards" id="goals"></div>
   <div class="summary" id="gSum" hidden></div>
+  <div class="rstb"><button type="button" class="dng" data-rst="met">Restaurar do zero: Metas</button></div>
 </div></section>
 <!-- CONTEÚDO (dentro do app). Fotos, vídeo em destaque e Reels ficam em PEREG, no script. -->
 <section data-page="conteudo" class="band"><div class="wrap">
@@ -899,11 +920,17 @@ body.locked .lat{display:none!important}
 
 <footer class="band"><div class="wrap">
   <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> <span class="br-only">· <a href="#conteudo" style="color:#fff">Conteúdo do Peregrino</a></span> <span class="plan-only" hidden>· <a href="#planos" style="color:#fff">Planos</a> </span>· <a href="termos.html" style="color:#fff">Termos de uso</a> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
-  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-tour>Ver o tutorial</button><button id="instF" class="inst-only">Instalar app</button><button id="wipe">Apagar tudo</button></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-tour>Ver o tutorial</button><button id="instF" class="inst-only">Instalar app</button><button data-rst="all">Restaurar do zero</button></span>
 </div></footer>
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-spot" id="tourSpot"></div>
   <div class="tour-card" id="tourCard"><span class="k" id="tourK"></span><h2 id="tourT"></h2><p id="tourP"></p>
   <div class="tour-act"><div class="tour-dots" id="tourDots"></div><span class="sp"></span><button type="button" class="tour-skip" id="tourSkip">Pular</button><button type="button" id="tourBack">Voltar</button><button type="button" class="pri" id="tourNext">Próximo</button></div></div></div>
+<dialog id="rst" aria-labelledby="rstT"><form method="dialog" class="ib">
+  <h3 id="rstT"></h3><p id="rstP" style="margin:0"></p>
+  <div class="rso" id="rstO" role="radiogroup" aria-labelledby="rstT"></div>
+  <p class="note" style="margin:0">Logo depois de apagar, aparece o botão Desfazer por alguns segundos, caso tenha sido engano.</p>
+  <div class="act"><button value="no" autofocus>Cancelar</button><button type="button" id="rstOk">Sim, apagar</button></div>
+</form></dialog>
 <div id="toast" hidden><span id="tMsg"></span><button id="undo">Desfazer</button></div>
 <dialog id="inst" aria-labelledby="instT"><div class="ib">
   <div class="ih"><img src="icons/icon-192.png" alt=""><div><h3 id="instT">Instalar o app</h3><p class="mut">Fica na tela inicial, abre em tela cheia e usa a mesma conta do site.</p></div></div>
@@ -1410,9 +1437,47 @@ function mostraConv(){try{const cv=JSON.parse(sessionStorage.getItem('pi-conv')|
   mostraConv()}
 function renderAll(){migCats(S);S.perfil={nome:'',inicio:'inicio',disc:false,tema:window.__th||{m:'claro'},...(S.perfil||{})};if(syncPais())return;applyTheme(S.perfil.tema);applyDisc();renderInvList();if(!$('#who').hidden)showWho();renderRef();fillAlvos();S.chat=S.chat||[];renderChat();renderLists();fillReserve();renderGoalList();renderDebtList();$('#dExtra').value=fin(S.dExtra);$('#gTaxa').value=fin(S.gTaxa);renderCalc();route();fmtAll()}
 
-$('#wipe').onclick=()=>{const w=$('#wipe');
-  if(!w.dataset.ok){w.dataset.ok='1';w.textContent='Confirmar: apagar tudo';w.style.cssText='background:var(--red);color:#fff;border-color:var(--red)';clearTimeout(w.t);w.t=setTimeout(()=>{w.dataset.ok='';w.textContent='Apagar tudo';w.style.cssText=''},5000);return}
-  clearTimeout(w.t);w.dataset.ok='';w.textContent='Apagar tudo';w.style.cssText='';snapshotUndo('Tudo apagado.');S=EMPTY();save();renderAll()};
+/* ---------- restaurar do zero: cada aba apaga só os próprios dados (com confirmação e Desfazer) ---------- */
+const nTxt=(n,a,b)=>n===1?T(a):tl`${n} ${T(b)}`;
+const monthsBud=()=>Object.keys(S.months).filter(k=>{const m=S.months[k];return (m.inc||[]).length||(m.exp||[]).length||!(m.debts||[]).length&&!m.debtsSet});
+const monthsDebt=()=>Object.keys(S.months).filter(k=>(S.months[k].debts||[]).length||S.months[k].debtsSet);
+function clrBud(k){const m=S.months[k];if(!m)return;if((m.debts||[]).length||m.debtsSet){m.inc=[];m.exp=[]}else delete S.months[k]}
+function clrDebt(k){const m=S.months[k];if(!m)return;m.debts=[];m.debtsSet=false;if(!(m.inc||[]).length&&!(m.exp||[]).length)delete S.months[k]}
+const ALVO0=()=>Object.fromEntries(CATS.map(c=>[c[0],c[2]]));
+const resDef=()=>JSON.stringify(S.res)===JSON.stringify(EMPTY().res);
+const RST={
+  orc:{t:'Restaurar do zero: Orçamento',p:'Apaga as receitas lançadas no orçamento. Os gastos, as dívidas e as outras abas continuam como estão.',o:()=>[
+    {k:'mes',l:tl`Só o orçamento de ${monthName(S.ref)}`,d:S.months[S.ref]?nTxt((S.months[S.ref].inc||[]).length,'1 receita','receitas'):T('Este mês não tem orçamento'),n:S.months[S.ref]&&monthsBud().includes(S.ref)?1:0,run:()=>clrBud(S.ref),u:'Orçamento do mês apagado.'},
+    {k:'tudo',l:'O orçamento de todos os meses',d:nTxt(monthsBud().length,'1 mês','meses')+' · '+T('as porcentagens das categorias voltam ao padrão'),n:monthsBud().length+(JSON.stringify(S.alvo)!==JSON.stringify(ALVO0())),run:()=>{monthsBud().forEach(clrBud);S.alvo=ALVO0()},u:'Orçamento apagado.'}]},
+  gas:{t:'Restaurar do zero: Gastos',p:'Apaga os gastos registrados. O orçamento, as dívidas e as outras abas continuam como estão.',o:()=>{const a=monthLog(S.ref).length,i=S.log.filter(x=>x.imp).length,r=[
+    {k:'mes',l:tl`Só os gastos de ${monthName(S.ref)}`,d:nTxt(a,'1 gasto','gastos'),n:a,run:()=>{S.log=S.log.filter(x=>!(x.dt&&x.dt.startsWith(S.ref)))},u:'Gastos do mês apagados.'},
+    {k:'tudo',l:'Os gastos de todos os meses',d:nTxt(S.log.length,'1 gasto','gastos')+' · '+T('a conversa também é limpa'),n:S.log.length+(S.chat||[]).length,run:()=>{S.log=[];S.chat=[]},u:'Gastos apagados.'}];
+    if(i)r.push({k:'imp',l:'Só os que vieram do extrato do banco',d:nTxt(i,'1 gasto','gastos')+' · '+T('de todos os meses'),n:i,run:()=>{S.log=S.log.filter(x=>!x.imp)},u:'Gastos do extrato apagados.'});return r}},
+  div:{t:'Restaurar do zero: Dívidas',p:'Apaga as dívidas cadastradas e o plano de quitação. O orçamento, os gastos e as outras abas continuam como estão.',o:()=>{const m=S.months[S.ref],a=m&&(m.debts||[]).length;return[
+    {k:'mes',l:tl`Só as dívidas de ${monthName(S.ref)}`,d:nTxt(a||0,'1 dívida','dívidas'),n:m&&(a||m.debtsSet)?1:0,run:()=>clrDebt(S.ref),u:'Dívidas do mês apagadas.'},
+    {k:'tudo',l:'As dívidas de todos os meses',d:nTxt(monthsDebt().length,'1 mês','meses')+' · '+T('o valor extra e o plano voltam ao padrão'),n:monthsDebt().length+(+S.dExtra?1:0)+(S.strat!=='av'),run:()=>{monthsDebt().forEach(clrDebt);S.dExtra=0;S.strat='av'},u:'Dívidas apagadas.'}]}},
+  res:{t:'Restaurar do zero: Reserva',p:'Volta o perfil de renda, os meses de cobertura e os valores da reserva para o começo. As outras abas continuam como estão.',o:()=>[
+    {k:'tudo',l:'Os dados da reserva de emergência',d:resDef()?T('Já está no padrão'):T('Perfil, custo, valor guardado e aporte'),n:resDef()?0:1,run:()=>{S.res=EMPTY().res},u:'Reserva restaurada.'}]},
+  inv:{t:'Apagar lançamentos de investimentos',p:'Use quando importou a planilha errada ou quer recomeçar a carteira. A carteira e os gráficos são refeitos a partir do que sobrar. As outras abas continuam como estão.',o:()=>{const L=S.lanc||[],i=L.filter(l=>l.imp).length,r=[
+    {k:'tudo',l:'Todos os lançamentos',d:nTxt(L.length,'1 lançamento','lançamentos'),n:L.length,run:()=>{S.lanc=[];S.inv=[];S.invMig=1},u:'Lançamentos apagados.'}];
+    if(i)r.push({k:'b3',l:'Só os que vieram da planilha da B3',d:nTxt(i,'1 lançamento','lançamentos'),n:i,run:()=>{S.lanc=S.lanc.filter(l=>!l.imp)},u:'Lançamentos da B3 apagados.'});return r}},
+  met:{t:'Restaurar do zero: Metas',p:'Apaga todas as metas. As outras abas continuam como estão.',o:()=>[
+    {k:'tudo',l:'Todas as metas',d:nTxt(S.goals.length,'1 meta','metas'),n:S.goals.length+(+S.gTaxa!==13.6),run:()=>{S.goals=[];S.gTaxa=13.6},u:'Metas apagadas.'}]},
+  all:{t:'Restaurar do zero',p:'Escolha o que voltar ao começo. Só a parte escolhida é apagada.',o:()=>{const all=o=>o.find(x=>x.k==='tudo');return[
+    ...[['orc','Orçamento'],['gas','Gastos'],['div','Dívidas'],['res','Reserva'],['inv','Investimentos'],['met','Metas']].map(([k,n])=>{const x=all(RST[k].o());return{...x,k,l:n,d:T(x.l)+' · '+x.d}}),
+    {k:'tudo',l:'Tudo, em todas as abas',d:T('O site volta a ficar como no primeiro dia. Seu perfil, tema e idioma continuam.'),n:1,run:()=>{const p=S.perfil;S=EMPTY();if(p)S.perfil=p},u:'Tudo apagado.'}]}}
+};
+let rstCur=null;
+function rstOpen(k){const d=$('#rst'),c=RST[k],o=c.o();rstCur=o;
+  $('#rstT').textContent=T(c.t);$('#rstP').textContent=T(c.p);
+  const f=k==='all'?-1:o.findIndex(x=>x.n>0);
+  $('#rstO').innerHTML=o.map((x,i)=>`<label><input type="radio" name="rso" value="${i}"${x.n?'':' disabled'}${i===f?' checked':''}><span>${esc(T(x.l))}<small>${esc(x.n?x.d:T('Nada para apagar'))}</small></span></label>`).join('');
+  const nada=!o.some(x=>x.n>0);$('#rstOk').disabled=f<0;$('#rstOk').textContent=T(nada?'Nada para apagar':'Sim, apagar');
+  d.showModal();d.scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rst]');if(b)rstOpen(b.dataset.rst)});
+$('#rstO').addEventListener('change',()=>{$('#rstOk').disabled=false});
+$('#rstOk').onclick=()=>{const r=$('#rstO').querySelector('input:checked');if(!r)return;const x=rstCur[+r.value];
+  $('#rst').close();snapshotUndo(T(x.u));x.run();touched();renderAll()};
 /* ---------- chat de gastos ---------- */
 const KW=[['mercado livre','Compras'],['plano de saude','Saúde'],['supermercado','Alimentação'],['mercado','Alimentação'],['padaria','Alimentação'],['feira','Alimentação'],['acougue','Alimentação'],['hortifruti','Alimentação'],['sacolao','Alimentação'],['almoco','Alimentação'],['cafe','Alimentação'],['lanche','Alimentação'],['comida','Alimentação'],['pao','Alimentação'],
 ['restaurante','Lazer'],['ifood','Lazer'],['pizza','Lazer'],['hamburguer','Lazer'],['bar','Lazer'],['cerveja','Lazer'],['cinema','Lazer'],['show','Lazer'],['passeio','Lazer'],['viagem','Lazer'],['jantar','Lazer'],
@@ -1648,6 +1713,7 @@ function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d|
       <div class="v ${c.cost?(g>=0?'up':'dn'):''}">${c.cost?(g>=0?'+':'−')+esc(brl2(Math.abs(g))):esc(brl2(0))}</div>
       <div class="rt"><div><small>${T('Últimos 3 meses')}</small><b class="${r3>=0?'gain':'loss'}">${ser.length>1?esc(pctS(r3)):'—'}</b><small>${ser.length>1?(g3>=0?'+':'−')+esc(brl2(Math.abs(g3))):''}</small>${spark(idx.map(v=>(v-1)*100),r3>=0?'up':'red')}</div>
         <div><small>${T('Desde o início')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b><small>${c.cost?tl`sobre ${esc(brl2(c.cost))} aplicados`:''}</small>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
+  $('#lcDel').hidden=!L.length;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
   const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)}),k=isUS(l)?'':clsOf(l);return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):CLN[k]||'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:'')};
   $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${l.op==='b'&&!+l.p?tl`+${esc(fin(l.q))} ações`:`${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}`}</small></div><b>${l.op==='v'?'−':''}${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
