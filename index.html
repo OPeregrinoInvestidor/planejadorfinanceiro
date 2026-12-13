@@ -818,7 +818,7 @@ body.locked .lat{display:none!important}
   <div class="sec-head"><div><h2 id="hInv">Investimentos</h2><p>Veja quanto seu dinheiro vale hoje, onde ele está e como cresceu. Para lançar uma compra ou aplicação, desça até Novo lançamento.<span class="br-only"> <a href="conteudo/primeiros-investimentos.html">Por onde começar a investir</a>.</span></p></div></div>
   <div class="ihero" id="iKpis"></div>
   <div class="ichart">
-    <div class="box"><div class="bh"><h3>Evolução do patrimônio</h3><div class="seg" id="iPer" role="group" aria-label="Período"><button data-v="6" aria-pressed="false">6 meses</button><button data-v="12" class="on" aria-pressed="true">12 meses</button><button data-v="0" aria-pressed="false">Tudo</button></div></div>
+    <div class="box"><div class="bh"><h3>Evolução do patrimônio</h3><div class="seg" id="iPer" role="group" aria-label="Período"><button data-v="3" class="on" aria-pressed="true">3 meses</button><button data-v="0" aria-pressed="false">Desde o início</button></div></div>
       <div class="evo" id="iEvo"></div><div class="legend ileg"><span><i class="ln"></i>Patrimônio</span><span><i class="ln ap"></i>Valor aplicado</span></div><p class="note" id="iEvoN" hidden></p></div>
     <div class="box"><div class="bh"><h3>Composição da carteira</h3><div class="seg" id="iDv" role="group" aria-label="Ver por"><button data-v="tipo" class="on" aria-pressed="true">Por tipo</button><button data-v="ativo" aria-pressed="false">Por ativo</button></div></div>
       <div class="don" id="iDon"></div></div>
@@ -1602,13 +1602,14 @@ function spark(vals,cls){if(vals.length<2)return'';const W=120,H=30,mn=Math.min(
   const pts=vals.map((v,i)=>[i/(vals.length-1)*W,H-3-(v-mn)/rg*(H-6)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),e=pts[pts.length-1];
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" fill="var(--${cls})" opacity=".12"/><path d="${d}" fill="none" stroke="var(--${cls})" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="3" fill="var(--${cls})"/></svg>`}
 const icoT=k=>ico(k==='rf'?'rf':'up',`color:var(--t-${k});background:color-mix(in srgb,var(--t-${k}) 15%,transparent)`);
-let iPer=12,iDv='tipo';
+/* O app só tem cotação das ações de cerca de 3 meses para trás (limite da brapi), então o padrão é 3 meses. "Desde o início" mostra todos os lançamentos. */
+let iPer=3,iDv='tipo';
 $('#iPer').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;iPer=+b.dataset.v;$('#iPer').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});renderEvo()};
 $('#iDv').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;iDv=b.dataset.v;$('#iDv').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});renderDon()};
 let IC=null;
 function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''));invSnap();
   $('#hInv').textContent=c.tot?tl`${brl(c.tot)} investidos`:'Investimentos';
-  const g=c.tot-c.cost,gp=c.cost?g/c.cost*100:0,ser=evoSeries(c),idx=twr(ser.slice(-13)),r12=(idx[idx.length-1]-1)*100;IC={c,ser};
+  const g=c.tot-c.cost,gp=c.cost?g/c.cost*100:0,ser=evoSeries(c),idx=twr(ser.slice(-4)),r3=(idx[idx.length-1]-1)*100,a3=ser.length>=4?ser[ser.length-4]:{val:0,cost:0},e3=ser[ser.length-1]||{val:0,cost:0},g3=(e3.val-a3.val)-(e3.cost-a3.cost);IC={c,ser};
   const by={rf:0,br:0,fii:0,us:0},bc={rf:c.rfc,br:0,fii:0,us:0};by.rf=c.rf;for(const a of c.ac){const t=tipo(a);by[t]+=a.val;bc[t]+=a.cost}
   const pill=v=>`<span class="pill ${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${esc(pct(Math.abs(v)))}</span>`,share=v=>c.tot?v/c.tot*100:0;
   const rvp=c.rvc?(c.rv-c.rvc)/c.rvc*100:0,rfp=c.rfc?(c.rf-c.rfc)/c.rfc*100:0;
@@ -1623,8 +1624,8 @@ function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d|
       <div class="s">${tl`<b>${esc(pct(share(c.rf)))}</b> da carteira`} · ${c.RF.length===1?T('1 aplicação'):tl`${c.RF.length} aplicações`}</div><div>${c.rfc?pill(rfp):''}</div>${meter(['rf'])}</div>
     <div class="ic gn"><div class="h">${ico('gn','color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)')}<span>${T(g>=0?'Ganho total':'Perda total')}</span></div>
       <div class="v ${c.cost?(g>=0?'up':'dn'):''}">${c.cost?(g>=0?'+':'−')+esc(brl2(Math.abs(g))):esc(brl2(0))}</div>
-      <div class="rt"><div><small>${T('Últimos 12 meses')}</small><b class="${r12>=0?'gain':'loss'}">${ser.length>1?esc(pctS(r12)):'—'}</b>${spark(idx.map(v=>(v-1)*100),r12>=0?'up':'red')}</div>
-        <div><small>${T('Rentabilidade total')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
+      <div class="rt"><div><small>${T('Últimos 3 meses')}</small><b class="${r3>=0?'gain':'loss'}">${ser.length>1?esc(pctS(r3)):'—'}</b><small>${ser.length>1?(g3>=0?'+':'−')+esc(brl2(Math.abs(g3))):''}</small>${spark(idx.map(v=>(v-1)*100),r3>=0?'up':'red')}</div>
+        <div><small>${T('Desde o início')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b><small>${c.cost?tl`sobre ${esc(brl2(c.cost))} aplicados`:''}</small>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
   const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)});return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):t==='fii'?'FII / ETF':'Ação')}</span>`};
   $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}</small></div><b>${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
