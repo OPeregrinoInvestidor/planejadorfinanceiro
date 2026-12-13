@@ -2062,10 +2062,13 @@ function renderPlanos(){
   else{$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.mes))}<small> ${esc(T('por mês'))}</small>`;$('#plPlusSub').textContent=T('Cancele quando quiser.')}
   const aberto=COBRA&&!PL_TESTE&&!!PAGAMENTO[LOC.pais];
   $('#plPlusSelo').textContent=mensal?T('Economize no anual'):pago?T('Seu plano'):dt&&!pago?(dt===1?T('Teste grátis: último dia'):tl`Teste grátis: faltam ${dt} dias`):aberto?T('Novo'):T('Em breve');
-  const ab=$('#plAssinar');ab.hidden=!(aberto||ASS.sim)||(pago&&!mensal);ab.textContent=T(!user&&!ASS.sim?'Entre na sua conta para assinar':mensal?'Mudar para o anual':'Assinar o Peregrino+');
+  const ab=$('#plAssinar');ab.hidden=!(aberto||ASS.sim)||(ativo&&!mensal);ab.textContent=T(!user&&!ASS.sim?'Entre na sua conta para assinar':mensal?'Mudar para o anual':ASS.status==='cancelled'||ASS.status==='refunded'?'Assinar de novo':'Assinar o Peregrino+');
   $('#plAviso').hidden=aberto||pago;$('#plFaqBreve').hidden=aberto||pago;
-  $('#plMpBox').hidden=!aberto||(pago&&!mensal)||!user;
-  {const ce=$('#plCobraEm'),vis=!ab.hidden&&!pago&&diasDeTeste()>0;ce.hidden=!vis;if(vis)ce.textContent=tl`Assine agora e só pague a partir de ${dataFmt(fimTeste())}, quando acaba o seu mês grátis. Se cancelar antes disso, nada é cobrado.`}if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
+  $('#plMpBox').hidden=!aberto||(ativo&&!mensal)||!user;
+  {/* Quando a primeira cobrança acontece: no fim do mês grátis ou, para quem cancelou com período pago, no fim desse período. */
+    const ce=$('#plCobraEm'),fimPago=ASS.status==='cancelled'&&ASS.valido?new Date(new Date(ASS.valido).getTime()-3*864e5):null,
+      pagoAte=fimPago&&fimPago>new Date()&&fimPago>fimTeste()?fimPago:null,vis=!ab.hidden&&!ativo&&(pagoAte||diasDeTeste()>0);ce.hidden=!vis;
+    if(vis)ce.textContent=pagoAte?tl`Assine de novo e só pague a partir de ${dataFmt(pagoAte)}, quando acaba o período que você já pagou. Se cancelar antes disso, nada é cobrado.`:tl`Assine agora e só pague a partir de ${dataFmt(fimTeste())}, quando acaba o seu mês grátis. Se cancelar antes disso, nada é cobrado.`}if(user&&!$('#plMpEmail').value)$('#plMpEmail').value=user.email||'';
   $('#plCancelBox').hidden=true;
   if(!$('#plEmail').value&&user)$('#plEmail').value=user.email||'';
   try{if(localStorage.getItem('pi-plus-aviso'))$('#plMsg').textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}catch(e){}
@@ -2082,7 +2085,7 @@ function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');
   const ativo=temAss&&ASS.status==='authorized',ano=ASS.periodo==='ano',v=ASS.valor||(ano?pr.ano:pr.mes),st=$('#paSt'),f=[];
   if(temAss){$('#paNome').textContent=T(ano?'Peregrino+ Anual':'Peregrino+ Mensal');st.textContent=T(ativo?'Ativo':'Cancelado');st.classList.toggle('off',!ativo);
     f.push([T('Valor'),`${precoFmt(v)} ${T(ano?'por ano':'por mês')}`]);
-    if(ASS.ultimo)f.push([T('Último pagamento'),dataFmt(ASS.ultimo)])}
+    const dev=ASS.status==='refunded';if(ASS.ultimo)f.push([T(dev?'Pagamento devolvido':'Último pagamento'),dataFmt(ASS.ultimo)])}
   else{$('#paNome').textContent=dt?T('Peregrino+ (teste grátis)'):T('Grátis');st.textContent=T(dt?'Teste grátis':'Ativo');st.classList.toggle('off',false)}
   const semPagar=ativo&&!ASS.ultimo&&ASS.proxima&&new Date(ASS.proxima)>new Date();
   if(ativo&&ASS.proxima)f.push([T(semPagar?'Primeira cobrança':'Próxima cobrança'),dataFmt(ASS.proxima)]);
@@ -2094,7 +2097,8 @@ function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');
   $('#paCancelBox').hidden=!ativo;
   $('#paNota').textContent=semPagar?tl`Você ainda não pagou nada. A primeira cobrança será em ${dataFmt(ASS.proxima)}, depois do fim do mês grátis. Se cancelar antes disso, nada é cobrado.`
     :ativo?T('A renovação é automática. Você pode cancelar quando quiser e continua com o Peregrino+ até o fim do período pago.')
-    :temAss?(comAcesso?T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser.'):T('Sua assinatura foi cancelada e não haverá novas cobranças. Você pode assinar de novo quando quiser, aqui embaixo.'))
+    :ASS.status==='refunded'?(ASS.ultimo?tl`O pagamento de ${precoFmt(v)} de ${dataFmt(ASS.ultimo)} foi devolvido para você. A assinatura está cancelada e não haverá novas cobranças. Para assinar de novo, é só usar o botão aqui embaixo.`:T('O pagamento foi devolvido para você. A assinatura está cancelada e não haverá novas cobranças. Para assinar de novo, é só usar o botão aqui embaixo.'))
+    :temAss?(comAcesso?tl`Assinatura cancelada. Não haverá novas cobranças, e você continua com o Peregrino+ até ${dataFmt(ASS.valido)}. Para assinar de novo, é só usar o botão aqui embaixo.`:ASS.ultimo?T('Assinatura cancelada. Não haverá novas cobranças. Para assinar de novo, é só usar o botão aqui embaixo.'):T('Assinatura cancelada antes da primeira cobrança: nada foi cobrado e não haverá cobranças. Para assinar de novo, é só usar o botão aqui embaixo.'))
     :dt?tl`Você ainda não assinou. Está usando o Peregrino+ de graça até ${dataFmt(fimTeste())}. Depois disso, volta para o Grátis, a menos que assine.`
     :T('Você está no plano Grátis. Para usar todos os módulos, assine o Peregrino+ aqui embaixo.')}
 $('#paAnual').addEventListener('click',()=>{plPer='ano';renderPlanos();$('#plPlus').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -2119,7 +2123,10 @@ $('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
 async function cancelarAssinatura(b,m){if(ASS.sim){m.textContent=T('Simulação: nada foi cancelado.');return}
   if(!b.dataset.ok){b.dataset.ok='1';b.textContent=T('Toque de novo para confirmar');setTimeout(()=>{delete b.dataset.ok;b.textContent=T('Cancelar assinatura')},5000);return}
   delete b.dataset.ok;b.disabled=true;m.textContent=T('Cancelando...');
-  try{await chamarAssinatura({acao:'cancelar'});ASS.uid=null;await carregarAssinatura();m.textContent=T('Assinatura cancelada. Você continua com o Peregrino+ até o fim do período pago.');renderPlanos();renderPerfil()}
+  try{const j=await chamarAssinatura({acao:'cancelar'});ASS.uid=null;await carregarAssinatura();
+    m.textContent=j&&j.devolvido?tl`Assinatura cancelada. Como você cancelou em até 7 dias, devolvemos ${precoFmt(j.devolvido.valor)}. O estorno aparece no cartão conforme o prazo do seu banco. Não haverá novas cobranças.`
+      :ASS.ultimo?T('Assinatura cancelada. Não haverá novas cobranças.'):T('Assinatura cancelada. Nada foi cobrado e não haverá cobranças.');
+    renderPlanos();renderPerfil()}
   catch(e){m.textContent=T('Não deu para cancelar agora. Tente de novo ou cancele pelo app do Mercado Pago.')}b.disabled=false;b.textContent=T('Cancelar assinatura')}
 $('#paCancel').addEventListener('click',()=>cancelarAssinatura($('#paCancel'),$('#paMsg')));
 $('#pCancel').addEventListener('click',()=>cancelarAssinatura($('#pCancel'),$('#pCancelMsg')));
@@ -2165,7 +2172,7 @@ function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',
 $('#avOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-avk]').dataset.avk,v=b.dataset.v,a=avOf(S.perfil.av);
   if(k==='ac')a[v]=!a[v];else if(k==='pelo')a.pelo[a.k]=v;else if(k==='k'){if(v==='mulher'&&a.k!=='mulher'&&a.cab==='curto')a.cab='longo';if(v==='homem'&&a.k!=='homem'&&a.cab==='longo')a.cab='curto';a.k=v}else a[k]=v;
   S.perfil.av=a;touched();renderAv()};
-function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const ass=assinante()||ASS.sim,dt=COBRA||ASS.sim?diasDeTeste():0,at=ass&&ASS.status==='authorized';$('#pPlano').textContent=(ass?T(ASS.periodo==='ano'?'Peregrino+ Anual':'Peregrino+ Mensal'):T(PLANO_NOME[planoAtual()]))+(at&&ASS.proxima?' · '+(!ASS.ultimo&&new Date(ASS.proxima)>new Date()?tl`primeira cobrança em ${dataFmt(ASS.proxima)}`:tl`próxima cobrança em ${dataFmt(ASS.proxima)}`):ass&&!at&&ASS.valido?' · '+tl`acesso até ${dataFmt(ASS.valido)}`:!ass&&ASS.uid&&ASS.status==='cancelled'?' · '+T('assinatura cancelada'):'')+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(ass?'Gerenciar assinatura':'Ver planos');$('#pCancel').hidden=!at;$('#pCancelMsg').hidden=!$('#pCancelMsg').textContent}
+function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const ass=assinante()||ASS.sim,dt=COBRA||ASS.sim?diasDeTeste():0,at=ass&&ASS.status==='authorized';$('#pPlano').textContent=(ass?T(ASS.periodo==='ano'?'Peregrino+ Anual':'Peregrino+ Mensal'):T(PLANO_NOME[planoAtual()]))+(at&&ASS.proxima?' · '+(!ASS.ultimo&&new Date(ASS.proxima)>new Date()?tl`primeira cobrança em ${dataFmt(ASS.proxima)}`:tl`próxima cobrança em ${dataFmt(ASS.proxima)}`):ass&&!at&&ASS.valido?' · '+tl`acesso até ${dataFmt(ASS.valido)}`:!ass&&ASS.uid&&ASS.status==='refunded'?' · '+T('assinatura cancelada, pagamento devolvido'):!ass&&ASS.uid&&ASS.status==='cancelled'?' · '+T('assinatura cancelada'):'')+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(ass?'Gerenciar assinatura':'Ver planos');$('#pCancel').hidden=!at;$('#pCancelMsg').hidden=!$('#pCancelMsg').textContent}
   setAv($('#pAv'));$('#pFotoX').hidden=!P.foto;$('#pEmail').textContent=user?user.email:'Sem conta';
   $('#pTipo').textContent=user?'Conta conectada: seus dados ficam salvos na nuvem.':'Usando sem conta: os dados ficam só neste aparelho.';
   if(document.activeElement!==$('#pNome'))$('#pNome').value=P.nome||'';$('#pSenhaBox').hidden=!user;$('#pEntrar').hidden=!!user||!SUPA_URL;

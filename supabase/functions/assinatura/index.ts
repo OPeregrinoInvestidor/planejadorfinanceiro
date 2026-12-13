@@ -1,5 +1,5 @@
 // O Peregrino Investidor: o site chama esta função para assinar, cancelar ou conferir o Peregrino+.
-// Só aceita pessoas logadas (o Supabase confere o login antes). PREPARADA, MAS NÃO PUBLICADA: veja COBRANCA.md.
+// Só aceita pessoas logadas (o Supabase confere o login antes).
 // ---------- Mercado Pago e tabela "assinaturas" (igual nas duas funções) ----------
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -20,6 +20,20 @@ async function mp(path: string, init: RequestInit = {}) {
 
 // Lê a assinatura direto no Mercado Pago (nunca confia no que chegou no aviso) e grava o resultado.
 // Status do Mercado Pago: pending (sem cartão ainda), authorized (ativa), paused, cancelled.
+// Pagamento devolvido (reembolso feito no Mercado Pago) ou contestado no cartão.
+const DEVOLVIDO = ["refunded", "charged_back"];
+
+// O pagamento mais recente da assinatura, lido direto no Mercado Pago: id, status, valor e data.
+async function ultimoPagamento(preapprovalId: string) {
+  const r = await mp(`/authorized_payments/search?preapproval_id=${encodeURIComponent(preapprovalId)}&limit=50`).catch(() => ({ results: [] }));
+  const pagos = (r.results ?? []).filter((x: { payment?: { id?: number } }) => x.payment?.id)
+    .sort((x: { date_created?: string }, y: { date_created?: string }) => String(y.date_created ?? "").localeCompare(String(x.date_created ?? "")));
+  if (!pagos.length) return null;
+  const p = await mp(`/v1/payments/${pagos[0].payment.id}`).catch(() => null);
+  if (!p) return null;
+  return { id: String(p.id), status: String(p.status), valor: Number(p.transaction_amount ?? 0), data: String(p.date_approved ?? p.date_created ?? "") };
+}
+
 async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
   const uid = a.external_reference;
@@ -27,17 +41,26 @@ async function sincronizar(preapprovalId: string) {
   const { data: antes } = await db.from("assinaturas").select("*").eq("user_id", uid).maybeSingle();
   // Só a assinatura atual manda na linha. Outra só a substitui quando fica ativa (por exemplo, na troca do mensal para o anual).
   if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") return null;
+  // Se o último pagamento foi devolvido ou contestado, a assinatura é cancelada e o Peregrino+ pago acaba na hora.
+  const ult = await ultimoPagamento(a.id);
+  const devolvido = !!ult && DEVOLVIDO.includes(ult.status);
+  if (devolvido && (a.status === "authorized" || a.status === "paused")) {
+    await mp(`/preapproval/${a.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
+    a.status = "cancelled";
+  }
   const proximo = a.next_payment_date ? new Date(a.next_payment_date) : null;
-  let validoAte: string | null = antes?.valido_ate ?? null;
+  let validoAte: string | null = antes?.assinatura_id === a.id ? antes?.valido_ate ?? null : null;
   if (a.status === "authorized" && proximo) {
     // Dá 3 dias de folga para a cobrança da renovação cair.
     validoAte = new Date(proximo.getTime() + 3 * 864e5).toISOString();
   }
+  if (devolvido && (!validoAte || new Date(validoAte) > new Date())) validoAte = new Date().toISOString();
   const resumo = a.summarized ?? {};
   const linha: Record<string, unknown> = {
     user_id: uid,
     plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? "plus" : "gratis",
-    status: a.status,
+    // "refunded" quando o pagamento foi devolvido; senão, o mesmo status do Mercado Pago.
+    status: devolvido ? "refunded" : a.status,
     periodo: a.auto_recurring?.frequency === 12 ? "ano" : "mes",
     valido_ate: validoAte,
     provedor: "mercadopago",
@@ -48,7 +71,7 @@ async function sincronizar(preapprovalId: string) {
   // Colunas novas (rode supabase/assinaturas.sql de novo para criá-las). Se ainda não existirem, grava sem elas.
   const extra = {
     valor: a.auto_recurring?.transaction_amount ?? null,
-    ultimo_pagamento: resumo.last_charged_date ?? (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
+    ultimo_pagamento: ult?.data || resumo.last_charged_date || (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
     proxima_cobranca: a.status === "authorized" ? a.next_payment_date ?? null : null,
   };
   let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
@@ -80,6 +103,8 @@ function fimTeste(criado: string) {
   if (c > ini) ini = c;
   return new Date(ini.getTime() + TESTE_DIAS * 864e5);
 }
+// Quem cancela até estes dias depois de um pagamento recebe esse pagamento de volta, automaticamente. 0 desliga.
+const DIAS_REEMBOLSO = 7;
 const SITE = Deno.env.get("SITE_URL") ?? "https://operegrinoinvestidor.github.io/planejadorfinanceiro/";
 
 const cors = {
@@ -109,6 +134,12 @@ Deno.serve(async (req) => {
       // Ainda no mês grátis e sem assinatura ativa: a primeira cobrança fica para o fim do teste.
       const fim = fimTeste(user.created_at);
       if (!comeco && fim > new Date()) comeco = fim.toISOString();
+      // Quem cancelou mas ainda tem período pago: a nova assinatura só cobra quando esse período acaba.
+      const { data: linhaAtual } = await db.from("assinaturas").select("status,valido_ate").eq("user_id", user.id).maybeSingle();
+      if (linhaAtual?.status === "cancelled" && linhaAtual.valido_ate) {
+        const fimPago = new Date(new Date(linhaAtual.valido_ate).getTime() - 3 * 864e5);
+        if (fimPago > new Date() && (!comeco || fimPago > new Date(comeco))) comeco = fimPago.toISOString();
+      }
       const a = await mp("/preapproval", {
         method: "POST",
         body: JSON.stringify({
@@ -130,7 +161,15 @@ Deno.serve(async (req) => {
       const ativa = lista.find((a) => a.status === "authorized" || a.status === "paused");
       if (!ativa) return resp({ erro: "Nenhuma assinatura ativa." }, 404);
       await mp(`/preapproval/${ativa.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
-      return resp({ ok: true, assinatura: await sincronizar(ativa.id) });
+      // Direito de desistência (CDC art. 49, veja termos.html): cancelou até 7 dias depois de um pagamento, devolve esse pagamento inteiro.
+      let devolvido: { valor: number; data: string } | null = null;
+      const ult = await ultimoPagamento(ativa.id);
+      if (ult && ult.status === "approved" && Date.now() - new Date(ult.data).getTime() <= DIAS_REEMBOLSO * 864e5) {
+        await mp(`/v1/payments/${ult.id}/refunds`, { method: "POST", body: "{}", headers: { "X-Idempotency-Key": `reembolso-${ult.id}` } });
+        devolvido = { valor: ult.valor, data: ult.data };
+        console.log(`Pagamento ${ult.id} devolvido porque a assinatura foi cancelada em até ${DIAS_REEMBOLSO} dias.`);
+      }
+      return resp({ ok: true, devolvido, assinatura: await sincronizar(ativa.id) });
     }
     if (acao === "conferir") {
       const a = lista.find((x) => x.status === "authorized") ?? lista[0];
