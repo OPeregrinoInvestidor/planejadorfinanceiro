@@ -2066,7 +2066,11 @@ $('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
   $('#plAssinar').disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
   try{const em=$('#plMpEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plAssinar').disabled=false;$('#plMpEmail').focus();return}
   const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;location.href=j.link}
-  catch(e){m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.');$('#plAssinar').disabled=false}});
+  catch(e){$('#plAssinar').disabled=false;
+    /* Já assina este período: atualiza o plano na tela em vez de mostrar erro. */
+    if(e&&e.message==='Você já assina este plano.'){m.textContent=T('Você já assina este plano. Atualizando...');
+      chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;return carregarAssinatura()}).then(()=>{m.textContent=T('Você já assina este plano.');renderPlanos()});return}
+    m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.')}});
 $('#paCancel').addEventListener('click',async()=>{const b=$('#paCancel'),m=$('#paMsg');if(ASS.sim){m.textContent=T('Simulação: nada foi cancelado.');return}
   if(!b.dataset.ok){b.dataset.ok='1';b.textContent=T('Toque de novo para confirmar');setTimeout(()=>{delete b.dataset.ok;b.textContent=T('Cancelar assinatura')},5000);return}
   b.disabled=true;m.textContent=T('Cancelando...');
