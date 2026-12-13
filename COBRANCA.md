@@ -16,7 +16,7 @@ A estrutura já está pronta para, quando você quiser, ligar a cobrança mudand
 
 ## Ver como fica antes de ligar
 
-Abra o site com `?planos=gratis` no fim do endereço (por exemplo `.../planejadorfinanceiro/?planos=gratis`). Seu navegador passa a simular uma conta no Grátis, com os cadeados. Use `?planos=plus` para simular um assinante e `?planos=off` para voltar ao normal. Isso só muda o seu navegador.
+Abra o site com `?planos=gratis` no fim do endereço (por exemplo `planejadorperegrino.com.br/?planos=gratis`). Seu navegador passa a simular uma conta no Grátis, com os cadeados. Use `?planos=plus` para simular um assinante e `?planos=off` para voltar ao normal. Isso só muda o seu navegador.
 
 Para testar o pagamento de verdade antes de ligar para todos, use `?planos=real`: a cobrança liga só no seu navegador, com o Mercado Pago de verdade (use o Access Token de teste e uma conta de comprador de teste). `?planos=off` desliga.
 
