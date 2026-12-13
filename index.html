@@ -264,7 +264,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .chips button.on{border-color:var(--pine2);background:var(--pine2);color:var(--on)}
 @media(max-width:720px){.avbox{grid-template-columns:minmax(0,1fr)}.avprev{position:static;max-width:260px;width:100%;justify-self:center}}
 .inv2{align-items:start}
-.nl .chips{margin-bottom:14px}.nlf{display:grid;gap:14px}
+.nl .chips{margin-bottom:14px}html:not([data-pais=BR]) #nlTipo [data-v=us]{order:-1}.nlf{display:grid;gap:14px}
 .nlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .cot{display:grid;gap:2px;padding:8px 12px;border-radius:12px;background:var(--bg);min-height:56px;align-content:center}.cot span{font-size:13px;color:var(--mut);font-weight:600}.cot b{font-variant-numeric:tabular-nums}
 .cot.tt{background:color-mix(in srgb,var(--sun),transparent 80%)}
@@ -832,10 +832,10 @@ body.locked .lat{display:none!important}
   <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p><div id="impB3"></div></div>
   <div class="grid2 inv2">
     <div class="box nl"><h3>Novo lançamento</h3>
-      <div class="chips" id="nlTipo" role="group" aria-label="Tipo de lançamento"><button data-v="acao" class="on br-only" aria-pressed="true">Ações do Brasil</button><button data-v="us" aria-pressed="false">Ações EUA · stocks, ETFs e REITs</button><button data-v="rf" aria-pressed="false">CDB e porquinho · renda fixa</button></div>
+      <div class="chips" id="nlTipo" role="group" aria-label="Tipo de lançamento"><button data-v="acao" class="on br-only" aria-pressed="true">Ações</button><button data-v="fii" class="br-only" aria-pressed="false">FIIs</button><button data-v="etf" class="br-only" aria-pressed="false">ETFs</button><button data-v="bdr" class="br-only" aria-pressed="false">BDR</button><button data-v="tes" class="br-only" aria-pressed="false">Tesouro Direto</button><button data-v="rf" aria-pressed="false"><span class="br-only">CDB</span><span class="us-only">CDB e porquinho · renda fixa</span></button><button data-v="us" aria-pressed="false">Ações EUA · stocks, ETFs e REITs</button></div>
       <form id="nlForm" class="nlf">
-        <div data-for="acao us" class="nlg">
-          <label>Código da ação<input id="nTk" placeholder="Ex.: PETR4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
+        <div data-for="acao fii etf bdr us" class="nlg">
+          <label><span id="nTkL">Código da ação</span><input id="nTk" placeholder="Ex.: PETR4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
           <div class="cot" id="nCot"><span>Cotação atual</span><b>informe o código</b></div>
           <label>Data da compra<input type="date" id="nDa"></label>
           <label>Quantidade<input id="nQ" class="val" inputmode="decimal" placeholder="0"></label>
@@ -843,7 +843,7 @@ body.locked .lat{display:none!important}
           <div class="cot tt"><span>Total da compra</span><b id="nTot">R$ 0,00</b></div>
           <p class="note" id="nHint" style="grid-column:1/-1;margin:0"></p>
         </div>
-        <div data-for="rf" class="nlg" hidden>
+        <div data-for="rf tes" class="nlg" hidden>
           <label style="grid-column:1/-1">Nome<input id="nN" placeholder="Ex.: CDB Banco X, porquinho do Nubank" autocomplete="off"></label>
           <label>Data da aplicação<input type="date" id="nDr"></label>
           <label>Valor aplicado (R$)<input id="nV" data-m class="val" inputmode="decimal" placeholder="0,00"></label>
@@ -853,6 +853,7 @@ body.locked .lat{display:none!important}
         </div>
         <button class="pri" type="submit">Lançar</button>
       </form>
+      <p class="note br-only" style="margin:10px 0 0">Dividendos, JCP e rendimentos de FIIs ainda não entram aqui. Em breve!</p>
     </div>
     <div class="box"><h3>Histórico <small id="lcTot"></small></h3><div class="lcs" id="lcs"></div></div>
   </div>
@@ -1520,7 +1521,7 @@ function posAdd(a,l,fxr){const q=+l.q||0;
   const v=q*(+l.p||0);a.q+=q;a.costN+=v;a.cost+=a.us?v*fxr:v}
 function carteira(){const A={},RF=[],fx=fxNow();
   /* Ações dos EUA: preço em dólar; custo convertido pelo dólar do dia da compra (fx) e valor de hoje pelo dólar de hoje. */
-  for(const l of lancOrd(S.lanc||[])){if(l.t==='acao'){const tk=(l.tk||'').toUpperCase();if(!tk)continue;const k=qk(l),us=isUS(l),a=A[k]||(A[k]={k,tk,us,q:0,cost:0,costN:0});posAdd(a,l,BR?(+l.fx||fx):1)}else RF.push({...l,now:rfNow(l)})}
+  for(const l of lancOrd(S.lanc||[])){if(l.t==='acao'){const tk=(l.tk||'').toUpperCase();if(!tk)continue;const k=qk(l),us=isUS(l),a=A[k]||(A[k]={k,tk,us,q:0,cost:0,costN:0});if(l.cl)a.cl=l.cl;posAdd(a,l,BR?(+l.fx||fx):1)}else RF.push({...l,now:rfNow(l)})}
   const ac=Object.values(A).filter(a=>a.q>0).map(a=>{const Q=QC[a.k],has=!!(Q&&Q.p),val=has?a.q*Q.p*(a.us?fx:1):a.cost;return{...a,pm:a.costN/a.q,Q,val,g:val-a.cost,has}}).sort((x,y)=>y.val-x.val);
   const rv=ac.reduce((t,a)=>t+a.val,0),rvc=ac.reduce((t,a)=>t+a.cost,0),rf=RF.reduce((t,l)=>t+l.now,0),rfc=RF.reduce((t,l)=>t+(+l.v||0),0);
   return{ac,RF,rv,rvc,rf,rfc,tot:rv+rf,cost:rvc+rfc,g:{RF:rf,RV:rv}}}
@@ -1541,14 +1542,17 @@ async function refreshQuotes(force){const ls=(S.lanc||[]).filter(l=>l.t==='acao'
 $('#qUp').onclick=()=>refreshQuotes(true);
 /* novo lançamento */
 let nlT=BR?'acao':'us';
-function nlShow(){const us=nlT==='us';$('#nTk').placeholder=T(us?'Ex.: AAPL, VOO ou O':'Ex.: PETR4');$('#nPL').textContent=T(us&&BR?'Preço unitário (US$)':'Preço unitário (R$)');if(us&&BR)$('#nP').removeAttribute('data-m');else $('#nP').setAttribute('data-m','');document.querySelectorAll('#nlTipo button').forEach(b=>{const on=b.dataset.v===nlT;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('#nlForm [data-for]').forEach(g=>g.hidden=!g.dataset.for.split(' ').includes(nlT));$('#nHint').textContent='';nlCot();nlTot();nlRf()}
-$('#nlTipo').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;nlT=b.dataset.v;nlShow();const tk=$('#nTk').value.trim();if(tk)(nlT==='us'?fetchQuoteUS(tk):fetchQuote(tk))};
+/* Tipos do Novo lançamento: ações, FIIs, ETFs e BDR usam o mesmo formulário (código, quantidade e preço) e guardam o tipo em cl; Tesouro e CDB usam o de renda fixa. */
+const NLK={acao:['Código da ação','Ex.: PETR4'],fii:['Código do FII','Ex.: MXRF11'],etf:['Código do ETF','Ex.: BOVA11'],bdr:['Código do BDR','Ex.: AAPL34']},nlStk=()=>nlT!=='rf'&&nlT!=='tes';
+function nlShow(){const us=nlT==='us';$('#nTk').placeholder=T(us?'Ex.: AAPL, VOO ou O':(NLK[nlT]||NLK.acao)[1]);if(BR)$('#nTkL').textContent=us?T('Código da ação'):(NLK[nlT]||NLK.acao)[0];
+  const tes=nlT==='tes';$('#nN').placeholder=T(tes?'Ex.: Tesouro Selic 2029':'Ex.: CDB Banco X, porquinho do Nubank');if(tes&&!$('#nTx').value&&$('#nMod').value==='cdi')$('#nTx').placeholder='100';$('#nPL').textContent=T(us&&BR?'Preço unitário (US$)':'Preço unitário (R$)');if(us&&BR)$('#nP').removeAttribute('data-m');else $('#nP').setAttribute('data-m','');document.querySelectorAll('#nlTipo button').forEach(b=>{const on=b.dataset.v===nlT;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('#nlForm [data-for]').forEach(g=>g.hidden=!g.dataset.for.split(' ').includes(nlT));$('#nHint').textContent='';nlCot();nlTot();nlRf()}
+$('#nlTipo').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;nlT=b.dataset.v;nlShow();const tk=$('#nTk').value.trim();if(tk&&nlStk())(nlT==='us'?fetchQuoteUS(tk):fetchQuote(tk))};
 function nlCot(){const us=nlT==='us';if(!BR&&!us)return;const tk=$('#nTk').value.trim().toUpperCase(),Q=tk&&QC[(us?'US:':'')+tk],b=$('#nCot b');
   b.textContent=!tk?T('informe o código'):Q&&Q.p&&!Q.err?(us?usd2(Q.p)+(BR?' · '+brl2(Q.p*fxNow()):''):brl2(Q.p))+(Q.nm?' · '+Q.nm:''):Q&&Q.err?T(Q.err):T('buscando...');
   if(Q&&Q.p&&!Q.err&&!$('#nP').value&&$('#nDa').value===today()){$('#nP').value=fin(r2(Q.p));nlTot()}}
 function nlTot(){const v=num($('#nQ').value)*num($('#nP').value);$('#nTot').textContent=nlT==='us'&&BR?usd2(v)+(v?' · '+brl2(v*fxNow()):''):brl2(v);['#nQ','#nP'].forEach(q=>fmtIn($(q)))}
 function nlRf(){const l={mod:$('#nMod').value,tx:num($('#nTx').value)};$('#nTxL').textContent=l.mod==='cdi'?'Quanto do CDI (%)':'Taxa (% ao ano)';$('#nTx').placeholder=l.mod==='cdi'?'100':BR?'13':'4';
-  $('#nRfHint').textContent=l.tx?(l.mod==='cdi'?tl`${pct(l.tx)} do CDI dá cerca de ${pct(rfRate(l))} ao ano, com o CDI em ${pct(+S.cdi||0)}.`:tl`Rende ${pct(l.tx)} ao ano.`):''}
+  $('#nRfHint').textContent=nlT==='tes'&&!l.tx?'Tesouro Selic: use 100% do CDI. Prefixado: use a taxa ao ano. IPCA+: some a taxa com a inflação esperada (ex.: 6% + 4% = 10% ao ano).':l.tx?(l.mod==='cdi'?tl`${pct(l.tx)} do CDI dá cerca de ${pct(rfRate(l))} ao ano, com o CDI em ${pct(+S.cdi||0)}.`:tl`Rende ${pct(l.tx)} ao ano.`):''}
 let nlTm;$('#nTk').addEventListener('input',()=>{clearTimeout(nlTm);nlTm=setTimeout(async()=>{const tk=$('#nTk').value.trim().toUpperCase(),us=nlT==='us';if(tk.length>=(us?1:4)){nlCot();if(us){await fetchFx();await fetchQuoteUS(tk)}else await fetchQuote(tk);nlCot()}},us0()?900:700)});
 function us0(){return nlT==='us'}
 ['#nQ','#nP'].forEach(s=>$(s).addEventListener('input',nlTot));['#nMod','#nTx'].forEach(s=>$(s).addEventListener('input',nlRf));
@@ -1559,12 +1563,12 @@ $('#nDa').addEventListener('change',async()=>{const tk=$('#nTk').value.trim().to
   if(hp&&!$('#nP').value){$('#nP').value=fin(r2(hp.c));nlTot();$('#nHint').textContent=tl`Preço de fechamento de ${brD(hp.ds)}. Confira com o valor que você pagou.`}});
 $('#nlForm').addEventListener('change',e=>{if(e.target.classList.contains('val')&&e.target.value)e.target.value=fin(num(e.target.value))});
 $('#nlForm').onsubmit=e=>{e.preventDefault();S.lanc=S.lanc||[];
-  if(nlT==='acao'||nlT==='us'){const us=nlT==='us',tk=$('#nTk').value.trim().toUpperCase(),q=num($('#nQ').value),p=num($('#nP').value),d=$('#nDa').value||today();
+  if(nlStk()){const us=nlT==='us',cl=['fii','etf','bdr'].includes(nlT)?{cl:nlT}:{},tk=$('#nTk').value.trim().toUpperCase(),q=num($('#nQ').value),p=num($('#nP').value),d=$('#nDa').value||today();
     if(!tk||!q||!p){$('#nHint').textContent=T('Preencha o código, a quantidade e o preço unitário.');return}
-    S.lanc.push(us?{id:nid(),t:'acao',m:'us',d,tk,q,p,...(BR?{fx:fxNow()}:{})}:{id:nid(),t:'acao',d,tk,q,p});['#nQ','#nP'].forEach(s=>$(s).value='');$('#nHint').textContent=tl`Compra de ${fin(q)} ${tk} lançada.`;us?fetchQuoteUS(tk):fetchQuote(tk)}
+    S.lanc.push(us?{id:nid(),t:'acao',m:'us',d,tk,q,p,...(BR?{fx:fxNow()}:{})}:{id:nid(),t:'acao',d,tk,q,p,...cl});['#nQ','#nP'].forEach(s=>$(s).value='');$('#nHint').textContent=tl`Compra de ${fin(q)} ${tk} lançada.`;us?fetchQuoteUS(tk):fetchQuote(tk)}
   else{const n=$('#nN').value.trim(),v=num($('#nV').value),tx=num($('#nTx').value),d=$('#nDr').value||today();
     if(!v||!tx){$('#nRfHint').textContent='Preencha o valor aplicado e os juros.';return}
-    S.lanc.push({id:nid(),t:'rf',d,n:n||($('#nMod').value==='cdi'?'CDB':T('Renda fixa')),v,mod:$('#nMod').value,tx});['#nN','#nV'].forEach(s=>$(s).value='');$('#nRfHint').textContent='Aplicação lançada.'}
+    S.lanc.push({id:nid(),t:'rf',d,n:n||(nlT==='tes'?'Tesouro Direto':$('#nMod').value==='cdi'?'CDB':T('Renda fixa')),v,mod:$('#nMod').value,tx,...(nlT==='tes'?{cl:'tes'}:BR?{cl:'cdb'}:{})});['#nN','#nV'].forEach(s=>$(s).value='');$('#nRfHint').textContent='Aplicação lançada.'}
   touched();renderInv();nlTot()};
 $('#lcs').addEventListener('click',e=>{const b=e.target.closest('[data-lx]');if(!b)return;snapshotUndo('Lançamento removido.');S.lanc=S.lanc.filter(l=>l.id!==b.dataset.lx);touched();renderInv()});
 $('#iCdi').addEventListener('input',e=>{S.cdi=num(e.target.value);touched();renderInv();nlRf()});
@@ -1573,7 +1577,10 @@ if(!BR){const o=$('#nMod option[value="cdi"]');if(o)o.remove();$('#nMod').value=
 function renderInvList(){migInv();S.cdi=S.cdi??13.65;if(document.activeElement!==$('#iCdi'))$('#iCdi').value=fin(S.cdi);if(!$('#nDa').value)$('#nDa').value=today();if(!$('#nDr').value)$('#nDr').value=today();nlShow()}
 /* Tipos da carteira: cada um tem sua cor (variáveis --t-* no CSS), usada nos cartões, gráficos e etiquetas. */
 const TIP={rf:'Renda fixa',br:'Ações Brasil',fii:'FIIs e ETFs',us:BR?'Ações EUA':'Ações'},TIPO=['rf','br','fii','us'];
-const tipo=a=>a.t==='rf'?'rf':a.us?'us':(BR&&/11$/.test(a.tk||'')?'fii':'br');
+/* Classe do ativo: a escolhida no lançamento (cl) ou, sem ela, um palpite pelo código (11 = FII ou ETF; 32 a 35 = BDR). FIIs e ETFs ficam juntos nos gráficos. */
+const clsOf=a=>a.cl||(BR&&!a.us&&/11$/.test(a.tk||'')?'fe':BR&&!a.us&&/3[2-5]$/.test(a.tk||'')?'bdr':'');
+const tipo=a=>a.t==='rf'?'rf':a.us?'us':(BR&&['fii','etf','fe'].includes(clsOf(a))?'fii':'br');
+const CLN={fii:'FII',etf:'ETF',fe:'FII / ETF',bdr:'BDR'};
 const pctS=v=>(v>=0?'+':'−')+pct(Math.abs(v));
 const brlK=v=>(+v||0).toLocaleString(LG,{style:'currency',currency:LOC.cur,notation:'compact',maximumFractionDigits:1});
 const mEnd=m=>{const[y,mm]=m.split('-').map(Number);return iso(new Date(y,mm,0))};
@@ -1633,13 +1640,13 @@ function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d|
       <div class="rt"><div><small>${T('Últimos 3 meses')}</small><b class="${r3>=0?'gain':'loss'}">${ser.length>1?esc(pctS(r3)):'—'}</b><small>${ser.length>1?(g3>=0?'+':'−')+esc(brl2(Math.abs(g3))):''}</small>${spark(idx.map(v=>(v-1)*100),r3>=0?'up':'red')}</div>
         <div><small>${T('Desde o início')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b><small>${c.cost?tl`sobre ${esc(brl2(c.cost))} aplicados`:''}</small>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
-  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)});return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):t==='fii'?'FII / ETF':'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:'')};
+  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)}),k=isUS(l)?'':clsOf(l);return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):CLN[k]||'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:'')};
   $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${l.op==='b'&&!+l.p?tl`+${esc(fin(l.q))} ações`:`${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}`}</small></div><b>${l.op==='v'?'−':''}${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
-    :`<div class="lrow"><div><span class="tg rf">Renda fixa</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
+    :`<div class="lrow"><div><span class="tg rf">${T(l.cl==='tes'?'Tesouro Direto':l.cl==='cdb'?'CDB':'Renda fixa')}</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
   const nat=a=>a.us&&BR?usd2:brl2,qs=a=>a.has?nat(a)(a.Q.p):((!BR&&!a.us)||(a.Q&&a.Q.err)?'—':'...');
   const wb=(v,k)=>`<span class="wbar" style="--k:var(--t-${k})"><i style="width:${Math.min(100,share(v)).toFixed(1)}%"></i></span>`;
   $('#cAcT').textContent=c.ac.length?brl(c.rv):'';
-  $('#cAc').innerHTML=c.ac.length?`<table><thead><tr><th>Ativo</th><th>Qtd</th><th>Preço médio</th><th>Cotação</th><th>Valor hoje</th><th>Ganho</th><th>% carteira</th></tr></thead><tbody>${c.ac.map(a=>{const gp=a.cost?a.g/a.cost*100:0,t=tipo(a);return `<tr><td><span class="tk" style="--k:var(--t-${t})"><i></i><b>${esc(a.tk)}</b>${t==='us'&&BR?`<span class="tg us">${T('EUA')}</span>`:t==='fii'?`<span class="tg fii">${T('FII / ETF')}</span>`:''}</span></td><td>${esc(fin(a.q))}</td><td>${esc(nat(a)(a.pm))}</td><td>${esc(qs(a))}</td><td><b>${esc(brl2(a.val))}</b></td><td class="${a.has?(a.g>=0?'gain':'loss'):''}">${a.has?esc(pctS(gp)):'—'}</td><td>${esc(pct(share(a.val)))}${wb(a.val,t)}</td></tr>`}).join('')}</tbody>${c.ac.length>1?`<tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${esc(brl2(c.rv))}</td><td class="${c.rv>=c.rvc?'gain':'loss'}">${c.rvc?esc(pctS((c.rv-c.rvc)/c.rvc*100)):''}</td><td>${esc(pct(share(c.rv)))}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma ação lançada.</p>';
+  $('#cAc').innerHTML=c.ac.length?`<table><thead><tr><th>Ativo</th><th>Qtd</th><th>Preço médio</th><th>Cotação</th><th>Valor hoje</th><th>Ganho</th><th>% carteira</th></tr></thead><tbody>${c.ac.map(a=>{const gp=a.cost?a.g/a.cost*100:0,t=tipo(a);return `<tr><td><span class="tk" style="--k:var(--t-${t})"><i></i><b>${esc(a.tk)}</b>${t==='us'&&BR?`<span class="tg us">${T('EUA')}</span>`:CLN[clsOf(a)]?`<span class="tg ${t}">${T(CLN[clsOf(a)])}</span>`:''}</span></td><td>${esc(fin(a.q))}</td><td>${esc(nat(a)(a.pm))}</td><td>${esc(qs(a))}</td><td><b>${esc(brl2(a.val))}</b></td><td class="${a.has?(a.g>=0?'gain':'loss'):''}">${a.has?esc(pctS(gp)):'—'}</td><td>${esc(pct(share(a.val)))}${wb(a.val,t)}</td></tr>`}).join('')}</tbody>${c.ac.length>1?`<tfoot><tr><td>Total</td><td></td><td></td><td></td><td>${esc(brl2(c.rv))}</td><td class="${c.rv>=c.rvc?'gain':'loss'}">${c.rvc?esc(pctS((c.rv-c.rvc)/c.rvc*100)):''}</td><td>${esc(pct(share(c.rv)))}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma ação lançada.</p>';
   $('#cRfT').textContent=c.RF.length?brl(c.rf):'';
   $('#cRf').innerHTML=c.RF.length?`<table><thead><tr><th>Aplicação</th><th>Aplicado</th><th>Valor hoje</th><th>% carteira</th></tr></thead><tbody>${c.RF.map(l=>`<tr><td><span class="tk" style="--k:var(--t-rf)"><i></i><span><b translate="no">${esc(l.n)}</b><br><small style="color:var(--mut)">${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`} · ${tl`desde ${esc(brD(l.d))}`}</small></span></span></td><td>${esc(brl2(+l.v||0))}</td><td><b>${esc(brl2(l.now))}</b></td><td>${esc(pct(share(l.now)))}${wb(l.now,'rf')}</td></tr>`).join('')}</tbody>${c.RF.length>1?`<tfoot><tr><td>Total</td><td>${esc(brl2(c.rfc))}</td><td>${esc(brl2(c.rf))}</td><td>${esc(pct(share(c.rf)))}</td></tr></tfoot>`:''}</table>`:'<p class="note" style="margin:0">Nenhuma aplicação em renda fixa lançada.</p>';
   renderEvo();renderDon()}
