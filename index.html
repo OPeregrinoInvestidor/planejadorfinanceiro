@@ -433,10 +433,10 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 .ct-hero .tx b{font-size:clamp(24px,3.4vw,36px);line-height:1.1;font-weight:800;max-width:14ch}
 .ct-hero .tx a{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--pine2);color:#fff;font-weight:700;text-decoration:none}
 .ct-hero .mt{position:absolute;left:0;bottom:0;width:min(100%,300px);height:auto;pointer-events:none}
-.ct-hero .vd{width:min(100%,340px);justify-self:end;padding:4px;border-radius:22px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);position:relative;z-index:1}
+.ct-hero .vd{width:340px;max-width:100%;justify-self:end;padding:4px;border-radius:22px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);position:relative;z-index:1}
 .ct-hero .vd>*{display:block;width:100%;border:0;border-radius:18px;background:var(--bg)}
 .ct-hero .vd iframe{height:min(600px,150vw)}
-.ct-hero .vd video{aspect-ratio:9/16;object-fit:cover;background:#000}
+.ct-hero .vd video{aspect-ratio:9/16;height:auto;object-fit:cover;background:#000}
 @media(max-width:700px){.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-hero .tx{padding-bottom:0;padding-right:96px}.ct-hero .mt{left:auto;right:-6px;top:10px;bottom:auto;width:120px}.ct-hero .vd{justify-self:center}}
 .ct-sec{margin-top:clamp(28px,4vw,44px)}
 .ct-sec>h3{font-size:24px;margin-bottom:6px}
@@ -1066,7 +1066,7 @@ function route(){
   document.title=t?`${T(t)} · O Peregrino Investidor`:T('O Peregrino Investidor · Planejador financeiro pessoal gratuito');
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
-  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();if(pg==='planos')renderPlanos();
+  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();
 }
 addEventListener('hashchange',route);
 
@@ -2100,13 +2100,18 @@ function dicas(){for(const[pg,[txt,vazio]]of Object.entries(DICA)){const d=$(`[d
    Para trocar as fotos, o vídeo em destaque ou os Reels, mude só PEREG abaixo.
    fotos: endereço de cada imagem (ex.: 'fotos/ramon-esquerda.png'). Vazio = mostra o peregrino desenhado no lugar. */
 const PEREG={
-  fotos:{esq:'',dir:'',rosto:'',capa:''},
+  fotos:{esq:'',dir:'',rosto:'midia/ramon.jpg'},
   legendas:{esq:'Um passo de cada vez.',dir:'O Peregrino Investidor'},
   bio:'Conteúdo em linguagem simples sobre organizar o dinheiro, sair das dívidas, montar a reserva e começar a investir. Tudo conversa com o planejador.',
   // destaque: o Reel aparece tocando dentro da página. Se um dia tiver o arquivo do vídeo (.mp4), ponha em mp4 e ele roda sozinho, sem som, em loop.
-  destaque:{t:'Assista ao vídeo do Peregrino em destaque',sub:'Vídeo em destaque no Instagram',url:'https://www.instagram.com/reel/Dghp5JaPm9i/',mp4:''},
+  destaque:{t:'Assista ao vídeo do Peregrino em destaque',sub:'Os primeiros R$ 100 mil',url:'https://www.instagram.com/reel/Dghp5JaPm9i/',mp4:'midia/video-100-mil.mp4',capa:'midia/video-100-mil.jpg'},
   // reels: cada link vira um Reel que dá para assistir aqui mesmo, passando para o lado.
-  reels:[], // ex.: {t:'3 erros no cartão de crédito',url:'https://www.instagram.com/reel/CODIGO/'}
+  reels:[ // para trocar, cole o link do Reel (o que vem depois do ? pode ficar de fora)
+    {url:'https://www.instagram.com/reel/DgzrgFUvGOh/'},
+    {url:'https://www.instagram.com/reel/Dg2QPkhvk4J/'},
+    {url:'https://www.instagram.com/reel/DgxGpCmPaK8/'},
+    {url:'https://www.instagram.com/reel/Dguh1Mhvb0i/'},
+    {url:'https://www.instagram.com/reel/DgNDi95PDD0/'}],
   insta:'https://www.instagram.com/operegrinoinvestidor/',yt:'https://www.youtube.com/@operegrinoinvestidor',
   artigos:[
     {id:'como-dividir-o-orcamento',t:'Como dividir o orçamento do mês em seis categorias',tema:'Orçamento',min:7,data:'2026-12-12'},
@@ -2136,9 +2141,10 @@ const pergFoto=(src,alt)=>src?`<img src="${esc(src)}" alt="${esc(alt||'')}">`:`<
 let ctSel=null,ctFil='Tudo';
 function renderConteudo(){
   const P=PEREG,L=lidos(),tr=trilha(),nx=tr.find(e=>!e.ok);
-  $('#ctHs').textContent=P.destaque.sub;$('#ctHt').textContent=P.destaque.t;$('#ctHl').href=P.destaque.url;
+  $('#ctHs').textContent=P.destaque.sub;$('#ctHt').textContent=P.destaque.t;$('#ctHl').href=P.destaque.url;$('#ctHl').textContent='Ver no Instagram';
   const hv=$('#ctHv'),src=P.destaque.mp4||igEmbed(P.destaque.url);
-  if(hv.dataset.src!==src){hv.dataset.src=src;hv.innerHTML=P.destaque.mp4?`<video src="${esc(src)}" autoplay muted loop playsinline controls aria-label="${esc(P.destaque.t)}"></video>`:`<iframe src="${esc(src)}" title="${esc(P.destaque.t)}" loading="lazy" allowfullscreen scrolling="no"></iframe>`}
+  if(hv.dataset.src!==src){hv.dataset.src=src;hv.innerHTML=P.destaque.mp4?`<video src="${esc(src)}"${P.destaque.capa?` poster="${esc(P.destaque.capa)}"`:''}${matchMedia('(prefers-reduced-motion: reduce)').matches?'':' autoplay'} muted loop playsinline controls preload="metadata" aria-label="${esc(P.destaque.t)}"></video>`:`<iframe src="${esc(src)}" title="${esc(P.destaque.t)}" loading="lazy" allowfullscreen scrolling="no"></iframe>`}
+  const vd=$('#ctHv video');if(vd&&vd.autoplay&&vd.paused)vd.play().catch(()=>{});
   $('#ctTt').textContent=nx?`Sua trilha: etapa ${nx.i+1} de ${tr.length}`:'Trilha completa';
   if(ctSel==null||ctSel>=tr.length)ctSel=nx?nx.i:tr.length-1;
   const PT=[[24,88],[66,74],[30,59],[68,44],[34,28],[66,12]];
@@ -2153,7 +2159,7 @@ function renderConteudo(){
   const temas=['Tudo',...new Set(P.artigos.map(a=>a.tema)),'Vídeos'];
   $('#ctCh').innerHTML=temas.map(t=>`<button data-tm="${esc(t)}" aria-pressed="${t===ctFil}">${esc(t)}</button>`).join('');
   const hoje=Date.parse(today()),novo=d=>d&&hoje-Date.parse(d)<30*864e5;
-  const its=[...P.artigos.map(a=>({...a,k:'art',url:`conteudo/${a.id}.html`})),{k:'vid',t:P.destaque.t,tema:'Vídeos',url:P.destaque.url,sub:P.destaque.sub},...P.reels.map(r=>({k:'vid',t:r.t,tema:'Vídeos',url:r.url,sub:'Reel no Instagram'}))].filter(x=>ctFil==='Tudo'||x.tema===ctFil);
+  const its=[...P.artigos.map(a=>({...a,k:'art',url:`conteudo/${a.id}.html`})),{k:'vid',t:P.destaque.t,tema:'Vídeos',url:P.destaque.url,sub:P.destaque.sub}].filter(x=>ctFil==='Tudo'||x.tema===ctFil);
   $('#ctLs').innerHTML=its.map(x=>`<a class="ct-card" href="${esc(x.url)}"${x.k==='art'?` data-art="${esc(x.id)}"`:' target="_blank" rel="noopener"'}><span class="th${x.k==='art'&&ILU[x.tema]?'':' v'}" style="background:${x.k==='art'&&ILU[x.tema]?ILU_BG[x.tema]:x.k==='vid'?'linear-gradient(45deg,#f58529,#dd2a7b,#8134af)':`linear-gradient(135deg,${TEMAC[x.tema]||'#12453f'},var(--pine))`}">${x.k==='art'&&ILU[x.tema]?ILU[x.tema]:x.k==='art'?ICO_ART:ICO_VID}</span><span>${x.k==='art'&&L[x.id]?'<span class="ct-tag lido">Lido</span>':novo(x.data)?'<span class="ct-tag">Novo</span>':''}<b>${esc(x.t)}</b><small>${x.k==='art'?`${esc(x.tema)} · ${x.min} min de leitura`:esc(x.sub)}</small></span></a>`).join('');
   const MAIS=`<a class="mais" href="${esc(P.insta)}" target="_blank" rel="noopener">${ICO_VID}Ver todos os Reels<small>no Instagram do Peregrino</small></a><a class="mais yt" href="${esc(P.yt)}" target="_blank" rel="noopener">${ICO_VID}Vídeos longos<small>no YouTube do Peregrino</small></a>`;
   const rl=$('#ctRl'),rk=P.reels.map(r=>r.url).join();
