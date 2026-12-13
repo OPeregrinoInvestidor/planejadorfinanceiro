@@ -180,7 +180,17 @@ const br = d => d.split('-').reverse().join('/');
 
 const css = document.createElement('style');
 css.textContent = `
-#impB3{flex-basis:100%}
+#impB3{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#impB3 .hlp{position:relative;order:2}
+#impB3 .hlp .q{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;font-weight:800;font-size:17px;line-height:1;border:2px solid var(--line);background:var(--bg);color:var(--pine2)}
+#impB3 .hlp .q:hover,#impB3 .hlp.on .q{border-color:var(--pine2)}
+#impB3 .pop{display:none;position:absolute;z-index:30;top:calc(100% + 8px);left:-60px;width:min(400px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.22);font-size:14px;line-height:1.45}
+#impB3 .pop>b{display:block;font-size:16px;margin:0 30px 6px 0}#impB3 .pop .x{position:absolute;top:6px;right:6px}
+#impB3 .pop ol{margin:0;padding-left:20px}#impB3 .pop li{margin:6px 0}#impB3 .pop a{color:var(--pine2);font-weight:700}
+#impB3 .pop .go{display:inline-block;margin-top:8px}
+@media (hover:hover){#impB3 .hlp:hover .pop{display:block}}
+#impB3 .hlp.on .pop,#impB3 .hlp:focus-within .pop{display:block}
+@media (max-width:640px){#impB3 .pop{position:fixed;left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:70dvh;overflow:auto}}
 #impB3 .open{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;font-size:15px;font-weight:700;border-radius:10px}
 #impB3 .open svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #impB3 dialog{border:0;border-radius:18px;padding:0;width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 48px rgba(0,0,0,.3)}
@@ -221,16 +231,23 @@ css.textContent = `
 body.discreto #impB3 :is(.ir .v,.ir input.p,.rh b){filter:blur(7px)}`;
 document.head.appendChild(css);
 
-host.innerHTML = `<button type="button" class="open" id="b3Open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importar planilha da B3</button>
+/* Passo a passo para baixar a planilha no site da B3: aparece no "?" ao lado do botão e dentro da janela de importação. */
+const PASSOS = `
+    <li>Abra a <a href="https://www.investidor.b3.com.br" target="_blank" rel="noopener">Área do Investidor da B3</a> e toque em <b>Entrar</b>. Use seu CPF e senha ou a conta <b>gov.br</b>.</li>
+    <li>No menu do lado esquerdo (no celular, toque no ícone <b>☰</b> lá em cima), toque em <b>Extratos</b>. Em alguns aparelhos aparece como <b>Extratos e Informativos</b>.</li>
+    <li>Escolha <b>Movimentação</b>.</li>
+    <li>Em <b>Data inicial</b>, coloque o dia da sua primeira compra (a B3 guarda desde novembro de 2019). Em <b>Data final</b>, deixe hoje. Toque em <b>Filtrar</b>.</li>
+    <li>Toque em <b>Baixar</b>, no alto da tabela, escolha <b>Excel</b> e toque em <b>Baixar</b> de novo. O arquivo vai para a pasta Downloads.</li>
+`;
+const DICA = 'Se o site da B3 não deixar um período tão longo, baixe um ano por vez e escolha todos os arquivos juntos.';
+
+host.innerHTML = `<span class="hlp" id="b3Hlp"><button type="button" class="q" id="b3Q" aria-label="Como baixar a planilha na B3" aria-expanded="false" aria-controls="b3Pop">?</button>
+<div class="pop" id="b3Pop" role="dialog" aria-label="Como baixar a planilha na B3"><button type="button" class="x" id="b3QX" aria-label="Fechar">×</button><b>Como baixar a planilha na B3</b><ol>${PASSOS}<li>Volte aqui, toque em <b>Importar planilha da B3</b> e escolha o arquivo. ${DICA}</li></ol>
+<a class="go" href="https://www.investidor.b3.com.br" target="_blank" rel="noopener">Abrir a Área do Investidor ↗</a></div></span><button type="button" class="open" id="b3Open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importar planilha da B3</button>
 <dialog id="b3D" aria-labelledby="b3T"><div class="dh"><h3 id="b3T">Importar planilha da B3</h3><button type="button" class="x" id="b3X" aria-label="Fechar">×</button></div>
 <div class="ib">
   <p class="note intro">Traga suas compras e vendas de ações, FIIs, ETFs e BDRs direto da B3, sem digitar uma por uma. Vale para todas as corretoras de uma vez. O arquivo é lido aqui no seu aparelho e não é enviado para lugar nenhum. Antes de salvar, você confere tudo.</p>
-  <ol class="steps">
-    <li>Entre na <a href="https://www.investidor.b3.com.br" target="_blank" rel="noopener">Área do Investidor da B3</a> com seu CPF (pode ser pela conta gov.br).</li>
-    <li>No menu, abra <b>Extratos</b> e depois <b>Movimentação</b>.</li>
-    <li>Escolha o período desde a sua primeira compra (a B3 guarda desde novembro de 2019). Se o site limitar o período, baixe um arquivo por ano.</li>
-    <li>Toque no botão de baixar e escolha <b>Excel</b>. Depois é só escolher o arquivo aqui embaixo.</li>
-  </ol>
+  <ol class="steps">${PASSOS}<li>Escolha o arquivo aqui embaixo. ${DICA}</li></ol>
   <details class="how note" style="margin:0"><summary style="cursor:pointer;font-weight:600;color:var(--pine2)">Outras planilhas da B3 que também funcionam</summary>
     <p style="margin:6px 0 0"><b>Extratos &gt; Negociação</b>: traz cada compra e venda pela data do negócio. <b>Extratos &gt; Posição</b>: traz o que você tem hoje, mas sem o preço que você pagou. Nesse caso, digite o seu preço médio (aparece no app da corretora) na conferência.</p></details>
   <div class="drop" id="b3Drop"><button type="button" class="pri" id="b3Pick">Escolher planilha da B3</button><span>ou arraste o arquivo para cá · dá para escolher vários de uma vez</span></div>
@@ -405,6 +422,12 @@ function save() {
 }
 
 const dlg = $('#b3D');
+const hlp = $('#b3Hlp'), hq = $('#b3Q');
+const hlpSet = on => { hlp.classList.toggle('on', on); hq.setAttribute('aria-expanded', on); if (!on && hlp.contains(document.activeElement)) document.activeElement.blur(); };
+$('#b3QX').onclick = e => { e.stopPropagation(); hlpSet(false); };
+hq.onclick = e => { e.stopPropagation(); hlpSet(!hlp.classList.contains('on')); };
+document.addEventListener('click', e => { if (hlp.classList.contains('on') && !hlp.contains(e.target)) hlpSet(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (hlp.classList.contains('on') || hlp.contains(document.activeElement))) hlpSet(false); });
 $('#b3Open').onclick = () => { host.querySelector('.ib').classList.toggle('rv', !$('#b3Rev').hidden); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); };
 const fechar = () => { dlg.close ? dlg.close() : dlg.removeAttribute('open'); };
 $('#b3X').onclick = fechar;
