@@ -32,6 +32,10 @@ Aluguel de ações (empréstimo) aparece como "Transferência - Liquidação" de
 
 Vendas e desdobramentos ficam em `S.lanc` com `op: 'v'` e `op: 'b'`. A carteira processa os lançamentos em ordem de data: a venda tira ações pelo preço médio (o preço médio não muda) e o desdobramento soma ações.
 
+### Movimentação + Posição (as duas são pedidas)
+
+A janela de importação tem dois lugares: 1) Movimentação (ou Negociação), 2) Posição. Cada arquivo vai para o lugar certo pelo conteúdo. Com as duas, o site confere o histórico com a posição de hoje (incluindo a aba de empréstimo de ativos, natureza "Doador"): uma venda com a quantidade exata que falta vira aluguel e sai da lista; o que ainda faltar ou sobrar vira um lançamento de ajuste (`op: 'a'`, quantidade com sinal, sem custo, sem mudar o preço médio); ativo que só aparece na Posição entra pelo preço de fechamento.
+
 ## Configuração do Supabase
 
 Rode `supabase/schema.sql` uma vez no SQL Editor do Supabase. Ele cria a tabela, as regras de acesso e a função de excluir conta.
