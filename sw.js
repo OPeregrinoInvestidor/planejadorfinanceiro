@@ -2,7 +2,7 @@
    Guarda só os arquivos do próprio site (páginas, bibliotecas e ícones) para o app abrir rápido e funcionar sem internet.
    Nunca guarda respostas de outros endereços (Supabase, cotações, contador de visitas, fontes): essas passam direto pela rede,
    então os dados de uma conta nunca ficam no cache e não aparecem para outra pessoa depois de sair. */
-const VERSAO = 'pi-v21';
+const VERSAO = 'pi-v22';
 const ARQUIVOS = [
   './', 'index.html', 'i18n.js', 'importar.js', 'importar-b3.js', 'feedback.js', 'privacidade.html', 'termos.html', 'manifest.webmanifest',
   'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',
@@ -25,6 +25,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Supabase, cotações, fontes e contador: sempre direto da rede
   if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  if (/\.(mp4|webm)$/i.test(url.pathname)) return; // vídeos: o navegador pede em pedaços (Range); não passam pelo cache
 
   // Páginas: tenta a rede primeiro (para receber atualizações) e usa a cópia guardada se estiver sem internet.
   if (req.mode === 'navigate') {

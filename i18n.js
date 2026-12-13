@@ -301,6 +301,28 @@ var EN = {
 'Mande sugestões e problemas': 'Send ideas and problems',
 'Achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.': 'Found a bug or have an idea? Tap this button and tell me. I read every message.',
 'Pronto, é só começar': 'All set, just get started',
+'Conhecer o app': 'Get to know the app', 'Fechar ✕': 'Close ✕', 'Vídeo tutorial': 'Video tutorial',
+'Este é o Início': 'This is Home',
+'Aqui fica o resumo do mês: quanto entrou, quanto saiu, quanto sobrou e a trilha até as suas metas. Vamos passar por cada aba.': 'Here is your month at a glance: what came in, what went out, what is left and the trail to your goals. Let’s go through each tab.',
+'Acompanhe seus investimentos': 'Track your investments',
+'Lance suas compras de ações, fundos, Tesouro e CDB. O app monta a carteira, calcula o preço médio e mostra quanto ela rendeu.': 'Add your purchases of stocks, funds and bonds. The app builds your portfolio, works out your average price and shows how much it has grown.',
+'Defina suas metas': 'Set your goals',
+'Viagem, carro, casa: diga quanto quer juntar e até quando. O app calcula quanto guardar por mês, e cada meta vira uma bandeira na trilha do Início.': 'A trip, a car, a home: enter how much you want to save and by when. The app works out how much to set aside each month, and each goal becomes a flag on the Home trail.',
+'Saia das dívidas com um plano': 'Get out of debt with a plan',
+'Liste cada dívida com saldo, juros e parcela. O app mostra a ordem para quitar e quando você fica livre de cada uma.': 'List each debt with its balance, interest and payment. The app shows the order to pay them off and when you will be free of each one.',
+'Ajuda e sugestões': 'Help and ideas',
+'Ficou com dúvida, achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.': 'Have a question, found a bug or have an idea? Tap this button and tell me. I read every message.',
+'Seu menu': 'Your menu',
+'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Sair.': 'Tap your photo to open this menu: Profile, Plans, the video tutorial, this walkthrough and Sign out.',
+'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Entrar ou criar conta.': 'Tap your photo to open this menu: Profile, Plans, the video tutorial, this walkthrough and Sign in or create an account.',
+'Sua conta': 'Your account', 'Entre ou crie sua conta': 'Sign in or create an account',
+'No Perfil você troca a foto, o nome e a senha e vê o seu plano. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.': 'In Profile you change your photo, name and password and see your plan. Further down are your country and language, your trail hiker and the app colors.',
+'Você está usando sem conta, então os dados ficam só neste aparelho. Crie uma conta grátis para guardar tudo com segurança e usar no celular e no computador. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.': 'You are using the app without an account, so your data stays only on this device. Create a free account to keep everything safe and use it on your phone and computer. Further down are your country and language, your trail hiker and the app colors.',
+'Planos e mês grátis': 'Plans and free month',
+'Você assina o Peregrino+. Aqui você vê o seu plano, a próxima cobrança e pode cancelar quando quiser.': 'You subscribe to Peregrino+. Here you see your plan and next charge, and you can cancel any time.',
+'Você está no mês grátis do Peregrino+, com todos os módulos liberados. Faltam {0} dias. No fim, a conta volta sozinha para o Grátis, sem cobrança nenhuma.': 'You are in your free month of Peregrino+, with every module unlocked. {0} days left. At the end, your account goes back to Free on its own, with no charge at all.',
+'O Grátis tem orçamento e registro de gastos. O Peregrino+ libera todos os módulos, e no primeiro acesso você ganha 30 dias grátis, sem cartão de crédito.': 'Free includes the budget and spending log. Peregrino+ unlocks every module, and you get 30 free days on your first visit, no credit card needed.',
+'Para rever, toque em “Ver o tutorial” no Início para assistir ao vídeo, ou no “?” ao lado dele para fazer este passo a passo de novo.': 'To see it again, tap “Watch the tutorial” on Home for the video, or the “?” next to it to take this walkthrough again.',
 'Para ver este tutorial de novo, use o botão “Ver o tutorial” no Início ou toque na sua foto aqui em cima.': 'To see this tutorial again, use the “Watch the tutorial” button on Home or tap your photo up here.',
 'Comece adicionando sua renda em <b>Receitas</b>. O valor de cada categoria aparece sozinho.': 'Start by adding your income under <b>Income</b>. Each category amount fills in on its own.',
 'Toque em <b>Começar em branco</b> e depois lance sua renda. O valor de cada categoria aparece sozinho.': 'Tap <b>Start from scratch</b> and then add your income. Each category amount fills in on its own.',
@@ -418,7 +440,7 @@ window.T = T; window.t = tl;
 if (!D) return;
 
 /* Observador: traduz os textos fixos assim que aparecem na página. */
-var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+var ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'data-tip'];
 function fora(el) { return el.nodeName === 'SCRIPT' || el.nodeName === 'STYLE' || el.nodeName === 'TEXTAREA' || el.getAttribute('translate') === 'no'; }
 function dentroDeFora(el) { for (; el && el.nodeType === 1; el = el.parentNode) if (fora(el)) return true; return false; }
 function attrs(el) { for (var i = 0; i < ATTRS.length; i++) { var v = el.getAttribute(ATTRS[i]); if (v) { var w = T(v); if (w !== v) el.setAttribute(ATTRS[i], w); } } }
