@@ -331,7 +331,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .grid2.icart{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}@media(max-width:860px){.grid2.icart{grid-template-columns:minmax(0,1fr)}}
 .evo{margin-bottom:6px}
 .tg{--k:var(--t-br);background:color-mix(in srgb,var(--k) 18%,var(--bg))!important;color:color-mix(in srgb,var(--k) 70%,var(--ink));border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
-.tg.rf{--k:var(--t-rf)}.tg.fii{--k:var(--t-fii)}.tg.us{--k:var(--t-us)}
+.tg.rf{--k:var(--t-rf)}.tg.fii{--k:var(--t-fii)}.tg.us{--k:var(--t-us)}.tg.vd{--k:var(--red)}.tg.ev{--k:var(--mut)}
 .ctab .tk{display:inline-flex;align-items:center;gap:8px}.ctab .tk i{width:4px;height:22px;border-radius:2px;background:var(--k,var(--t-br))}
 .ctab .wbar{display:inline-block;width:46px;height:6px;border-radius:99px;background:var(--line);vertical-align:middle;margin-left:6px;overflow:hidden}.ctab .wbar i{display:block;height:100%;background:var(--k,var(--t-br));border-radius:99px}
 .ring .ra{font-size:18px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums}.ring .rb{font-size:9.5px;fill:var(--mut);font-weight:600}
@@ -829,7 +829,7 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Renda variável <small id="cAcT"></small></h3><div class="ctab" id="cAc"></div></div>
     <div class="box"><h3>Renda fixa <small id="cRfT"></small></h3><div class="ctab" id="cRf"></div></div>
   </div>
-  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p></div>
+  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p><div id="impB3"></div></div>
   <div class="grid2 inv2">
     <div class="box nl"><h3>Novo lançamento</h3>
       <div class="chips" id="nlTipo" role="group" aria-label="Tipo de lançamento"><button data-v="acao" class="on br-only" aria-pressed="true">Ações do Brasil</button><button data-v="us" aria-pressed="false">Ações EUA · stocks, ETFs e REITs</button><button data-v="rf" aria-pressed="false">CDB e porquinho · renda fixa</button></div>
@@ -1512,9 +1512,15 @@ function migInv(){if(S.invMig)return;S.invMig=1;S.lanc=S.lanc||[];if(S.lanc.leng
     else if(['Tesouro Direto','CDB, LCI e LCA','Debêntures, CRI e CRA','Poupança','Previdência privada'].includes(x.t)&&+x.s)S.lanc.push({id:nid(),t:'rf',d:today(),n:x.n||x.t,v:+x.s,mod:'aa',tx:+x.r||0})}}
 const rfRate=l=>l.mod==='cdi'?(+l.tx||0)/100*(+S.cdi||0):(+l.tx||0);
 function rfNow(l){const days=Math.max(0,(Date.parse(today())-Date.parse(l.d||today()))/864e5);return (+l.v||0)*Math.pow(1+rfRate(l)/100,days/365)}
+/* Lançamentos de ação: op ausente = compra; op 'v' = venda (tira ações pelo preço médio, então o preço médio não muda);
+   op 'b' = desdobramento ou bonificação (entra quantidade com preço 0 ou custo atribuído, então o preço médio cai). Vendas e eventos vêm da importação da B3. */
+const lancOrd=L=>L.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')||((a.op==='v')-(b.op==='v')));
+function posAdd(a,l,fxr){const q=+l.q||0;
+  if(l.op==='v'){const r=a.q>0?Math.min(1,q/a.q):0;a.cost-=a.cost*r;a.costN-=a.costN*r;a.q=Math.max(0,a.q-q);if(a.q<1e-9){a.q=0;a.cost=0;a.costN=0}return}
+  const v=q*(+l.p||0);a.q+=q;a.costN+=v;a.cost+=a.us?v*fxr:v}
 function carteira(){const A={},RF=[],fx=fxNow();
   /* Ações dos EUA: preço em dólar; custo convertido pelo dólar do dia da compra (fx) e valor de hoje pelo dólar de hoje. */
-  for(const l of S.lanc||[]){if(l.t==='acao'){const tk=(l.tk||'').toUpperCase();if(!tk)continue;const k=qk(l),us=isUS(l),a=A[k]||(A[k]={k,tk,us,q:0,cost:0,costN:0});const v=(+l.q||0)*(+l.p||0);a.q+=+l.q||0;a.costN+=v;a.cost+=us?v*(BR?(+l.fx||fx):1):v}else RF.push({...l,now:rfNow(l)})}
+  for(const l of lancOrd(S.lanc||[])){if(l.t==='acao'){const tk=(l.tk||'').toUpperCase();if(!tk)continue;const k=qk(l),us=isUS(l),a=A[k]||(A[k]={k,tk,us,q:0,cost:0,costN:0});posAdd(a,l,BR?(+l.fx||fx):1)}else RF.push({...l,now:rfNow(l)})}
   const ac=Object.values(A).filter(a=>a.q>0).map(a=>{const Q=QC[a.k],has=!!(Q&&Q.p),val=has?a.q*Q.p*(a.us?fx:1):a.cost;return{...a,pm:a.costN/a.q,Q,val,g:val-a.cost,has}}).sort((x,y)=>y.val-x.val);
   const rv=ac.reduce((t,a)=>t+a.val,0),rvc=ac.reduce((t,a)=>t+a.cost,0),rf=RF.reduce((t,l)=>t+l.now,0),rfc=RF.reduce((t,l)=>t+(+l.v||0),0);
   return{ac,RF,rv,rvc,rf,rfc,tot:rv+rf,cost:rvc+rfc,g:{RF:rf,RV:rv}}}
@@ -1590,10 +1596,10 @@ function evoSeries(c){const L=(S.lanc||[]).filter(l=>l.d);if(!L.length)return[];
   const cur=thisMonth(),first=L.reduce((m,l)=>l.d<m?l.d:m,today()).slice(0,7),fx=fxNow(),out=[];
   for(let m=first;m<=cur;m=shiftM(m,1)){if(m===cur){out.push({m,cost:c.cost,val:c.tot,est:false});break}
     const D=mEnd(m),snap=(S.qh||{})[m]||{},pos={};let cost=0,val=0,est=false;
-    for(const l of L){if(l.d>D)continue;
+    for(const l of lancOrd(L)){if(l.d>D)continue;
       if(l.t==='rf'){cost+=+l.v||0;val+=rfAt(l,D)}
-      else if(l.tk){const k=qk(l),us=isUS(l),q=+l.q||0,cn=q*(+l.p||0),cl=us&&BR?cn*(+l.fx||fx):cn;cost+=cl;const a=pos[k]||(pos[k]={q:0,cost:0,us});a.q+=q;a.cost+=cl}}
-    for(const k in pos){const a=pos[k],p=snap[k],f=a.us&&BR?snap.fx:1;if(p!=null&&f){val+=a.q*p*f}else{val+=a.cost;if(a.q)est=true}}
+      else if(l.tk){const k=qk(l),us=isUS(l);posAdd(pos[k]||(pos[k]={q:0,cost:0,costN:0,us}),l,us&&BR?(+l.fx||fx):1)}}
+    for(const k in pos){const a=pos[k],p=snap[k],f=a.us&&BR?snap.fx:1;cost+=a.cost;if(p!=null&&f){val+=a.q*p*f}else{val+=a.cost;if(a.q)est=true}}
     out.push({m,cost,val,est})}
   return out}
 /* Rentabilidade mês a mês descontando os aportes (Dietz), encadeada: é a rentabilidade do dinheiro, não do quanto você colocou. */
@@ -1627,8 +1633,8 @@ function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d|
       <div class="rt"><div><small>${T('Últimos 3 meses')}</small><b class="${r3>=0?'gain':'loss'}">${ser.length>1?esc(pctS(r3)):'—'}</b><small>${ser.length>1?(g3>=0?'+':'−')+esc(brl2(Math.abs(g3))):''}</small>${spark(idx.map(v=>(v-1)*100),r3>=0?'up':'red')}</div>
         <div><small>${T('Desde o início')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b><small>${c.cost?tl`sobre ${esc(brl2(c.cost))} aplicados`:''}</small>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
-  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)});return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):t==='fii'?'FII / ETF':'Ação')}</span>`};
-  $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}</small></div><b>${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
+  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)});return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):t==='fii'?'FII / ETF':'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:'')};
+  $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${l.op==='b'&&!+l.p?tl`+${esc(fin(l.q))} ações`:`${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}`}</small></div><b>${l.op==='v'?'−':''}${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
     :`<div class="lrow"><div><span class="tg rf">Renda fixa</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
   const nat=a=>a.us&&BR?usd2:brl2,qs=a=>a.has?nat(a)(a.Q.p):((!BR&&!a.us)||(a.Q&&a.Q.err)?'—':'...');
   const wb=(v,k)=>`<span class="wbar" style="--k:var(--t-${k})"><i style="width:${Math.min(100,share(v)).toFixed(1)}%"></i></span>`;
@@ -1672,7 +1678,7 @@ function exportData(){
     dividas:cm().debts.map(d=>{const o=plan.order.find(x=>x.id===d.id);return[d.n,+d.s||0,+d.j||0,+d.p||0,!plan.stuck&&o&&o.done?addMonths(o.done):'Sem previsão']}),
     reserva:[['Meses de cobertura',+S.res.mes||0],['Custo essencial por mês',r.custo],['Meta da reserva',r.meta],['Já guardado',+S.res.guard||0],['Falta',r.falta],['Aporte mensal',+S.res.apo||0],['Progresso (%)',+(r.p*100).toFixed(1)]],
     inv:(()=>{const c=carteira();return[...c.ac.map(a=>[a.us&&BR?a.tk+' (US$)':a.tk,a.us&&BR?'Ações EUA':'Ações','Renda variável',r2(a.q),r2(a.pm),a.has?a.Q.p:'',r2(a.cost),r2(a.val)]),...c.RF.map(l=>[l.n,l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} ao ano`,'Renda fixa','','','',r2(+l.v||0),r2(l.now)])]})(),
-    compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),isUS(l)&&BR?'Ação EUA':'Ação',isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
+    compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),(isUS(l)&&BR?'Ação EUA':'Ação')+(l.op==='v'?' · '+T('Venda'):l.op==='b'?' · '+T('Desdobro ou bonificação'):''),isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
     metas:out.map(({g,p,n,falta,m})=>[g.n,+g.alvo||0,+g.guard||0,falta,g.prazo?g.prazo.split('-').reverse().join('/'):'',+(p*100).toFixed(1),g.alvo&&falta>0&&n>0?Math.round(m):0])
   };
 }
@@ -2016,7 +2022,7 @@ $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
   clearTimeout(pushT);ready=false;await sb.auth.signOut({scope:'local'});location.reload()};
 
 /* Ponte para importar.js (importar extrato do banco). */
-window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load};
+window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
 /* ---------- tour de boas-vindas (só no primeiro acesso; dá para rever pelo menu do perfil) ---------- */
 const TOUR=[
   {k:'Boas-vindas',t:'Comece pelo Orçamento',p:'Aqui você lança quanto ganha no mês e vê quanto pode ir para cada parte: contas fixas, metas, prazeres e as outras.',el:()=>$('.top nav a[href="#orcamento"]')},
@@ -2138,5 +2144,6 @@ initAuth();
 }
 </script>
 <script src="importar.js" defer></script>
+<script src="importar-b3.js" defer></script>
 </body>
 </html>

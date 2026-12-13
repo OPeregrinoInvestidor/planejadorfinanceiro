@@ -20,6 +20,18 @@ A estrutura do plano Grátis e do Peregrino+ (por módulo, com pagamento pelo Me
 
 `importar.js` lê extratos em OFX, CSV, TXT ou Excel (Nubank, Inter, Itaú, BB, Bradesco, Caixa, BTG e outros) direto no navegador: o arquivo nunca é enviado a servidor nenhum. A pessoa revisa os gastos, ajusta categorias e só então eles entram no registro de gastos, como se tivessem sido anotados à mão. Entradas ficam de fora, pagamentos de fatura e o que já foi importado aparecem desmarcados, e as categorias escolhidas são lembradas na próxima importação. O script conversa com a página pelo objeto `window.PI`, definido no fim do script principal de `index.html`.
 
+## Importar planilha da B3
+
+`importar-b3.js` coloca o botão **Importar planilha da B3** em Investimentos > Lançamentos (só no Brasil). A pessoa baixa o Excel na Área do Investidor (investidor.b3.com.br) e escolhe o arquivo; ele é lido só no navegador. Funciona com três extratos:
+
+- **Movimentação** (o recomendado): compras e vendas vêm como "Transferência - Liquidação" (Crédito = compra, Débito = venda, na data da liquidação). Desdobramentos e bonificações entram como ações a mais (preço 0 ou custo informado), o que baixa o preço médio. Dividendos, JCP e rendimentos são somados e mostrados, mas não viram lançamento. Grupamento, incorporação e afins aparecem num aviso para ajuste manual. Tesouro e CDB ficam de fora (a B3 não informa a taxa).
+- **Negociação**: compras e vendas pela data do negócio; opções, termo e futuro ficam de fora. Se vier junto com a Movimentação, as liquidações da Movimentação são ignoradas para não duplicar.
+- **Posição**: o que a pessoa tem hoje, pelo preço de fechamento; ela pode digitar o preço médio na conferência.
+
+O código fracionário (PETR4F) vira PETR4. Cada lançamento importado guarda uma chave (`imp`), então importar de novo não duplica; compras e vendas que batem com algo já lançado à mão (mesma ação, quantidade e preço, até 5 dias de diferença) aparecem desmarcadas.
+
+Vendas e desdobramentos ficam em `S.lanc` com `op: 'v'` e `op: 'b'`. A carteira processa os lançamentos em ordem de data: a venda tira ações pelo preço médio (o preço médio não muda) e o desdobramento soma ações.
+
 ## Configuração do Supabase
 
 Rode `supabase/schema.sql` uma vez no SQL Editor do Supabase. Ele cria a tabela, as regras de acesso e a função de excluir conta.
