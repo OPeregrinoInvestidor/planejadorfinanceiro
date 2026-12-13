@@ -1,6 +1,6 @@
 // O Peregrino Investidor: recebe os avisos do Mercado Pago sobre assinaturas e pagamentos e atualiza a tabela "assinaturas".
 // Se um pagamento for devolvido ou contestado, a assinatura é cancelada e o Peregrino+ sai na hora.
-// PREPARADA, MAS NÃO PUBLICADA: veja COBRANCA.md. Publique com "Verify JWT" desligado (quem chama é o Mercado Pago, não um usuário).
+// Publique com "Verify JWT" desligado (quem chama é o Mercado Pago, não um usuário).
 // Segurança: o aviso só diz "a assinatura X mudou". A função busca a assinatura X direto no Mercado Pago com a chave secreta,
 // então um aviso falso não consegue liberar o Peregrino+ para ninguém. Se MP_WEBHOOK_SECRET existir, a assinatura do aviso também é conferida.
 // ---------- Mercado Pago e tabela "assinaturas" (igual nas duas funções) ----------
@@ -23,6 +23,20 @@ async function mp(path: string, init: RequestInit = {}) {
 
 // Lê a assinatura direto no Mercado Pago (nunca confia no que chegou no aviso) e grava o resultado.
 // Status do Mercado Pago: pending (sem cartão ainda), authorized (ativa), paused, cancelled.
+// Pagamento devolvido (reembolso feito no Mercado Pago) ou contestado no cartão.
+const DEVOLVIDO = ["refunded", "charged_back"];
+
+// O pagamento mais recente da assinatura, lido direto no Mercado Pago: id, status, valor e data.
+async function ultimoPagamento(preapprovalId: string) {
+  const r = await mp(`/authorized_payments/search?preapproval_id=${encodeURIComponent(preapprovalId)}&limit=50`).catch(() => ({ results: [] }));
+  const pagos = (r.results ?? []).filter((x: { payment?: { id?: number } }) => x.payment?.id)
+    .sort((x: { date_created?: string }, y: { date_created?: string }) => String(y.date_created ?? "").localeCompare(String(x.date_created ?? "")));
+  if (!pagos.length) return null;
+  const p = await mp(`/v1/payments/${pagos[0].payment.id}`).catch(() => null);
+  if (!p) return null;
+  return { id: String(p.id), status: String(p.status), valor: Number(p.transaction_amount ?? 0), data: String(p.date_approved ?? p.date_created ?? "") };
+}
+
 async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
   const uid = a.external_reference;
@@ -30,17 +44,26 @@ async function sincronizar(preapprovalId: string) {
   const { data: antes } = await db.from("assinaturas").select("*").eq("user_id", uid).maybeSingle();
   // Só a assinatura atual manda na linha. Outra só a substitui quando fica ativa (por exemplo, na troca do mensal para o anual).
   if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") return null;
+  // Se o último pagamento foi devolvido ou contestado, a assinatura é cancelada e o Peregrino+ pago acaba na hora.
+  const ult = await ultimoPagamento(a.id);
+  const devolvido = !!ult && DEVOLVIDO.includes(ult.status);
+  if (devolvido && (a.status === "authorized" || a.status === "paused")) {
+    await mp(`/preapproval/${a.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
+    a.status = "cancelled";
+  }
   const proximo = a.next_payment_date ? new Date(a.next_payment_date) : null;
-  let validoAte: string | null = antes?.valido_ate ?? null;
+  let validoAte: string | null = antes?.assinatura_id === a.id ? antes?.valido_ate ?? null : null;
   if (a.status === "authorized" && proximo) {
     // Dá 3 dias de folga para a cobrança da renovação cair.
     validoAte = new Date(proximo.getTime() + 3 * 864e5).toISOString();
   }
+  if (devolvido && (!validoAte || new Date(validoAte) > new Date())) validoAte = new Date().toISOString();
   const resumo = a.summarized ?? {};
   const linha: Record<string, unknown> = {
     user_id: uid,
     plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? "plus" : "gratis",
-    status: a.status,
+    // "refunded" quando o pagamento foi devolvido; senão, o mesmo status do Mercado Pago.
+    status: devolvido ? "refunded" : a.status,
     periodo: a.auto_recurring?.frequency === 12 ? "ano" : "mes",
     valido_ate: validoAte,
     provedor: "mercadopago",
@@ -51,7 +74,7 @@ async function sincronizar(preapprovalId: string) {
   // Colunas novas (rode supabase/assinaturas.sql de novo para criá-las). Se ainda não existirem, grava sem elas.
   const extra = {
     valor: a.auto_recurring?.transaction_amount ?? null,
-    ultimo_pagamento: resumo.last_charged_date ?? (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
+    ultimo_pagamento: ult?.data || resumo.last_charged_date || (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
     proxima_cobranca: a.status === "authorized" ? a.next_payment_date ?? null : null,
   };
   let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
@@ -70,21 +93,10 @@ async function sincronizar(preapprovalId: string) {
 }
 // ---------- fim da parte comum ----------
 
-// Pagamento devolvido (reembolso feito no Mercado Pago) ou contestado no cartão: cancela a assinatura e tira o Peregrino+ na hora.
-const DEVOLVIDO = ["refunded", "charged_back"];
+// Pagamento devolvido ou contestado: cancela a assinatura e tira o Peregrino+ pago na hora (o sincronizar faz isso ao ver a devolução).
 async function cancelarPorDevolucao(preapprovalId: string) {
-  const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
-  if (a.status === "authorized" || a.status === "paused" || a.status === "pending") {
-    await mp(`/preapproval/${a.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
-  }
-  const linha = await sincronizar(a.id);
-  if (!linha) return;
-  const agora = new Date().toISOString();
-  const { error } = await db.from("assinaturas")
-    .update({ plano: "gratis", status: "cancelled", valido_ate: agora, atualizado: agora })
-    .eq("user_id", linha.user_id).eq("assinatura_id", a.id);
-  if (error) throw error;
-  console.log(`Assinatura ${a.id} cancelada porque o pagamento foi devolvido.`);
+  const linha = await sincronizar(preapprovalId);
+  if (linha) console.log(`Assinatura ${preapprovalId} conferida depois de um pagamento devolvido: ${linha.status}.`);
 }
 
 async function assinaturaValida(req: Request, dataId: string) {
