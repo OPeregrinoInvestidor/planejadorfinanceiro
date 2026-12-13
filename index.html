@@ -426,15 +426,18 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 @media(max-width:600px){body:has([data-page=gastos].show) .fb-btn{display:none}}
 /* ---------- conteúdo dentro do app ---------- */
 [data-page=conteudo] .wrap{max-width:980px}
-.ct-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--pine),#fff 22%),var(--pine) 70%);color:#fff;text-decoration:none;min-height:260px;position:relative}
-.ct-hero .tx{padding:clamp(18px,3vw,32px);display:grid;align-content:end;gap:10px;position:relative;z-index:1}
-.ct-hero .tx small{color:var(--on2);font-weight:600}
-.ct-hero .tx b{font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:800}
-.ct-hero .pl{width:56px;height:56px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.ct-hero .pl::before{content:'';border-left:18px solid var(--sunink);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
-.ct-hero:hover .pl{transform:scale(1.06)}
-.ct-hero .ph{position:relative;min-height:220px}
-.ct-hero .ph svg,.ct-hero .ph img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
+.ct-hero{max-width:780px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,32px);align-items:center;border-radius:20px;background:light-dark(#eceeef,#1a2321);padding:clamp(16px,3vw,28px);position:relative;overflow:hidden}
+.ct-hero .tx{display:grid;gap:10px;align-content:center;position:relative;z-index:1;padding-bottom:clamp(70px,10vw,110px)}
+.ct-hero .tx small{color:var(--mut);font-weight:700;display:flex;align-items:center;gap:8px}
+.ct-hero .tx small::before{content:'';width:10px;height:10px;border-radius:50%;background:#e1306c;box-shadow:0 0 0 4px color-mix(in srgb,#e1306c 25%,transparent)}
+.ct-hero .tx b{font-size:clamp(24px,3.4vw,36px);line-height:1.1;font-weight:800;max-width:14ch}
+.ct-hero .tx a{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--pine2);color:#fff;font-weight:700;text-decoration:none}
+.ct-hero .mt{position:absolute;left:0;bottom:0;width:min(100%,300px);height:auto;pointer-events:none}
+.ct-hero .vd{width:min(100%,340px);justify-self:end;padding:4px;border-radius:22px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);position:relative;z-index:1}
+.ct-hero .vd>*{display:block;width:100%;border:0;border-radius:18px;background:var(--bg)}
+.ct-hero .vd iframe{height:min(600px,150vw)}
+.ct-hero .vd video{aspect-ratio:9/16;object-fit:cover;background:#000}
+@media(max-width:700px){.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-hero .tx{padding-bottom:0;padding-right:96px}.ct-hero .mt{left:auto;right:-6px;top:10px;bottom:auto;width:120px}.ct-hero .vd{justify-self:center}}
 .ct-sec{margin-top:clamp(28px,4vw,44px)}
 .ct-sec>h3{font-size:24px;margin-bottom:6px}
 .trilha{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--pine),#fff 30%));aspect-ratio:16/8;margin-top:12px}
@@ -458,26 +461,32 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 .ct-chips button{min-height:40px;border-radius:99px;padding:0 16px;border:2px solid var(--line);background:var(--bg)}
 .ct-chips button[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
 .ct-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
-.ct-card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;background:var(--card);border-radius:16px;padding:10px;border:1px solid transparent}
+.ct-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;background:var(--card);border-radius:16px;padding:10px;border:1px solid transparent}
 .ct-card:hover{border-color:var(--pine2)}
-.ct-card .th{height:72px;border-radius:12px;display:grid;place-items:center;color:#fff}
-.ct-card .th svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2}
+.ct-card .th{height:84px;border-radius:12px;display:grid;place-items:center;color:#fff;overflow:hidden}
+.ct-card .th svg{width:64px;height:64px}
+.ct-card .th.v svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2}
 .ct-card b{display:block;line-height:1.25}
 .ct-card small{color:var(--mut);font-size:13px}
 .ct-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:6px;background:var(--sun);color:var(--sunink)}
 .ct-tag.lido{background:var(--line);color:var(--mut)}
-.reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.reels a{flex:none;width:min(42vw,170px);aspect-ratio:9/15;border-radius:16px;scroll-snap-align:start;text-decoration:none;color:#fff;display:grid;align-content:end;padding:12px;font-weight:700;line-height:1.2;position:relative;overflow:hidden}
-.reels a::before{content:'';position:absolute;left:50%;top:38%;translate:-50% -50%;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.25)}
-.reels a span{position:relative}
+.ct-sec .hd{display:flex;align-items:end;gap:8px}.ct-sec .hd h3{font-size:24px;margin:0 auto 6px 0}
+.ct-sec .hd button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:20px;line-height:1}
+.reels{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
+.reels>*{flex:none;scroll-snap-align:start}
+.reels .rl{width:min(78vw,300px);padding:3px;border-radius:20px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
+.reels .rl iframe{display:block;width:100%;height:540px;border:0;border-radius:17px;background:var(--bg)}
+.reels a.mais{width:min(60vw,200px);min-height:260px;border-radius:20px;text-decoration:none;color:#fff;display:grid;align-content:end;gap:6px;padding:16px;font-weight:700;line-height:1.2;background:linear-gradient(180deg,#f58529,#dd2a7b 55%,#8134af)}
+.reels a.mais.yt{background:linear-gradient(180deg,#ff5a4f,#a3120c)}
+.reels a.mais svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;margin-bottom:auto}
+.reels a.mais small{font-weight:500;opacity:.9}
 .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:clamp(14px,2.4vw,24px);align-items:center;background:var(--card);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
 .quem .ft{width:120px;height:120px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--pine),#fff 18%))}
-.quem .ft img,.quem .ft svg{width:100%;height:100%;object-fit:cover;display:block}
+.quem .ft{background:#12453f}.quem .ft img,.quem .ft svg{width:100%;height:100%;object-fit:cover;display:block}
 .quem p{color:var(--mut);margin-top:6px;max-width:60ch}
 .quem .seg{margin-top:12px}
 .quem .seg a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;text-decoration:none;color:#fff}
-@media(max-width:520px){.quem{grid-template-columns:minmax(0,1fr);justify-items:start}.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-hero .ph{min-height:200px;order:-1}}
-@media(max-width:700px){.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-hero .ph{order:-1;min-height:210px}}
+@media(max-width:520px){.quem{grid-template-columns:minmax(0,1fr);justify-items:start}}
 .lat{display:none}
 @media(min-width:1280px){body:has([data-page=conteudo].show) .lat{display:grid}}
 .lat{--m:calc((100vw - 980px)/2);--w:min(260px,calc(var(--m) - 40px));position:fixed;top:110px;bottom:24px;width:var(--w);z-index:1;align-content:center;justify-items:center;gap:10px;pointer-events:none}
@@ -877,11 +886,11 @@ body.locked .lat{display:none!important}
 </div></section>
 <!-- CONTEÚDO (dentro do app). Fotos, vídeo em destaque e Reels ficam em PEREG, no script. -->
 <section data-page="conteudo" class="band"><div class="wrap">
-  <a class="ct-hero" id="ctHero" target="_blank" rel="noopener"><div class="tx"><span class="pl" aria-hidden="true"></span><small id="ctHs"></small><b id="ctHt"></b></div><div class="ph" id="ctHf"></div></a>
+  <div class="ct-hero" id="ctHero"><svg class="mt" viewBox="0 0 300 120" aria-hidden="true"><circle cx="232" cy="34" r="16" fill="#ffb000"/><path d="M0 120 L70 52 L108 86 L160 26 L250 120Z" fill="#12453f" opacity=".85"/><path d="M160 26 L182 52 L172 56 L160 42 L150 54 L141 48Z" fill="#fff"/><path d="M150 120 L215 70 L300 120Z" fill="#2f6f66" opacity=".8"/></svg><div class="tx"><small id="ctHs"></small><b id="ctHt"></b><a id="ctHl" target="_blank" rel="noopener">Abrir no Instagram</a></div><div class="vd" id="ctHv"></div></div>
   <div class="ct-sec"><h3 id="ctTt">Sua trilha</h3><p class="note" style="margin:0">Seis etapas, da organização do mês até a liberdade financeira. Cada uma tem leitura e uma tarefa no app. Toque numa etapa para ver o que tem nela.</p>
     <div class="trilha" id="ctTr"></div><div class="etp" id="ctEt" aria-live="polite"></div></div>
   <div class="ct-sec"><h3>Tudo do Peregrino</h3><div class="ct-chips" id="ctCh" role="group" aria-label="Filtrar por tema"></div><div class="ct-list" id="ctLs"></div></div>
-  <div class="ct-sec"><h3>Reels</h3><div class="reels" id="ctRl"></div></div>
+  <div class="ct-sec"><div class="hd"><h3>Reels</h3><button type="button" data-rl="-1" aria-label="Reels anteriores">‹</button><button type="button" data-rl="1" aria-label="Próximos Reels">›</button></div><div class="reels" id="ctRl"></div></div>
   <div class="ct-sec quem" id="ctQm"></div>
 </div></section>
 </main>
@@ -2094,7 +2103,9 @@ const PEREG={
   fotos:{esq:'',dir:'',rosto:'',capa:''},
   legendas:{esq:'Um passo de cada vez.',dir:'O Peregrino Investidor'},
   bio:'Conteúdo em linguagem simples sobre organizar o dinheiro, sair das dívidas, montar a reserva e começar a investir. Tudo conversa com o planejador.',
-  destaque:{t:'Assista ao vídeo em destaque do Peregrino',sub:'Vídeo no Instagram',url:'https://www.instagram.com/reel/Dghp5JaPm9i/'},
+  // destaque: o Reel aparece tocando dentro da página. Se um dia tiver o arquivo do vídeo (.mp4), ponha em mp4 e ele roda sozinho, sem som, em loop.
+  destaque:{t:'Assista ao vídeo do Peregrino em destaque',sub:'Vídeo em destaque no Instagram',url:'https://www.instagram.com/reel/Dghp5JaPm9i/',mp4:''},
+  // reels: cada link vira um Reel que dá para assistir aqui mesmo, passando para o lado.
   reels:[], // ex.: {t:'3 erros no cartão de crédito',url:'https://www.instagram.com/reel/CODIGO/'}
   insta:'https://www.instagram.com/operegrinoinvestidor/',yt:'https://www.youtube.com/@operegrinoinvestidor',
   artigos:[
@@ -2105,6 +2116,12 @@ const PEREG={
 };
 const TEMAC={'Orçamento':'#2f8fc0','Dívidas':'#c05a2a','Reserva':'#1d8a6e','Investimentos':'#5a63c9','Metas':'#b08a12','Vídeos':'#b03a7a'};
 const ICO_ART='<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',ICO_VID='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg>',ICO_OK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',ICO_GO='<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+const ILU={
+  'Orçamento':'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="52" rx="6" fill="#1f3f57"/><rect x="19" y="11" width="26" height="11" rx="2" fill="#b9f3d6"/><text x="42" y="20" font-size="8" font-weight="700" text-anchor="end" fill="#1f3f57" font-family="sans-serif">1.250</text><g fill="#dbe7ef"><rect x="19" y="27" width="7" height="6" rx="1.5"/><rect x="28.5" y="27" width="7" height="6" rx="1.5"/><rect x="19" y="36" width="7" height="6" rx="1.5"/><rect x="28.5" y="36" width="7" height="6" rx="1.5"/><rect x="19" y="45" width="7" height="6" rx="1.5"/><rect x="28.5" y="45" width="7" height="6" rx="1.5"/></g><rect x="38" y="27" width="7" height="6" rx="1.5" fill="#ffb000"/><rect x="38" y="36" width="7" height="15" rx="1.5" fill="#ff7a45"/></svg>',
+  'Dívidas':'<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 20 32)"><path d="M4 20h26l-4 6 5 5-4 6 3 7H4a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3z" fill="#c05a2a"/><rect x="1" y="25" width="27" height="5" fill="#5b230d"/><rect x="6" y="34" width="8" height="6" rx="1.5" fill="#ffd27a"/></g><g transform="rotate(16 44 32)"><path d="M36 20h24a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H39l-3-7 4-6-5-5z" fill="#e0703a"/><rect x="36" y="25" width="27" height="5" fill="#5b230d"/></g><g stroke="#ffb000" stroke-width="2.4" stroke-linecap="round"><path d="M32 8v6M24 11l3 4M40 11l-3 4M32 56v-5M25 53l3-3M39 53l-3-3"/></g></svg>',
+  'Reserva':'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="34" cy="9" r="6" fill="#ffb000" stroke="#c98a00" stroke-width="1.5"/><path d="M31.5 9h5" stroke="#c98a00" stroke-width="1.6"/><ellipse cx="32" cy="38" rx="22" ry="16" fill="#f59ab5"/><path d="M14 30l-4-9 10 4z" fill="#e5799a"/><ellipse cx="52" cy="38" rx="6" ry="5" fill="#e5799a"/><circle cx="50.5" cy="37" r="1.2" fill="#8a2c4a"/><circle cx="53.5" cy="37" r="1.2" fill="#8a2c4a"/><circle cx="42" cy="31" r="2" fill="#3a1220"/><rect x="26" y="22" width="12" height="3" rx="1.5" fill="#8a2c4a"/><rect x="18" y="50" width="6" height="8" rx="2" fill="#e5799a"/><rect x="38" y="50" width="6" height="8" rx="2" fill="#e5799a"/><path d="M10 38c-4 0-5 4-2 5" stroke="#e5799a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  'Investimentos':'<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#b9c2ff"><rect x="12" y="26" width="7" height="14" rx="1.5"/><rect x="22" y="20" width="7" height="20" rx="1.5"/><rect x="32" y="13" width="7" height="27" rx="1.5"/></g><path d="M8 30l12-8 9 5 18-17" stroke="#ffb000" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 9h9v9" stroke="#ffb000" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="34" width="46" height="24" rx="5" fill="#3b3f9e"/><path d="M6 39h40a6 6 0 0 1 6 6" stroke="#2b2e7a" stroke-width="2" fill="none"/><rect x="40" y="42" width="18" height="10" rx="3" fill="#5a63c9"/><circle cx="46" cy="47" r="2.2" fill="#ffd27a"/></svg>'};
+const ILU_BG={'Orçamento':'#d8eef9','Dívidas':'#fbe1d3','Reserva':'#fde3ec','Investimentos':'#e3e5ff'};
 const lidos=()=>S.perfil?.lidos||{};
 function trilha(){const r=reserve(),c=cm();return[
   {t:'Organize o mês',d:'Saiba quanto entra e para onde vai cada real.',art:['como-dividir-o-orcamento'],tk:'Lance suas receitas no Orçamento',h:'orcamento',ok:sum(c.inc)>0},
@@ -2114,12 +2131,14 @@ function trilha(){const r=reserve(),c=cm();return[
   {t:'Seus sonhos com data',d:'Viagem, casa, carro: cada meta com valor e prazo.',art:[],tk:'Crie sua primeira meta',h:'metas',ok:S.goals.length>0},
   {t:'Liberdade financeira',d:'Aporte todo mês e acompanhe a carteira crescer.',art:[],tk:'Anote um aporte em Liberdade financeira no chat de gastos',h:'gastos',ok:S.log.some(x=>x.c==='Liberdade financeira')}
 ].map((e,i)=>({...e,i}))}
+const igEmbed=u=>{const m=/instagram\.com\/(?:reel|p)\/([\w-]+)/.exec(u||'');return m?`https://www.instagram.com/reel/${m[1]}/embed/`:u};
 const pergFoto=(src,alt)=>src?`<img src="${esc(src)}" alt="${esc(alt||'')}">`:`<svg viewBox="-34 -76 68 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-40 4 L-12 -30 L0 -20 L14 -38 L40 4Z" fill="color-mix(in srgb,var(--pine),#fff 35%)" opacity=".5"/>${avatarSVG(S.perfil&&S.perfil.av)}</svg>`;
 let ctSel=null,ctFil='Tudo';
 function renderConteudo(){
   const P=PEREG,L=lidos(),tr=trilha(),nx=tr.find(e=>!e.ok);
-  const h=$('#ctHero');h.href=P.destaque.url;$('#ctHs').textContent=P.destaque.sub;$('#ctHt').textContent=P.destaque.t;
-  $('#ctHf').innerHTML=P.fotos.capa?pergFoto(P.fotos.capa,''):`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="330" cy="60" r="30" fill="#ffb000"/><path d="M0 260 L0 170 L90 110 L150 150 L240 60 L400 150 L400 260Z" fill="#0b2b27" opacity=".45"/><path d="M240 60 L275 100 L258 106 L240 86 L226 100 L214 92Z" fill="#fff" opacity=".85"/><g transform="translate(250 250) scale(2.6)">${avatarSVG(S.perfil&&S.perfil.av)}</g></svg>`;
+  $('#ctHs').textContent=P.destaque.sub;$('#ctHt').textContent=P.destaque.t;$('#ctHl').href=P.destaque.url;
+  const hv=$('#ctHv'),src=P.destaque.mp4||igEmbed(P.destaque.url);
+  if(hv.dataset.src!==src){hv.dataset.src=src;hv.innerHTML=P.destaque.mp4?`<video src="${esc(src)}" autoplay muted loop playsinline controls aria-label="${esc(P.destaque.t)}"></video>`:`<iframe src="${esc(src)}" title="${esc(P.destaque.t)}" loading="lazy" allowfullscreen scrolling="no"></iframe>`}
   $('#ctTt').textContent=nx?`Sua trilha: etapa ${nx.i+1} de ${tr.length}`:'Trilha completa';
   if(ctSel==null||ctSel>=tr.length)ctSel=nx?nx.i:tr.length-1;
   const PT=[[24,88],[66,74],[30,59],[68,44],[34,28],[66,12]];
@@ -2135,13 +2154,15 @@ function renderConteudo(){
   $('#ctCh').innerHTML=temas.map(t=>`<button data-tm="${esc(t)}" aria-pressed="${t===ctFil}">${esc(t)}</button>`).join('');
   const hoje=Date.parse(today()),novo=d=>d&&hoje-Date.parse(d)<30*864e5;
   const its=[...P.artigos.map(a=>({...a,k:'art',url:`conteudo/${a.id}.html`})),{k:'vid',t:P.destaque.t,tema:'Vídeos',url:P.destaque.url,sub:P.destaque.sub},...P.reels.map(r=>({k:'vid',t:r.t,tema:'Vídeos',url:r.url,sub:'Reel no Instagram'}))].filter(x=>ctFil==='Tudo'||x.tema===ctFil);
-  $('#ctLs').innerHTML=its.map(x=>`<a class="ct-card" href="${esc(x.url)}"${x.k==='art'?` data-art="${esc(x.id)}"`:' target="_blank" rel="noopener"'}><span class="th" style="background:linear-gradient(135deg,${TEMAC[x.tema]||'#12453f'},var(--pine))">${x.k==='art'?ICO_ART:ICO_VID}</span><span>${x.k==='art'&&L[x.id]?'<span class="ct-tag lido">Lido</span>':novo(x.data)?'<span class="ct-tag">Novo</span>':''}<b>${esc(x.t)}</b><small>${x.k==='art'?`${esc(x.tema)} · ${x.min} min de leitura`:esc(x.sub)}</small></span></a>`).join('');
-  const RC=['linear-gradient(180deg,#ff9f3a,#b03a7a)','linear-gradient(180deg,#6e8ff5,#12453f)','linear-gradient(180deg,#4de3b0,#0f3a57)','linear-gradient(180deg,#f2c14e,#7a4b24)'];
-  $('#ctRl').innerHTML=(P.reels.length?P.reels:[{t:'Veja todos os Reels no Instagram',url:P.insta}]).map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="background:${RC[i%RC.length]}"><span>${esc(r.t)}</span></a>`).join('');
-  $('#ctQm').innerHTML=`<div class="ft">${pergFoto(P.fotos.rosto,'Foto do Peregrino')}</div><div><h3>Quem é o Peregrino</h3><p>${esc(P.bio)}</p><div class="seg"><a href="${esc(P.insta)}" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af)">Instagram</a><a href="${esc(P.yt)}" target="_blank" rel="noopener" style="background:#e62117">YouTube</a></div></div>`;
+  $('#ctLs').innerHTML=its.map(x=>`<a class="ct-card" href="${esc(x.url)}"${x.k==='art'?` data-art="${esc(x.id)}"`:' target="_blank" rel="noopener"'}><span class="th${x.k==='art'&&ILU[x.tema]?'':' v'}" style="background:${x.k==='art'&&ILU[x.tema]?ILU_BG[x.tema]:x.k==='vid'?'linear-gradient(45deg,#f58529,#dd2a7b,#8134af)':`linear-gradient(135deg,${TEMAC[x.tema]||'#12453f'},var(--pine))`}">${x.k==='art'&&ILU[x.tema]?ILU[x.tema]:x.k==='art'?ICO_ART:ICO_VID}</span><span>${x.k==='art'&&L[x.id]?'<span class="ct-tag lido">Lido</span>':novo(x.data)?'<span class="ct-tag">Novo</span>':''}<b>${esc(x.t)}</b><small>${x.k==='art'?`${esc(x.tema)} · ${x.min} min de leitura`:esc(x.sub)}</small></span></a>`).join('');
+  const MAIS=`<a class="mais" href="${esc(P.insta)}" target="_blank" rel="noopener">${ICO_VID}Ver todos os Reels<small>no Instagram do Peregrino</small></a><a class="mais yt" href="${esc(P.yt)}" target="_blank" rel="noopener">${ICO_VID}Vídeos longos<small>no YouTube do Peregrino</small></a>`;
+  const rl=$('#ctRl'),rk=P.reels.map(r=>r.url).join();
+  if(rl.dataset.k!==rk||!rl.innerHTML){rl.dataset.k=rk;rl.innerHTML=P.reels.map(r=>`<div class="rl"><iframe src="${esc(igEmbed(r.url))}" title="${esc(r.t||'Reel do Peregrino')}" loading="lazy" allowfullscreen scrolling="no"></iframe></div>`).join('')+MAIS}
+  $('#ctQm').innerHTML=`<div class="ft">${P.fotos.rosto?pergFoto(P.fotos.rosto,'Foto do Peregrino'):'<img src="icons/icon.svg" alt="">'}</div><div><h3>Quem é o Peregrino</h3><p>${esc(P.bio)}</p><div class="seg"><a href="${esc(P.insta)}" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af)">Instagram</a><a href="${esc(P.yt)}" target="_blank" rel="noopener" style="background:#e62117">YouTube</a></div></div>`;
   $('#latE').innerHTML=pergFoto(P.fotos.esq,'');$('#latD').innerHTML=pergFoto(P.fotos.dir,'');
   $('#latD').style.transform=P.fotos.dir?'':'scaleX(-1)';
   $('#latEt').textContent=P.legendas.esq;$('#latDt').textContent=P.legendas.dir}
+$('[data-rl="-1"]').parentNode.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const r=$('#ctRl');r.scrollBy({left:+b.dataset.rl*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('#ctTr').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;ctSel=+b.dataset.et;renderConteudo();$('#ctEt').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('#ctCh').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;ctFil=b.dataset.tm;renderConteudo()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-art]');if(!a||!S.perfil)return;S.perfil.lidos={...lidos(),[a.dataset.art]:today()};save()});
