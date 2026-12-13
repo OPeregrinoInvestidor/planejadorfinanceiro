@@ -24,16 +24,17 @@ async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
   const uid = a.external_reference;
   if (!uid || !/^[0-9a-f-]{36}$/.test(uid)) return null;
-  const { data: antes } = await db.from("assinaturas").select("valido_ate,assinatura_id").eq("user_id", uid).maybeSingle();
-  // Uma assinatura nova que ainda não foi paga não apaga outra que está ativa.
-  if (a.status === "pending" && antes?.assinatura_id && antes.assinatura_id !== a.id) return null;
+  const { data: antes } = await db.from("assinaturas").select("*").eq("user_id", uid).maybeSingle();
+  // Só a assinatura atual manda na linha. Outra só a substitui quando fica ativa (por exemplo, na troca do mensal para o anual).
+  if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") return null;
   const proximo = a.next_payment_date ? new Date(a.next_payment_date) : null;
   let validoAte: string | null = antes?.valido_ate ?? null;
   if (a.status === "authorized" && proximo) {
     // Dá 3 dias de folga para a cobrança da renovação cair.
     validoAte = new Date(proximo.getTime() + 3 * 864e5).toISOString();
   }
-  const linha = {
+  const resumo = a.summarized ?? {};
+  const linha: Record<string, unknown> = {
     user_id: uid,
     plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? "plus" : "gratis",
     status: a.status,
@@ -44,8 +45,24 @@ async function sincronizar(preapprovalId: string) {
     assinatura_id: a.id,
     atualizado: new Date().toISOString(),
   };
-  const { error } = await db.from("assinaturas").upsert(linha);
+  // Colunas novas (rode supabase/assinaturas.sql de novo para criá-las). Se ainda não existirem, grava sem elas.
+  const extra = {
+    valor: a.auto_recurring?.transaction_amount ?? null,
+    ultimo_pagamento: resumo.last_charged_date ?? (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
+    proxima_cobranca: a.status === "authorized" ? a.next_payment_date ?? null : null,
+  };
+  let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
+  if (error) ({ error } = await db.from("assinaturas").upsert(linha));
   if (error) throw error;
+  // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa (troca de plano).
+  if (a.status === "authorized") {
+    const busca = await mp(`/preapproval/search?external_reference=${uid}&limit=20`).catch(() => ({ results: [] }));
+    for (const o of busca.results ?? []) {
+      if (o.id !== a.id && (o.status === "authorized" || o.status === "paused")) {
+        await mp(`/preapproval/${o.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) }).catch(() => {});
+      }
+    }
+  }
   return linha;
 }
 // ---------- fim da parte comum ----------
@@ -54,6 +71,15 @@ async function sincronizar(preapprovalId: string) {
 const PRECOS = { mes: 14.9, ano: 119 };
 // Para um teste com dinheiro de verdade: crie o segredo PRECO_TESTE (por exemplo 2) e toda assinatura nova sai por esse valor. Apague o segredo depois.
 const PRECO_TESTE = Number(Deno.env.get("PRECO_TESTE") ?? "") || 0;
+// Mês grátis: igual a TESTE_DIAS e INICIO_COBRANCA em index.html. Quem assina durante o teste só paga a partir do fim dele.
+const TESTE_DIAS = 30;
+const INICIO_COBRANCA = "2026-12-12T00:00:00-03:00";
+function fimTeste(criado: string) {
+  let ini = new Date(criado);
+  const c = new Date(INICIO_COBRANCA);
+  if (c > ini) ini = c;
+  return new Date(ini.getTime() + TESTE_DIAS * 864e5);
+}
 const SITE = Deno.env.get("SITE_URL") ?? "https://operegrinoinvestidor.github.io/planejadorfinanceiro/";
 
 const cors = {
@@ -74,6 +100,15 @@ Deno.serve(async (req) => {
   try {
     if (acao === "assinar") {
       const p = periodo === "mes" ? "mes" : "ano";
+      // Quem já assina: não deixa assinar o mesmo período de novo. Na troca do mensal para o anual,
+      // o anual só começa a cobrar no dia da próxima cobrança do mensal, e o mensal é cancelado quando o anual fica ativo.
+      const atuais = await mp(`/preapproval/search?external_reference=${user.id}&limit=20`).catch(() => ({ results: [] }));
+      const ativa = (atuais.results ?? []).find((x: { status: string }) => x.status === "authorized");
+      if (ativa && (ativa.auto_recurring?.frequency === 12 ? "ano" : "mes") === p) return resp({ erro: "Você já assina este plano." }, 409);
+      let comeco: string | null = ativa?.next_payment_date && new Date(ativa.next_payment_date) > new Date() ? ativa.next_payment_date : null;
+      // Ainda no mês grátis e sem assinatura ativa: a primeira cobrança fica para o fim do teste.
+      const fim = fimTeste(user.created_at);
+      if (!comeco && fim > new Date()) comeco = fim.toISOString();
       const a = await mp("/preapproval", {
         method: "POST",
         body: JSON.stringify({
@@ -83,7 +118,7 @@ Deno.serve(async (req) => {
           payer_email: typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email.slice(0, 200) : user.email,
           back_url: SITE + "?assinatura=ok#planos",
           status: "pending",
-          auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECO_TESTE > 0 ? PRECO_TESTE : PRECOS[p], currency_id: "BRL" },
+          auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECO_TESTE > 0 ? PRECO_TESTE : PRECOS[p], currency_id: "BRL", ...(comeco ? { start_date: comeco } : {}) },
         }),
       });
       return resp({ link: a.init_point });

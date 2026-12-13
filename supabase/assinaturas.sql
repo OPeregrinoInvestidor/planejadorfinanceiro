@@ -24,3 +24,9 @@ grant select on public.assinaturas to authenticated;
 drop policy if exists "ler a propria assinatura" on public.assinaturas;
 create policy "ler a propria assinatura" on public.assinaturas
   for select to authenticated using ((select auth.uid()) = user_id);
+
+-- Colunas para mostrar o plano ativo no site (valor, último pagamento e próxima cobrança).
+-- Pode rodar este arquivo inteiro de novo: o que já existe não muda.
+alter table public.assinaturas add column if not exists valor numeric;
+alter table public.assinaturas add column if not exists ultimo_pagamento timestamptz;
+alter table public.assinaturas add column if not exists proxima_cobranca timestamptz;
