@@ -308,11 +308,11 @@ var EN = {
 'Obrigado!': 'Thank you!', 'Sua mensagem foi enviada.': 'Your message was sent.', 'Não preencha': 'Do not fill in',
 /* ---------- investimentos: resumo, gráficos e carteira ---------- */
 'Veja quanto seu dinheiro vale hoje, onde ele está e como cresceu. Para lançar uma compra ou aplicação, desça até Novo lançamento.': 'See what your money is worth today, where it is and how it has grown. To add a purchase or deposit, scroll down to New entry.',
-'Evolução do patrimônio': 'Net worth over time', '6 meses': '6 months', '12 meses': '12 months', 'Tudo': 'All', 'Período': 'Period',
+'Evolução do patrimônio': 'Net worth over time', '3 meses': '3 months', 'Tudo': 'All', 'Desde o início': 'Since the start', 'Período': 'Period',
 'Composição da carteira': 'Portfolio mix', 'Por tipo': 'By type', 'Por ativo': 'By holding', 'Ver por': 'View by',
 'Patrimônio': 'Net worth', 'Valor aplicado': 'Amount invested', 'Perda': 'Loss',
 'Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.': 'Every stock purchase and fixed-income deposit. The portfolio above adds them all up.',
-'% carteira': '% of portfolio', 'Últimos 12 meses': 'Last 12 months', 'Rentabilidade total': 'Total return',
+'% carteira': '% of portfolio', 'Últimos 3 meses': 'Last 3 months', 'sobre {0} aplicados': 'on {0} invested', 'Rentabilidade total': 'Total return',
 '<b>{0}</b> da carteira': '<b>{0}</b> of portfolio', '1 ativo': '1 holding', '{0} ativos': '{0} holdings', '1 aplicação': '1 deposit', '{0} aplicações': '{0} deposits',
 'Ações Brasil': 'Brazilian stocks', 'FIIs e ETFs': 'REITs and ETFs', 'FII / ETF': 'REIT / ETF', '1 tipo': '1 type', '{0} tipos': '{0} types',
 'Ir para Novo lançamento': 'Go to New entry', 'Lance sua primeira compra para ver seu patrimônio crescer aqui.': 'Add your first purchase to watch your net worth grow here.',
