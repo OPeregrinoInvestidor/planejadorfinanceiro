@@ -636,11 +636,6 @@ body.locked .lat{display:none!important}
 
 <div class="refbar" id="refbar" hidden><div class="wrap"><span class="l">Mês de referência</span><button id="rPrev" aria-label="Mês anterior">‹</button><select id="rSel" aria-label="Mês de referência"></select><button id="rNext" aria-label="Próximo mês">›</button><span class="note" id="rInfo" style="margin:0"></span><button id="eye" aria-pressed="false" aria-label="Ocultar valores"><svg viewBox="0 0 24 24" id="eyeI"></svg><span id="eyeT">Ocultar valores</span></button></div></div>
 <main>
-<!-- Aviso de mudança de endereço: só para quem usa sem conta e já tem dados (esses dados ficam presos ao endereço antigo). -->
-<div class="wrap" id="mudaAviso" hidden style="margin-top:12px"><div style="border:1px solid var(--line,#d6d6d6);border-left:4px solid #12453f;border-radius:10px;padding:12px 14px;display:grid;gap:8px">
-  <strong id="mudaT"></strong><span id="mudaD"></span>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="mudaConta"></button><button class="lnk" id="mudaFechar"></button></div>
-</div></div>
 <!-- INÍCIO -->
 <section data-page="inicio">
   <div class="band hero"><div class="wrap">
@@ -1941,15 +1936,7 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)ret
   btn.disabled=false});
 function showWho(){$('#who').hidden=false;const nm=S.perfil?.nome||'',em=user?.email||'';
   $('#avI').textContent=(nm||em||'?').trim()[0]||'?';$('#mName').textContent=nm||(user?'Minha conta':'Sem conta');$('#whoEmail').textContent=user?em:'Os dados ficam só neste aparelho';
-  $('#logoutT').textContent=user?'Sair':'Entrar ou criar conta';setAv($('#avI'));avisoMudanca()}
-/* Mudança para planejadorperegrino.com.br: quem usa sem conta perde o acesso aos dados deste endereço. Criar a conta leva os dados para a nuvem. */
-function avisoMudanca(){let f=false;try{f=sessionStorage.getItem('pi-muda-fechado')==='1'}catch(e){}
-  const v=!user&&donoDados()&&!f&&temValores()&&location.hostname!=='planejadorperegrino.com.br';$('#mudaAviso').hidden=!v;if(!v)return;
-  $('#mudaT').textContent=T('O planejador vai mudar de endereço: planejadorperegrino.com.br');
-  $('#mudaD').textContent=T('Você usa sem conta, então seus dados estão guardados só neste endereço e não vão junto. Crie uma conta grátis antes da mudança: tudo o que você já lançou vai para a sua conta e aparece no endereço novo.');
-  $('#mudaConta').textContent=T('Criar conta e levar meus dados');$('#mudaFechar').textContent=T('Agora não')}
-$('#mudaConta').onclick=()=>{try{localStorage.removeItem('pi-anon')}catch(e){}location.reload()};
-$('#mudaFechar').onclick=()=>{try{sessionStorage.setItem('pi-muda-fechado','1')}catch(e){}$('#mudaAviso').hidden=true};
+  $('#logoutT').textContent=user?'Sair':'Entrar ou criar conta';setAv($('#avI'))}
 const menu=$('#menu'),avB=$('#avBtn');
 const setMenu=o=>{menu.hidden=!o;avB.setAttribute('aria-expanded',o)};
 avB.onclick=e=>{e.stopPropagation();setMenu(menu.hidden)};

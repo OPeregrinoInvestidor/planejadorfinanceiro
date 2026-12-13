@@ -66,9 +66,6 @@ var EN = {
 'Seus dados ficam salvos na sua conta.': 'Your data is saved to your account.',
 'Seus dados ficam salvos só neste navegador, neste aparelho.': 'Your data is saved only in this browser, on this device.',
 'Peregrino · Planejador financeiro pessoal gratuito': 'Peregrino · Free personal finance planner',
-'O planejador vai mudar de endereço: planejadorperegrino.com.br': 'The planner is moving to a new address: planejadorperegrino.com.br',
-'Você usa sem conta, então seus dados estão guardados só neste endereço e não vão junto. Crie uma conta grátis antes da mudança: tudo o que você já lançou vai para a sua conta e aparece no endereço novo.': 'You use it without an account, so your data is stored only at this address and will not move with it. Create a free account before the move: everything you entered goes to your account and shows up at the new address.',
-'Criar conta e levar meus dados': 'Create an account and keep my data', 'Agora não': 'Not now',
 
 /* ---------- barra do mês ---------- */
 'Mês de referência': 'Month', 'Mês anterior': 'Previous month', 'Próximo mês': 'Next month', 'Ocultar valores': 'Hide amounts', 'Mostrar valores': 'Show amounts',
