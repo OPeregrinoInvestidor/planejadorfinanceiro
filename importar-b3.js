@@ -55,6 +55,15 @@ function ticker(s) {
   return /^[A-Z0-9]{4}\d{1,2}F$/.test(t) ? t.slice(0, -1) : t;
 }
 
+/* Classe do ativo pelo nome do produto ou pela aba da Posição: FII, ETF ou BDR (sem classe = ação). */
+function clOf(tk, nome) {
+  const n = norm(nome);
+  if (/\bbdr\b/.test(n) || /3[2-5]$/.test(tk)) return 'bdr';
+  if (/\betf\b|fundo de indice|ishares|^it now|indice/.test(n)) return 'etf';
+  if (/\bfii\b|imobiliari|fiagro|fundo de investimento/.test(n)) return 'fii';
+  return '';
+}
+
 /* ---------- leitura das planilhas ---------- */
 const HDR = {
   neg: h => h.includes('data do negocio') && h.includes('codigo de negociacao'),
@@ -92,7 +101,7 @@ function parseRows(rows, sheetName) {
       const v = pNum(r[cV]);
       if (!(p > 0) && v > 0 && q > 0) p = v / q;
       if (!tk || !(q > 0) || !(p > 0) || !/^(compra|venda)/.test(tp)) { res.skip.outros++; continue; }
-      res.ops.push({ src: 'neg', dt, op: tp.startsWith('venda') ? 'v' : 'c', tk, q, p });
+      res.ops.push({ src: 'neg', dt, op: tp.startsWith('venda') ? 'v' : 'c', tk, q, p, cl: clOf(tk, '') });
     }
     return res;
   }
@@ -110,7 +119,7 @@ function parseRows(rows, sheetName) {
       if (/^transferencia - liquidacao|^compra|^venda/.test(tp) && (cred || deb)) {
         let pp = p > 0 ? p : (v > 0 && q > 0 ? v / q : NaN);
         if (!(q > 0) || !(pp > 0)) { res.skip.outros++; continue; }
-        res.ops.push({ src: 'mov', dt, op: deb ? 'v' : 'c', tk, q, p: pp, liq: /liquidacao/.test(tp) });
+        res.ops.push({ src: 'mov', dt, op: deb ? 'v' : 'c', tk, q, p: pp, liq: /liquidacao/.test(tp), cl: clOf(tk, prod) });
       } else if (/^(desdobro|bonificacao)/.test(tp) && cred && q > 0) {
         res.ops.push({ src: 'mov', dt, op: 'b', tk, q, p: p > 0 ? p : 0, ev: /^desdobro/.test(tp) ? 'Desdobramento' : 'Bonificação' });
       } else if (/^(grupamento|incorporacao|conversao|cisao|resgate|amortizacao)/.test(tp)) {
@@ -127,7 +136,7 @@ function parseRows(rows, sheetName) {
     if (!tk || !(q > 0)) { if (norm(r[0]).startsWith('total')) continue; res.skip.outros++; continue; }
     let p = cP >= 0 ? pNum(r[cP]) : NaN;
     if (!(p > 0) && cV >= 0) { const v = pNum(r[cV]); if (v > 0) p = v / q; }
-    res.ops.push({ src: 'pos', dt, op: 'c', tk, q, p: p > 0 ? p : 0, aba: sheetName });
+    res.ops.push({ src: 'pos', dt, op: 'c', tk, q, p: p > 0 ? p : 0, aba: sheetName, cl: clOf(tk, sheetName + ' ' + String(r[0] ?? '')) });
   }
   return res;
 }
@@ -383,6 +392,7 @@ function save() {
   for (const r of sel) {
     const l = { id: PI.nid(), t: 'acao', d: r.dt, tk: r.tk, q: r6(r.q), p: r2(r.p), imp: r.key };
     if (r.op !== 'c') l.op = r.op;
+    if (r.cl) l.cl = r.cl;
     S.lanc.push(l);
   }
   PI.touched();
