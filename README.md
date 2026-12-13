@@ -28,9 +28,13 @@ A estrutura do plano Grátis e do Peregrino+ (por módulo, com pagamento pelo Me
 - **Negociação**: compras e vendas pela data do negócio; opções, termo e futuro ficam de fora. Se vier junto com a Movimentação, as liquidações da Movimentação são ignoradas para não duplicar.
 - **Posição**: o que a pessoa tem hoje, pelo preço de fechamento; ela pode digitar o preço médio na conferência.
 
-O código fracionário (PETR4F) vira PETR4. Cada lançamento importado guarda uma chave (`imp`), então importar de novo não duplica; compras e vendas que batem com algo já lançado à mão (mesma ação, quantidade e preço, até 5 dias de diferença) aparecem desmarcadas.
+Aluguel de ações (empréstimo) aparece como "Transferência - Liquidação" de saída sem preço e volta como entrada da mesma quantidade: as duas linhas são ignoradas, porque a ação emprestada continua sendo da pessoa. Direitos de subscrição de FII (…12 a …15) viram a cota …11. Vendas maiores do que a quantidade lançada zeram o ativo (acontece quando faltam desdobramentos ou compras antigas no arquivo). O código fracionário (PETR4F) vira PETR4. Cada lançamento importado guarda uma chave (`imp`), então importar de novo não duplica; compras e vendas que batem com algo já lançado à mão (mesma ação, quantidade e preço, até 5 dias de diferença) aparecem desmarcadas.
 
 Vendas e desdobramentos ficam em `S.lanc` com `op: 'v'` e `op: 'b'`. A carteira processa os lançamentos em ordem de data: a venda tira ações pelo preço médio (o preço médio não muda) e o desdobramento soma ações.
+
+### Movimentação + Posição (as duas são pedidas)
+
+A janela de importação tem dois lugares: 1) Movimentação (ou Negociação), 2) Posição. Cada arquivo vai para o lugar certo pelo conteúdo. Com as duas, o site confere o histórico com a posição de hoje (incluindo a aba de empréstimo de ativos, natureza "Doador"): uma venda com a quantidade exata que falta vira aluguel e sai da lista; o que ainda faltar ou sobrar vira um lançamento de ajuste (`op: 'a'`, quantidade com sinal, sem custo, sem mudar o preço médio); ativo que só aparece na Posição entra pelo preço de fechamento.
 
 ## Configuração do Supabase
 

@@ -58,14 +58,16 @@ function ticker(s) {
 /* Classe do ativo pelo nome do produto ou pela aba da Posição: FII, ETF ou BDR (sem classe = ação). */
 function clOf(tk, nome) {
   const n = norm(nome);
-  if (/\bbdr\b/.test(n) || /3[2-5]$/.test(tk)) return 'bdr';
-  if (/\betf\b|fundo de indice|ishares|^it now|indice/.test(n)) return 'etf';
-  if (/\bfii\b|imobiliari|fiagro|fundo de investimento/.test(n)) return 'fii';
-  return '';
+  if (/3[2-5]$/.test(tk) || /\bbdr\b/.test(n)) return 'bdr';
+  if (!/1[1-5]$/.test(tk)) return '';                    // final 3, 4... é ação (mesmo com "imobiliários" no nome, como MULT3)
+  if (/\betf\b|fundo de i(ndice)?\b|fdo\.? de indice|fundo de indice|ishares?\b/.test(n)) return 'etf';
+  if (/\bfii\b|fdo\.? inv\.? imob|fundo de investimento imobiliario|fiagro|^fundo de investimento\b/.test(n)) return 'fii';
+  return n ? 'acao' : '';                                // unit com nome conhecido (BPAC11, TAEE11) é ação; sem nome, o app adivinha pelo código
 }
 
 /* ---------- leitura das planilhas ---------- */
 const HDR = {
+  emp: h => h.includes('natureza') && h.includes('quantidade') && h.includes('produto') && !h.includes('movimentacao'),
   neg: h => h.includes('data do negocio') && h.includes('codigo de negociacao'),
   mov: h => h.includes('entrada/saida') && h.includes('movimentacao') && h.includes('produto'),
   pos: h => h.includes('codigo de negociacao') && h.includes('quantidade') && (h.includes('preco de fechamento') || h.includes('valor atualizado')) && !h.includes('data do negocio'),
@@ -75,7 +77,7 @@ const HDR = {
 function findHeader(rows) {
   for (let i = 0; i < Math.min(rows.length, 30); i++) {
     const h = (rows[i] || []).map(norm);
-    for (const k of ['neg', 'mov', 'pos', 'rf']) if (HDR[k](h)) return { i, h, kind: k };
+    for (const k of ['emp', 'neg', 'mov', 'pos', 'rf']) if (HDR[k](h)) return { i, h, kind: k };
   }
   return null;
 }
@@ -83,12 +85,24 @@ function findHeader(rows) {
 /* Lê uma aba (já em linhas) e devolve as operações encontradas e o que ficou de fora. */
 function parseRows(rows, sheetName) {
   const f = findHeader(rows);
-  const res = { kind: null, ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0 }, manual: [] };
+  const res = { kind: null, ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0, emp: 0 }, manual: [] };
   if (!f) return res;
   res.kind = f.kind;
   const c = n => f.h.indexOf(n);
   const body = rows.slice(f.i + 1).filter(r => r && r.some(x => String(x ?? '').trim()));
   if (f.kind === 'rf') { res.skip.rf += body.length; return res; }
+
+  /* Posição > Empréstimo de ativos: ações alugadas para outra pessoa (doador) continuam sendo suas e entram na posição de hoje. */
+  if (f.kind === 'emp') {
+    const cP0 = c('produto'), cK = c('codigo de negociacao'), cN = c('natureza'), cQ = c('quantidade'), cP = f.h.findIndex(x => x.startsWith('preco')), dt = todayISO();
+    for (const r of body) {
+      if (!/doador/.test(norm(r[cN]))) continue;
+      const tk = ticker(cK >= 0 && r[cK] ? r[cK] : r[cP0]), q = pNum(r[cQ]), p = cP >= 0 ? pNum(r[cP]) : NaN;
+      if (tk && q > 0) res.ops.push({ src: 'pos', emp: true, dt, op: 'c', tk, q, p: p > 0 ? p : 0, cl: clOf(tk, String(r[cP0] ?? '')) });
+    }
+    res.kind = 'pos';
+    return res;
+  }
 
   if (f.kind === 'neg') {
     const cD = c('data do negocio'), cT = c('tipo de movimentacao'), cM = c('mercado'), cK = c('codigo de negociacao'), cQ = c('quantidade'), cP = c('preco'), cV = c('valor');
@@ -108,14 +122,24 @@ function parseRows(rows, sheetName) {
 
   if (f.kind === 'mov') {
     const cE = c('entrada/saida'), cD = c('data'), cT = c('movimentacao'), cP0 = c('produto'), cQ = c('quantidade'), cP = c('preco unitario'), cV = c('valor da operacao');
-    for (const r of body) {
+    /* Em ordem de data (a B3 lista do mais novo para o mais antigo), para casar cada empréstimo com a devolução. */
+    const lin = body.map((r, i) => ({ r, i, dt: pDate(r[cD]) || '' })).sort((a, b) => a.dt.localeCompare(b.dt) || b.i - a.i).map(x => x.r);
+    const lent = {};
+    for (const r of lin) {
       const dt = pDate(r[cD]), tp = norm(r[cT]), es = norm(r[cE]), prod = String(r[cP0] ?? '').trim();
       if (!dt || !tp) continue;
       if (/excluido|cancelado/.test(tp)) continue;
       const cred = /^cred/.test(es), deb = /^deb/.test(es);
-      const tk = ticker(prod), q = pNum(r[cQ]), p = pNum(r[cP]), v = pNum(r[cV]);
+      let tk = ticker(prod);
+      if (/^[A-Z]{4}1[2-5]$/.test(tk)) tk = tk.slice(0, 4) + '11'; // direito ou recibo de subscrição de FII/unit: vira a cota (…11) depois
+      const q = pNum(r[cQ]), p = pNum(r[cP]), v = pNum(r[cV]);
       if (/^(dividendo|juros sobre capital|rendimento|reembolso)/.test(tp)) { if (cred && v > 0) { res.skip.prov += v; res.skip.provN++; } continue; }
       if (!tk) { if (/tesouro|cdb|lci|lca|cri|cra|debenture/i.test(norm(prod)) || /^(aplicacao|resgate|juros|cobranca de taxa|amortizacao|vencimento)/.test(tp)) res.skip.rf++; else res.skip.outros++; continue; }
+      /* Aluguel de ações (empréstimo): a saída vem sem preço e a volta vem como uma entrada da mesma quantidade.
+         As ações emprestadas continuam sendo da pessoa, então nenhuma das duas linhas mexe na carteira. */
+      const L = lent[tk] || (lent[tk] = []);
+      if (/^transferencia - liquidacao/.test(tp) && deb && !(p > 0) && !(v > 0) && q > 0) { L.push(r6(q)); res.skip.emp++; continue; }
+      if (/^transferencia - liquidacao/.test(tp) && cred && L.includes(r6(q))) { L.splice(L.indexOf(r6(q)), 1); continue; }
       if (/^transferencia - liquidacao|^compra|^venda/.test(tp) && (cred || deb)) {
         let pp = p > 0 ? p : (v > 0 && q > 0 ? v / q : NaN);
         if (!(q > 0) || !(pp > 0)) { res.skip.outros++; continue; }
@@ -150,7 +174,7 @@ function csvRows(t) {
 
 async function parseFile(file) {
   const name = (file.name || '').toLowerCase();
-  const out = { name: file.name, kinds: new Set(), ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0 }, manual: [] };
+  const out = { name: file.name, kinds: new Set(), ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0, emp: 0 }, manual: [] };
   const add = r => {
     if (!r.kind) return;
     out.kinds.add(r.kind); out.ops.push(...r.ops); out.manual.push(...r.manual);
@@ -198,9 +222,19 @@ css.textContent = `
 #impB3 .dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 12px 0 20px}#impB3 .dh h3{margin:0;font-size:19px}
 #impB3 .ib{display:grid;gap:12px;padding:8px 20px 20px}
 #impB3 .ib>p{margin:0}
-#impB3 .ib.rv>.intro,#impB3 .ib.rv>.steps{display:none}#impB3 .ib.rv .drop{padding:10px}#impB3 .ib.rv .drop span{display:none}
-#impB3 .steps{margin:0;padding:12px 14px 12px 34px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:15px}
-#impB3 .steps li{margin:6px 0}#impB3 .steps a{color:var(--pine2);font-weight:700}
+#impB3 .ib.rv>.intro,#impB3 .ib.rv .how{display:none}#impB3 .ib.rv .drop{padding:8px}#impB3 .ib.rv .drop span{display:none}
+#impB3 .slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#impB3 .slot{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#impB3 .slot.ok{border-color:var(--pine2)}
+#impB3 .sh{margin:0;display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+#impB3 .sh .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pine2);color:var(--on,#fff);font-size:14px}
+#impB3 .slot.ok .sh .n{font-size:0}#impB3 .slot.ok .sh .n::after{content:'✓';font-size:15px}
+#impB3 .slot .how{font-size:14px}#impB3 .slot .how summary{cursor:pointer;font-weight:600;color:var(--pine2);min-height:32px;display:flex;align-items:center}
+#impB3 .slot .how ol{margin:4px 0 0;padding-left:20px}#impB3 .slot .how li{margin:5px 0}#impB3 .slot .how a{color:var(--pine2);font-weight:700}
+#impB3 .slot .drop{padding:14px 10px;background:var(--bg)}
+#impB3 .slot .st{margin:0;font-size:14px;color:var(--mut)}#impB3 .slot.ok .st{color:var(--ink);font-weight:600}#impB3 .slot .st.err{color:var(--red)}
+#impB3 .pop .ph{margin:10px 0 2px;font-weight:800}#impB3 .pop .pq{margin:0 0 4px;color:var(--mut)}
+@media (max-width:640px){#impB3 .slots{grid-template-columns:1fr}}
 #impB3 .drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:20px 14px;background:var(--card);cursor:pointer}
 #impB3 .drop.over{border-color:var(--pine2);background:var(--sky)}
 #impB3 .drop span{font-size:14px;color:var(--mut)}
@@ -231,26 +265,40 @@ css.textContent = `
 body.discreto #impB3 :is(.ir .v,.ir input.p,.rh b){filter:blur(7px)}`;
 document.head.appendChild(css);
 
-/* Passo a passo para baixar a planilha no site da B3: aparece no "?" ao lado do botão e dentro da janela de importação. */
-const PASSOS = `
-    <li>Abra a <a href="https://www.investidor.b3.com.br" target="_blank" rel="noopener">Área do Investidor da B3</a> e toque em <b>Entrar</b>. Use seu CPF e senha ou a conta <b>gov.br</b>.</li>
+/* Passo a passo para baixar as duas planilhas no site da B3: aparece no "?" ao lado do botão e dentro da janela de importação. */
+const B3URL = 'https://www.investidor.b3.com.br';
+const PASSOS_MOV = `
+    <li>Abra a <a href="${B3URL}" target="_blank" rel="noopener">Área do Investidor da B3</a> e toque em <b>Entrar</b>. Use seu CPF e senha ou a conta <b>gov.br</b>.</li>
     <li>No menu do lado esquerdo (no celular, toque no ícone <b>☰</b> lá em cima), toque em <b>Extratos</b>. Em alguns aparelhos aparece como <b>Extratos e Informativos</b>.</li>
     <li>Escolha <b>Movimentação</b>.</li>
     <li>Em <b>Data inicial</b>, coloque o dia da sua primeira compra (a B3 guarda desde novembro de 2019). Em <b>Data final</b>, deixe hoje. Toque em <b>Filtrar</b>.</li>
-    <li>Toque em <b>Baixar</b>, no alto da tabela, escolha <b>Excel</b> e toque em <b>Baixar</b> de novo. O arquivo vai para a pasta Downloads.</li>
-`;
-const DICA = 'Se o site da B3 não deixar um período tão longo, baixe um ano por vez e escolha todos os arquivos juntos.';
+    <li>Toque em <b>Baixar</b>, no alto da tabela, escolha <b>Excel</b> e toque em <b>Baixar</b> de novo. Se o site não deixar um período tão longo, baixe um ano por vez.</li>`;
+const PASSOS_POS = `
+    <li>Ainda em <b>Extratos</b>, escolha <b>Posição</b>.</li>
+    <li>Deixe a data de hoje: ela mostra o que você tem agora, inclusive as ações alugadas.</li>
+    <li>Toque em <b>Baixar</b>, escolha <b>Excel</b> e toque em <b>Baixar</b> de novo.</li>`;
+const PQ = 'As duas planilhas são necessárias: a de Movimentação traz o que você comprou e vendeu (e o preço médio); a de Posição traz o que você tem hoje, para o site conferir as quantidades.';
 
-host.innerHTML = `<span class="hlp" id="b3Hlp"><button type="button" class="q" id="b3Q" aria-label="Como baixar a planilha na B3" aria-expanded="false" aria-controls="b3Pop">?</button>
-<div class="pop" id="b3Pop" role="dialog" aria-label="Como baixar a planilha na B3"><button type="button" class="x" id="b3QX" aria-label="Fechar">×</button><b>Como baixar a planilha na B3</b><ol>${PASSOS}<li>Volte aqui, toque em <b>Importar planilha da B3</b> e escolha o arquivo. ${DICA}</li></ol>
-<a class="go" href="https://www.investidor.b3.com.br" target="_blank" rel="noopener">Abrir a Área do Investidor ↗</a></div></span><button type="button" class="open" id="b3Open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importar planilha da B3</button>
-<dialog id="b3D" aria-labelledby="b3T"><div class="dh"><h3 id="b3T">Importar planilha da B3</h3><button type="button" class="x" id="b3X" aria-label="Fechar">×</button></div>
+host.innerHTML = `<span class="hlp" id="b3Hlp"><button type="button" class="q" id="b3Q" aria-label="Como baixar as planilhas na B3" aria-expanded="false" aria-controls="b3Pop">?</button>
+<div class="pop" id="b3Pop" role="dialog" aria-label="Como baixar as planilhas na B3"><button type="button" class="x" id="b3QX" aria-label="Fechar">×</button><b>Como baixar as planilhas na B3</b>
+<p class="pq">${PQ}</p>
+<p class="ph">1. Planilha de Movimentação</p><ol>${PASSOS_MOV}</ol>
+<p class="ph">2. Planilha de Posição</p><ol>${PASSOS_POS}</ol>
+<p class="ph">3. Aqui no site</p><p class="pq" style="margin:0">Toque em <b>Importar planilha da B3</b> e escolha cada planilha no seu lugar. Os arquivos ficam na pasta Downloads.</p>
+<a class="go" href="${B3URL}" target="_blank" rel="noopener">Abrir a Área do Investidor ↗</a></div></span><button type="button" class="open" id="b3Open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importar planilha da B3</button>
+<dialog id="b3D" aria-labelledby="b3T"><div class="dh"><h3 id="b3T">Importar planilhas da B3</h3><button type="button" class="x" id="b3X" aria-label="Fechar">×</button></div>
 <div class="ib">
-  <p class="note intro">Traga suas compras e vendas de ações, FIIs, ETFs e BDRs direto da B3, sem digitar uma por uma. Vale para todas as corretoras de uma vez. O arquivo é lido aqui no seu aparelho e não é enviado para lugar nenhum. Antes de salvar, você confere tudo.</p>
-  <ol class="steps">${PASSOS}<li>Escolha o arquivo aqui embaixo. ${DICA}</li></ol>
-  <details class="how note" style="margin:0"><summary style="cursor:pointer;font-weight:600;color:var(--pine2)">Outras planilhas da B3 que também funcionam</summary>
-    <p style="margin:6px 0 0"><b>Extratos &gt; Negociação</b>: traz cada compra e venda pela data do negócio. <b>Extratos &gt; Posição</b>: traz o que você tem hoje, mas sem o preço que você pagou. Nesse caso, digite o seu preço médio (aparece no app da corretora) na conferência.</p></details>
-  <div class="drop" id="b3Drop"><button type="button" class="pri" id="b3Pick">Escolher planilha da B3</button><span>ou arraste o arquivo para cá · dá para escolher vários de uma vez</span></div>
+  <p class="note intro">Traga suas ações, FIIs, ETFs e BDRs direto da B3, de todas as corretoras de uma vez, sem digitar nada. ${PQ} Os arquivos são lidos aqui no seu aparelho e não são enviados para lugar nenhum.</p>
+  <div class="slots">
+    <div class="slot" data-s="mov"><p class="sh"><span class="n">1</span>Planilha de Movimentação</p>
+      <details class="how"><summary>Como baixar</summary><ol>${PASSOS_MOV}</ol></details>
+      <div class="drop"><button type="button" class="pri pick">Escolher Movimentação</button><span>ou arraste para cá · pode ser mais de um arquivo</span></div>
+      <p class="st" role="status"></p></div>
+    <div class="slot" data-s="pos"><p class="sh"><span class="n">2</span>Planilha de Posição</p>
+      <details class="how"><summary>Como baixar</summary><ol>${PASSOS_POS}</ol></details>
+      <div class="drop"><button type="button" class="pri pick">Escolher Posição</button><span>ou arraste para cá</span></div>
+      <p class="st" role="status"></p></div>
+  </div>
   <input type="file" id="b3F" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" multiple hidden>
   <p class="note" id="b3Msg" role="status" aria-live="polite" style="margin:0"></p>
   <div class="rev" id="b3Rev" hidden>
@@ -263,7 +311,7 @@ host.innerHTML = `<span class="hlp" id="b3Hlp"><button type="button" class="q" i
 </div></dialog>`;
 
 let files = [], rows = [];
-const TAG = { c: ['cp', 'Compra'], v: ['vd', 'Venda'], b: ['ev', ''], pos: ['ps', 'Posição'] };
+const TAG = { c: ['cp', 'Compra'], v: ['vd', 'Venda'], b: ['ev', ''], a: ['ev', 'Ajuste'], pos: ['ps', 'Posição'] };
 const dayDiff = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
 
 /* Monta a lista para revisão: junta os arquivos, tira repetidos e marca o que parece já lançado. */
@@ -304,9 +352,62 @@ function build() {
     if (o.op === 'b' && !r.why) r.why = o.ev === 'Desdobramento' ? 'Desdobramento: as ações novas entram sem custo, então o preço médio cai.' : (o.p ? 'Bonificação: as ações novas entram pelo custo informado pela B3.' : 'Bonificação: as ações novas entram sem custo.');
     rows.push(r);
   }
+  if (hasHist && files.some(f => f.kinds.has('pos'))) reconcile(pool0());
   rows.sort((a, b) => b.dt.localeCompare(a.dt) || a.tk.localeCompare(b.tk));
   checkSells();
   render();
+}
+
+const pool0 = () => (PI.S.lanc || []).filter(l => l.t === 'acao' && !l.m).map(l => ({ tk: (l.tk || '').toUpperCase(), dt: l.d, q: +l.q || 0, op: l.op || 'c' }));
+
+/* Quantidade de cada ativo depois de todos os lançamentos, na mesma regra da carteira:
+   venda maior do que o que existe zera o ativo; aluguel não entra; ajuste soma ou tira. */
+function qtyAfter(list) {
+  const q = {};
+  for (const x of list.slice().sort((a, b) => a.dt.localeCompare(b.dt) || ((a.op === 'v') - (b.op === 'v')))) {
+    const cur = q[x.tk] || 0;
+    q[x.tk] = x.op === 'v' ? Math.max(0, cur - x.q) : Math.max(0, cur + x.q);
+  }
+  return q;
+}
+
+/* Movimentação + Posição juntas: a Posição diz quanto a pessoa tem hoje, e o histórico é corrigido para chegar lá.
+   - Venda com a mesma quantidade que falta: era aluguel com preço (a B3 às vezes lança assim), então sai da lista.
+   - Ainda falta ação: desdobramento ou bonificação que não veio no extrato; entra um ajuste sem custo.
+   - Sobra ação: grupamento ou saída que não veio no extrato; entra um ajuste que tira as ações sem mudar o preço médio.
+   - Ativo que não aparece no histórico: entra pela Posição, com o preço de fechamento (a pessoa pode trocar pelo preço médio). */
+function reconcile(existing) {
+  const posRows = rows.filter(r => r.src === 'pos');
+  rows = rows.filter(r => r.src !== 'pos');
+  const posQ = {}, posP = {}, posCl = {}, dtPos = todayISO();
+  for (const r of posRows) { posQ[r.tk] = r6((posQ[r.tk] || 0) + r.q); if (r.p) posP[r.tk] = r.p; if (r.cl) posCl[r.tk] = r.cl; }
+  const hist = () => qtyAfter([...existing, ...rows.filter(r => r.on)]);
+  let hq = hist();
+  for (const tk of [...new Set([...Object.keys(posQ), ...Object.keys(hq)])].sort()) {
+    const pq = posQ[tk] || 0;
+    let h = r6(hq[tk] || 0);
+    if (Math.abs(pq - h) < 1e-6) continue;
+    if (pq > h) {
+      const d = r6(pq - h);
+      const sell = rows.filter(r => r.tk === tk && r.on && r.op === 'v' && Math.abs(r.q - d) < 1e-6).sort((a, b) => b.dt.localeCompare(a.dt))[0];
+      if (sell) {
+        sell.on = false; sell.why = 'Parece aluguel de ações, não venda: pela Posição de hoje, essas ações continuam com você.';
+        hq = hist(); h = r6(hq[tk] || 0);
+        if (Math.abs(pq - h) < 1e-6) continue;
+      }
+    }
+    if (h <= 0) {
+      const p = posP[tk] || 0;
+      rows.push({ src: 'pos', dt: dtPos, op: 'c', tk, q: pq, p, cl: posCl[tk] || '', key: `b3|pos|${dtPos}|c|${tk}|${pq}|${p}|1`, on: true,
+        why: 'Não aparece nas compras do extrato, então entra pela Posição de hoje, com o preço de fechamento. Troque pelo seu preço médio para ver o ganho certo.' });
+      continue;
+    }
+    const d = r6(pq - h);
+    rows.push({ src: 'aj', dt: dtPos, op: 'a', tk, q: d, p: 0, key: `b3|aj|${dtPos}|${tk}|${d}|1`, on: true,
+      why: d > 0 ? `Faltavam ${fin(d)} para bater com a Posição de hoje (desdobramento ou bonificação que não veio no extrato). Entram sem custo.`
+                 : `A Posição de hoje tem ${fin(-d)} a menos (grupamento ou saída que não veio no extrato). Saem sem mudar o preço médio.` });
+  }
+  rows.reconciled = true;
 }
 
 /* Avisa quando uma venda é maior do que as ações que existiriam até aquela data (faltam compras antigas no arquivo). */
@@ -316,8 +417,9 @@ function checkSells() {
   const q = {};
   for (const x of all) {
     const cur = q[x.tk] || 0;
+    if (x.op === 'a') { q[x.tk] = Math.max(0, cur + x.q); continue; }
     if (x.op === 'v') {
-      if (x.q > cur + 1e-6 && rows.includes(x) && !x.why) x.why = `Venda maior do que as ${fin(r6(cur))} ações de ${x.tk} lançadas até essa data. Confira se as compras mais antigas estão no arquivo.`;
+      if (x.q > cur + 1e-6 && rows.includes(x) && !x.why && !rows.reconciled) x.why = `Venda maior do que as ${fin(r6(cur))} ações de ${x.tk} lançadas até essa data. Confira se as compras mais antigas estão no arquivo.`;
       q[x.tk] = Math.max(0, cur - x.q);
     } else q[x.tk] = cur + x.q;
   }
@@ -333,9 +435,9 @@ function render() {
     <span class="d">${esc(br(r.dt).slice(0, 6) + r.dt.slice(2, 4))}</span>
     <span class="tg ${cls}">${esc(lbl || r.ev)}</span>
     <span class="tk" translate="no">${esc(r.tk)}</span>
-    <span class="q">${esc(fin(r6(r.q)))} ${/11$/.test(r.tk) ? (r.q === 1 ? 'cota' : 'cotas') : (r.q === 1 ? 'ação' : 'ações')}</span>
-    <label class="pl">${posEdit ? `<input class="p val" data-k="p" inputmode="decimal" value="${r.p ? esc(fin2(r.p)) : ''}" placeholder="${r.op === 'b' ? '0,00' : 'preço médio'}" aria-label="Preço por cota de ${esc(r.tk)}">` : `<span class="q" style="display:block">${esc(brl2(r.p))}</span>`}</label>
-    <span class="v">${r.op === 'v' ? '−' : ''}${esc(brl2(r.q * r.p))}</span>
+    <span class="q">${r.op === 'a' ? (r.q > 0 ? '+' : '−') : ''}${esc(fin(r6(Math.abs(r.q))))} ${/11$/.test(r.tk) ? (Math.abs(r.q) === 1 ? 'cota' : 'cotas') : (Math.abs(r.q) === 1 ? 'ação' : 'ações')}</span>
+    <label class="pl">${posEdit ? `<input class="p val" data-k="p" inputmode="decimal" value="${r.p ? esc(fin2(r.p)) : ''}" placeholder="${r.op === 'b' ? '0,00' : 'preço médio'}" aria-label="Preço por cota de ${esc(r.tk)}">` : `<span class="q" style="display:block">${r.op === 'a' ? '' : esc(brl2(r.p))}</span>`}</label>
+    <span class="v">${r.op === 'a' ? '—' : (r.op === 'v' ? '−' : '') + esc(brl2(r.q * r.p))}</span>
     ${r.why ? `<small>${esc(r.why)}</small>` : ''}</div>`;
   }).join('') || '<p class="note">Nenhuma compra ou venda de ações encontrada neste arquivo.</p>';
   const dts = rows.map(r => r.dt).sort();
@@ -344,13 +446,19 @@ function render() {
   else if (dts.length) info.push(`De ${br(dts[0])} a ${br(dts[dts.length - 1])}, lido do extrato de ${[...new Set(all.filter(k => k !== 'rf'))].map(k => nm[k]).join(' e ')} da B3.`);
   $('#b3Info').textContent = info.join(' ');
   // o que ficou de fora
-  const sk = { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0 }, man = [];
+  const sk = { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0, emp: 0 }, man = [];
   for (const f of files) { for (const k in sk) sk[k] += f.skip[k]; man.push(...f.manual); }
   const outs = [];
   if (sk.provN) outs.push(`Você recebeu <b>${esc(brl2(sk.prov))}</b> em proventos (dividendos, JCP e rendimentos de FIIs) neste período. Eles não mudam a quantidade de cotas, então não entram como lançamento.`);
   if (sk.rf) outs.push('Tesouro Direto, CDB e outras aplicações de renda fixa ficaram de fora: a B3 não informa a taxa de juros. Lance cada uma em <b>CDB e porquinho</b>.');
+  if (sk.emp) outs.push(`${sk.emp} ${sk.emp === 1 ? 'empréstimo (aluguel) de ações ficou' : 'empréstimos (aluguel) de ações ficaram'} de fora: ações emprestadas continuam sendo suas, então seguem na carteira.`);
   if (sk.opc) outs.push(`${sk.opc} ${sk.opc === 1 ? 'operação' : 'operações'} de opções, termo ou futuro ficaram de fora.`);
   if (man.length) outs.push(`Confira na mão, porque mudam a quantidade de um jeito que a planilha não detalha: ${esc([...new Set(man)].slice(0, 6).join('; '))}${man.length > 6 ? '...' : ''}.`);
+  const hasPos = files.some(f => f.kinds.has('pos')), hasH = files.some(f => f.kinds.has('mov') || f.kinds.has('neg'));
+  if (rows.reconciled) {
+    const na = rows.filter(r => r.op === 'a').length, nl = rows.filter(r => /^Parece aluguel/.test(r.why)).length;
+    outs.unshift(`<b>Conferido com a sua Posição de hoje.</b> Depois de salvar, as quantidades ficam iguais às da B3${nl || na ? ` (${[nl ? `${nl} ${nl === 1 ? 'venda era aluguel e ficou de fora' : 'vendas eram aluguel e ficaram de fora'}` : '', na ? `${na} ${na === 1 ? 'ajuste' : 'ajustes'} de quantidade` : ''].filter(Boolean).join(' e ')})` : ''}.`);
+  } else if (hasH && !hasPos) outs.unshift('<b>Dica:</b> escolha também a planilha de <b>Posição</b> (no site da B3, Extratos &gt; Posição &gt; Baixar em Excel), junto com esta. Assim o site confere tudo com o que você tem hoje e corrige sozinho aluguéis, desdobramentos e grupamentos que o extrato não mostra direito.');
   if (files.some(f => f.kinds.has('mov')) && !files.some(f => f.kinds.has('neg'))) outs.push('No extrato de Movimentação, a data de cada compra e venda é a da liquidação (cerca de 2 dias úteis depois do negócio).');
   $('#b3Outs').innerHTML = outs.map(x => `<li>${x}</li>`).join('');
   $('#b3Outs').hidden = !outs.length;
@@ -361,10 +469,11 @@ function render() {
 
 function totals() {
   const on = rows.filter(r => r.on), bad = on.filter(r => r.src === 'pos' && !(r.p > 0));
-  const nc = on.filter(r => r.op === 'c').length, nv = on.filter(r => r.op === 'v').length, ne = on.filter(r => r.op === 'b').length;
+  const nc = on.filter(r => r.op === 'c').length, nv = on.filter(r => r.op === 'v').length, ne = on.filter(r => r.op === 'b').length, na = on.filter(r => r.op === 'a').length;
   const parts = [];
   if (nc) parts.push(`${nc} ${nc === 1 ? 'compra' : 'compras'}`);
   if (nv) parts.push(`${nv} ${nv === 1 ? 'venda' : 'vendas'}`);
+  if (na) parts.push(`${na} ${na === 1 ? 'ajuste' : 'ajustes'} pela Posição`);
   if (ne) parts.push(`${ne} ${ne === 1 ? 'desdobramento ou bonificação' : 'desdobramentos e bonificações'}`);
   $('#b3Sum').textContent = `${rows.length} ${rows.length === 1 ? 'lançamento encontrado' : 'lançamentos encontrados'}` + (on.length ? ` · para salvar: ${parts.join(', ')}` : '');
   const b = $('#b3Save');
@@ -372,32 +481,44 @@ function totals() {
   b.disabled = !on.length || !!bad.length;
 }
 
-async function handleFiles(list) {
+/* As duas planilhas: cada arquivo vai para o lugar certo pelo conteúdo (Movimentação ou Negociação no 1, Posição no 2),
+   mesmo que a pessoa escolha no lugar trocado. A conferência só abre quando as duas estiverem lá. */
+const slot = { mov: [], pos: [] };
+async function handleFiles(list, alvo) {
   list = [...list].filter(Boolean);
   if (!list.length) return;
   $('#b3Msg').textContent = 'Lendo a planilha...';
-  $('#b3Rev').hidden = true;
-  files = [];
-  const bad = [], soRf = [];
+  const bad = [];
+  let novoMov = false;
   for (const f of list) {
     if (f.size > 15 * 1024 * 1024) { bad.push(f.name + ' (arquivo grande demais)'); continue; }
     try {
       const r = await parseFile(f);
-      if (r.ops.length) files.push(r);
-      else if (r.kinds.size) { files.push(r); soRf.push(f.name); }
+      if (r.kinds.has('mov') || r.kinds.has('neg')) { if (!novoMov) { slot.mov = []; novoMov = true; } slot.mov.push(r); }
+      else if (r.kinds.has('pos')) slot.pos = [r];
       else bad.push(f.name);
     } catch (e) { bad.push(f.name); }
   }
-  if (!files.some(f => f.ops.length)) {
-    $('#b3Msg').textContent = bad.length
-      ? `Não reconheci ${bad.join(', ')} como planilha da B3. Baixe pela Área do Investidor em Extratos > Movimentação, no formato Excel.`
-      : 'A planilha não tem compras nem vendas de ações, FIIs, ETFs ou BDRs. Renda fixa e proventos não entram como lançamento.';
-    if (files.length) build();
-    return;
+  showSlots(bad, alvo);
+  if (slot.mov.length && slot.pos.length) {
+    files = [...slot.mov, ...slot.pos];
+    $('#b3Msg').textContent = '';
+    build();
+    $('#b3Rev').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    $('#b3Rev').hidden = true;
+    host.querySelector('.ib').classList.remove('rv');
+    $('#b3Msg').textContent = slot.mov.length ? 'Agora escolha a planilha de Posição (passo 2).' : slot.pos.length ? 'Agora escolha a planilha de Movimentação (passo 1).' : '';
   }
-  $('#b3Msg').textContent = bad.length ? `Não consegui ler: ${bad.join(', ')}. Os outros arquivos estão abaixo.` : '';
-  build();
-  $('#b3Rev').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function showSlots(bad, alvo) {
+  for (const k of ['mov', 'pos']) {
+    const el = host.querySelector(`.slot[data-s="${k}"]`), st = el.querySelector('.st'), fs = slot[k];
+    el.classList.toggle('ok', !!fs.length);
+    st.classList.remove('err');
+    st.textContent = fs.length ? '✓ ' + fs.map(f => f.name).join(', ') : '';
+    if (bad && bad.length && alvo === k) { st.classList.add('err'); st.textContent = `Não reconheci ${bad.join(', ')} como planilha de ${k === 'mov' ? 'Movimentação' : 'Posição'} da B3. Confira o passo a passo e baixe em Excel.`; }
+  }
 }
 
 function save() {
@@ -413,7 +534,7 @@ function save() {
     S.lanc.push(l);
   }
   PI.touched();
-  rows = []; files = [];
+  rows = []; files = []; slot.mov = []; slot.pos = []; showSlots();
   $('#b3Rev').hidden = true;
   $('#b3Msg').textContent = '';
   fechar();
@@ -433,12 +554,15 @@ const fechar = () => { dlg.close ? dlg.close() : dlg.removeAttribute('open'); };
 $('#b3X').onclick = fechar;
 dlg.addEventListener('click', e => { if (e.target === dlg) fechar(); });
 dlg.addEventListener('close', () => host.querySelector('.ib').classList.remove('rv'));
-$('#b3Pick').onclick = () => $('#b3F').click();
-$('#b3F').onchange = e => { const f = [...e.target.files]; e.target.value = ''; handleFiles(f); };
-const drop = $('#b3Drop');
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handleFiles(e.dataTransfer.files); });
+let alvo = 'mov';
+host.querySelectorAll('.slot').forEach(el => {
+  const k = el.dataset.s, drop = el.querySelector('.drop');
+  el.querySelector('.pick').onclick = () => { alvo = k; $('#b3F').multiple = k === 'mov'; $('#b3F').click(); };
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handleFiles(e.dataTransfer.files, k); });
+});
+$('#b3F').onchange = e => { const f = [...e.target.files]; e.target.value = ''; handleFiles(f, alvo); };
 $('#b3List').addEventListener('change', e => {
   const el = e.target, row = el.closest('.ir'); if (!row) return;
   const r = rows[+row.dataset.i], k = el.dataset.k;
@@ -452,7 +576,7 @@ $('#b3List').addEventListener('input', e => {
 $('#b3All').onclick = () => { rows.forEach(r => r.on = true); render(); };
 $('#b3None').onclick = () => { rows.forEach(r => r.on = false); render(); };
 $('#b3Save').onclick = save;
-$('#b3Cancel').onclick = () => { rows = []; files = []; $('#b3Rev').hidden = true; $('#b3Msg').textContent = ''; fechar(); };
+$('#b3Cancel').onclick = () => { rows = []; files = []; slot.mov = []; slot.pos = []; showSlots(); $('#b3Rev').hidden = true; $('#b3Msg').textContent = ''; fechar(); };
 
 // Para testes automatizados.
 window.PIB3 = { parseRows, ticker, pNum, pDate };

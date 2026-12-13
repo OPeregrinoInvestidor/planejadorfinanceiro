@@ -206,7 +206,7 @@ var EN = {
 'Preencha o valor aplicado e os juros.': 'Fill in the amount invested and the interest rate.', 'Aplicação lançada.': 'Investment added.',
 'Rende {0} ao ano.': 'Earns {0} per year.', 'Compra de {0} {1} lançada.': 'Purchase of {0} {1} added.', '{0} investidos': '{0} invested',
 'Patrimônio hoje': 'Net worth today', 'Ganho total': 'Total gain', 'Perda total': 'Total loss', '1 lançamento': '1 entry', '{0} lançamentos': '{0} entries',
-'Ação': 'Stock', 'Venda': 'Sale', 'Desdobro ou bonificação': 'Split or bonus', '+{0} ações': '+{0} shares', 'Remover lançamento': 'Remove entry', '{0} do CDI': '{0} of CDI', '{0} ao ano': '{0} per year', '{0} a.a.': '{0} p.a.', 'desde {0}': 'since {0}',
+'Ação': 'Stock', 'Venda': 'Sale', 'Desdobro ou bonificação': 'Split or bonus', 'Ajuste pela posição': 'Position adjustment', 'ações': 'shares', '+{0} ações': '+{0} shares', 'Remover lançamento': 'Remove entry', '{0} do CDI': '{0} of CDI', '{0} ao ano': '{0} per year', '{0} a.a.': '{0} p.a.', 'desde {0}': 'since {0}',
 '<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>': '<p class="note" style="margin:0">No entries yet. Use the form next to this to add your first purchase or investment.</p>',
 'Qtd': 'Shares', 'Preço médio': 'Avg. price', 'Cotação': 'Price', 'Valor hoje': 'Value today', 'Ganho': 'Gain',
 '<p class="note" style="margin:0">Nenhuma ação lançada.</p>': '<p class="note" style="margin:0">No stocks added.</p>',

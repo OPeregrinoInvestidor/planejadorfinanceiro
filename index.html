@@ -1589,8 +1589,10 @@ const rfRate=l=>l.mod==='cdi'?(+l.tx||0)/100*(+S.cdi||0):(+l.tx||0);
 function rfNow(l){const days=Math.max(0,(Date.parse(today())-Date.parse(l.d||today()))/864e5);return (+l.v||0)*Math.pow(1+rfRate(l)/100,days/365)}
 /* Lançamentos de ação: op ausente = compra; op 'v' = venda (tira ações pelo preço médio, então o preço médio não muda);
    op 'b' = desdobramento ou bonificação (entra quantidade com preço 0 ou custo atribuído, então o preço médio cai). Vendas e eventos vêm da importação da B3. */
-const lancOrd=L=>L.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')||((a.op==='v')-(b.op==='v')));
+const lancOrd=L=>L.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')||((a.op==='v')-(b.op==='v'))||((a.op==='a')-(b.op==='a')));
 function posAdd(a,l,fxr){const q=+l.q||0;
+  /* op 'a' = ajuste pela Posição da B3: q positivo soma ações sem custo; q negativo tira ações sem mudar o preço médio. */
+  if(l.op==='a'){if(q>=0){a.q+=q;return}const pm=a.q>0?a.cost/a.q:0,pmN=a.q>0?a.costN/a.q:0;a.q=Math.max(0,a.q+q);a.cost=pm*a.q;a.costN=pmN*a.q;if(a.q<1e-9){a.q=0;a.cost=0;a.costN=0}return}
   if(l.op==='v'){const r=a.q>0?Math.min(1,q/a.q):0;a.cost-=a.cost*r;a.costN-=a.costN*r;a.q=Math.max(0,a.q-q);if(a.q<1e-9){a.q=0;a.cost=0;a.costN=0}return}
   const v=q*(+l.p||0);a.q+=q;a.costN+=v;a.cost+=a.us?v*fxr:v}
 function carteira(){const A={},RF=[],fx=fxNow();
@@ -1715,8 +1717,8 @@ function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d|
         <div><small>${T('Desde o início')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b><small>${c.cost?tl`sobre ${esc(brl2(c.cost))} aplicados`:''}</small>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
   $('#lcDel').hidden=!L.length;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
-  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)}),k=isUS(l)?'':clsOf(l);return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):CLN[k]||'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:'')};
-  $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${l.op==='b'&&!+l.p?tl`+${esc(fin(l.q))} ações`:`${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}`}</small></div><b>${l.op==='v'?'−':''}${esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
+  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)}),k=isUS(l)?'':clsOf(l);return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):CLN[k]||'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:l.op==='a'?`<span class="tg ev">${T('Ajuste pela posição')}</span>`:'')};
+  $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${l.op==='a'?`${+l.q<0?'−':'+'}${esc(fin(Math.abs(+l.q||0)))} ${T('ações')}`:l.op==='b'&&!+l.p?tl`+${esc(fin(l.q))} ações`:`${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}`}</small></div><b>${l.op==='a'?'—':(l.op==='v'?'−':'')+esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
     :`<div class="lrow"><div><span class="tg rf">${T(l.cl==='tes'?'Tesouro Direto':l.cl==='cdb'?'CDB':'Renda fixa')}</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
   const nat=a=>a.us&&BR?usd2:brl2,qs=a=>a.has?nat(a)(a.Q.p):((!BR&&!a.us)||(a.Q&&a.Q.err)?'—':'...');
   const wb=(v,k)=>`<span class="wbar" style="--k:var(--t-${k})"><i style="width:${Math.min(100,share(v)).toFixed(1)}%"></i></span>`;
@@ -1760,7 +1762,7 @@ function exportData(){
     dividas:cm().debts.map(d=>{const o=plan.order.find(x=>x.id===d.id);return[d.n,+d.s||0,+d.j||0,+d.p||0,!plan.stuck&&o&&o.done?addMonths(o.done):'Sem previsão']}),
     reserva:[['Meses de cobertura',+S.res.mes||0],['Custo essencial por mês',r.custo],['Meta da reserva',r.meta],['Já guardado',+S.res.guard||0],['Falta',r.falta],['Aporte mensal',+S.res.apo||0],['Progresso (%)',+(r.p*100).toFixed(1)]],
     inv:(()=>{const c=carteira();return[...c.ac.map(a=>[a.us&&BR?a.tk+' (US$)':a.tk,a.us&&BR?'Ações EUA':'Ações','Renda variável',r2(a.q),r2(a.pm),a.has?a.Q.p:'',r2(a.cost),r2(a.val)]),...c.RF.map(l=>[l.n,l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} ao ano`,'Renda fixa','','','',r2(+l.v||0),r2(l.now)])]})(),
-    compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),(isUS(l)&&BR?'Ação EUA':'Ação')+(l.op==='v'?' · '+T('Venda'):l.op==='b'?' · '+T('Desdobro ou bonificação'):''),isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
+    compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),(isUS(l)&&BR?'Ação EUA':'Ação')+(l.op==='v'?' · '+T('Venda'):l.op==='b'?' · '+T('Desdobro ou bonificação'):l.op==='a'?' · '+T('Ajuste pela posição'):''),isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
     metas:out.map(({g,p,n,falta,m})=>[g.n,+g.alvo||0,+g.guard||0,falta,g.prazo?g.prazo.split('-').reverse().join('/'):'',+(p*100).toFixed(1),g.alvo&&falta>0&&n>0?Math.round(m):0])
   };
 }
