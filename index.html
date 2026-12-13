@@ -109,6 +109,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tag{position:absolute;transform:translate(-50%,-150%);font-size:13px;font-weight:600;background:rgba(9,36,32,.82);color:#fff;padding:2px 8px;border-radius:99px;white-space:nowrap;pointer-events:none}
 .tag.me{background:var(--sun);color:var(--sunink)}
+.tag i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+#leads line{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.5 4.5}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px}
 .tile{display:grid;gap:6px;text-decoration:none;background:var(--card);border-radius:16px;padding:18px;border:1px solid transparent}
 .tile:hover{border-color:var(--pine2)}
@@ -462,7 +464,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 .et i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none;background:var(--line);color:var(--mut);font-size:13px}
 .et.dn i{background:#1a8a4a;color:#fff}.et.nx i{background:var(--sun);color:var(--sunink)}
 .et.nx{border-color:var(--sun)}.et[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
-@media(max-width:640px){.et{font-size:12.5px;padding:3px 8px 3px 3px;min-height:34px}.et i{width:24px;height:24px}.et span{max-width:10.5em;overflow:hidden;text-overflow:ellipsis}.trilha{aspect-ratio:4/5}}
+@media(max-width:640px){.et{font-size:12.5px;padding:3px 8px 3px 3px;min-height:34px}.et i{width:24px;height:24px}.et span{max-width:10.5em;overflow:hidden;text-overflow:ellipsis}.trilha{aspect-ratio:4/5}.hero .tag{font-size:12px;padding:1px 7px}.hero .tag i{width:8px;height:8px;margin-right:4px}}
 .etp{background:var(--pine);color:var(--on);border-radius:16px;padding:clamp(16px,2.4vw,22px);margin-top:12px;display:grid;gap:12px}
 .etp .k{color:var(--on2);font-size:14px;font-weight:600}
 .etp h4{margin:0;font-size:22px;font-weight:800;line-height:1.15}
@@ -662,7 +664,7 @@ body.locked .lat{display:none!important}
         <path d="M0 300 C120 260 220 290 330 270 C430 252 520 300 640 280 L640 400 L0 400Z" style="fill:color-mix(in srgb,var(--pine),#fff 8%)"/>
         <path d="M0 350 C140 320 260 360 400 340 C500 326 580 350 640 340 L640 400 L0 400Z" style="fill:color-mix(in srgb,var(--pine),#fff 3%)"/>
         <path id="trail" d="M30 392 C170 372 150 330 250 322 C350 314 380 290 400 262 C420 232 470 222 468 192 C466 160 500 140 520 96" fill="none" stroke="#f3e3bd" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>
-        <g id="marks"></g>
+        <g id="leads"></g><g id="marks"></g>
       </svg>
       <div id="tags"></div>
     </div>
@@ -1250,17 +1252,48 @@ function renderHome(){
   const tc=tileCharts(b,r,spent,plan,tot);
   $('#tiles').innerHTML=TL.map(([h,t,v,s])=>`<a class="tile${tc[h]?' ch':''}" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i>${tc[h]?`<span class="tch">${tc[h]}</span>`:''}</a>`).join('');
   const tr=$('#trail'),Ln=tr.getTotalLength();
-  const items=[{n:T('Reserva'),p:r.p,a:r.meta}];for(const g of S.goals)if(g.alvo)items.push({n:g.n||T('Meta'),p:Math.min(1,g.guard/g.alvo),a:g.alvo});
+  /* Cada bandeira tem a cor da meta na aba Metas; a reserva fica com o coral (emergência), a última cor da paleta, que só se repete a partir da oitava meta. */
+  const items=[{n:T('Reserva'),p:r.p,a:r.meta,c:'var(--c8)'}];S.goals.forEach((g,i)=>{if(g.alvo)items.push({n:g.n||T('Meta'),p:Math.min(1,g.guard/g.alvo),a:g.alvo,c:`var(--c${i%8+1})`})});
   const totA=items.reduce((t,i)=>t+i.a,0),me=totA?items.reduce((t,i)=>t+i.p*i.a,0)/totA:0;
   let marks='',tags='';const q=tr.getPointAtLength(Ln*Math.max(.03,me)),used=[{x:q.x,y:q.y-12},{x:q.x,y:q.y-38},{x:q.x,y:q.y-56}];
   for(const it of items){if(!it.a)continue;const pt=tr.getPointAtLength(Ln*Math.max(.02,it.p));
-    marks+=`<g transform="translate(${pt.x} ${pt.y})"><line x1="0" y1="0" x2="0" y2="-26" stroke="#f3e3bd" stroke-width="2.5"/><path d="M1 -26 L20 -20 L1 -14Z" fill="#ffb000"/><ellipse cx="0" cy="1" rx="5" ry="2" fill="#0b2b27" opacity=".5"/></g>`;
+    marks+=`<g transform="translate(${pt.x} ${pt.y})"><line x1="0" y1="0" x2="0" y2="-26" stroke="#f3e3bd" stroke-width="2.5"/><path d="M1 -26 L20 -20 L1 -14Z" style="fill:${it.c}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><ellipse cx="0" cy="1" rx="5" ry="2" fill="#0b2b27" opacity=".5"/></g>`;
     let ty=pt.y-30;while(used.some(u=>Math.abs(u.y-ty)<26&&Math.abs(u.x-pt.x)<150))ty-=26;used.push({x:pt.x,y:ty});
-    tags+=`<span class="tag" translate="no" style="left:${pt.x/6.4}%;top:${ty/4}%">${esc(it.n)} ${esc(pct(it.p*100))}</span>`}
+    tags+=`<span class="tag" translate="no" data-fx="${pt.x.toFixed(1)}" data-fy="${(pt.y-27).toFixed(1)}" data-c="${it.c}" style="left:${pt.x/6.4}%;top:${ty/4}%"><i style="background:${it.c}"></i>${esc(it.n)} ${esc(pct(it.p*100))}</span>`}
   marks+=`<g transform="translate(${q.x} ${q.y}) scale(.72)">${avatarSVG(S.perfil&&S.perfil.av)}</g>`;
-  tags+=`<span class="tag me" style="left:${q.x/6.4}%;top:${(q.y-54)/4}%">${tl`Você ${esc(pct(me*100))}`}</span>`;
-  $('#marks').innerHTML=marks;$('#tags').innerHTML=tags;renderHist();
+  tags+=`<span class="tag me" data-qx="${q.x.toFixed(1)}" data-qy="${q.y.toFixed(1)}" style="left:${q.x/6.4}%;top:${(q.y-54)/4}%">${tl`Você ${esc(pct(me*100))}`}</span>`;
+  $('#marks').innerHTML=marks;$('#tags').innerHTML=tags;drawLeads();renderHist();
 }
+/* Arruma as etiquetas pelo tamanho real (no celular elas ocupam mais da cena) e liga cada uma à sua bandeira com uma linha pontilhada
+   na cor da meta. Uma etiqueta não cobre outra, nem a do "Você", nem uma bandeira, nem a linha de outra meta. */
+function drawLeads(){const sc=$('#tags')&&$('#tags').parentNode,g=$('#leads');if(!sc||!g)return;const s=sc.getBoundingClientRect();if(!s.width){g.innerHTML='';return}
+  const kx=640/s.width,ky=400/s.height,ts=[...sc.querySelectorAll('.tag[data-fx]')],me=sc.querySelector('.tag.me'),box=[],segs=[];
+  const hit=(a,b,m)=>a.x0<b.x1+m&&b.x0<a.x1+m&&a.y0<b.y1+m&&b.y0<a.y1+m;
+  if(me){const qx=+me.dataset.qx,qy=+me.dataset.qy;box.push({x0:qx-17,x1:qx+17,y0:qy-50,y1:qy+4,f:me})}
+  for(const t of ts){const fx=+t.dataset.fx,fy=+t.dataset.fy;box.push({x0:fx-3,x1:fx+21,y0:fy,y1:fy+27,f:t})}
+  const tr=$('#trail'),TL=tr.getTotalLength(),tp=[];for(let d=0;d<=TL;d+=8){const p=tr.getPointAtLength(d);tp.push(p)}
+  const it=ts.map(t=>({t,fx:+t.dataset.fx,fy:+t.dataset.fy,bot:+t.dataset.fy+27,w:t.offsetWidth*kx,h:t.offsetHeight*ky})).sort((a,b)=>a.fy-b.fy);
+  if(me)it.unshift({t:me,me:1,fx:+me.dataset.qx,fy:+me.dataset.qy-50,bot:+me.dataset.qy+6,w:me.offsetWidth*kx,h:me.offsetHeight*ky});
+  const segHit=(x1,y1,x2,y2,b)=>{for(let i=1;i<12;i++){const x=x1+(x2-x1)*i/12,y=y1+(y2-y1)*i/12;if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return true}return false};
+  const cross=(a,b)=>{const d=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return d(a.p,a.q,b.p)*d(a.p,a.q,b.q)<0&&d(b.p,b.q,a.p)*d(b.p,b.q,a.q)<0};
+  for(const o of it){const{fx,fy,w,h}=o,m=4*kx,c=[];
+    for(let k=0;k<34;k++)for(const f of[0,-.35,.35,-.7,.7,-1.1,1.1,-1.6,1.6,-2.2,2.2]){
+      const up=fy-(o.me?6:12)*ky-k*h*.4,dn=o.bot+(o.me?6:12)+k*h*.4;
+      for(const[y0,ay,by,pen]of[[up-h,up,fy,0],[dn,dn,o.bot,60]]){const x0=Math.min(Math.max(fx-w/2+f*w,4),636-w);
+        if(y0<2||y0+h>398)continue;c.push({x0,x1:x0+w,y0,y1:y0+h,ay,by,cost:Math.abs(ay-by)+Math.abs(f)*w*.8+pen})}}
+    c.sort((a,b)=>a.cost-b.cost);let best=null;
+    for(const r of c){const ax=Math.min(Math.max(fx,r.x0+10),r.x1-10),sg={p:{x:fx,y:r.by},q:{x:ax,y:r.ay}};
+      if(box.some(b=>b.f!==o.t&&(hit(r,b,m)||segHit(fx,r.by,ax,r.ay,b))))continue;
+      if(tp.some(p=>p.x>r.x0-3&&p.x<r.x1+3&&p.y>r.y0-3&&p.y<r.y1+3))continue;
+      if(segs.some(l=>segHit(l.p.x,l.p.y,l.q.x,l.q.y,{x0:r.x0-m,x1:r.x1+m,y0:r.y0-m,y1:r.y1+m})||cross(l,sg)))continue;
+      best=r;best.ax=ax;break}
+    if(!best){/* Cena cheia (muitas metas no celular): fica com o lugar que menos cobre as outras etiquetas. */
+      const pen=r=>box.reduce((t,b)=>t+(b.f!==o.t&&hit(r,b,0)?(b.f?40:400):0),0)+tp.reduce((t,p)=>t+(p.x>r.x0&&p.x<r.x1&&p.y>r.y0&&p.y<r.y1?8:0),0)+r.cost;
+      best=c.reduce((a,r)=>!a||pen(r)<pen(a)?r:a,null)||{x0:fx-w/2,x1:fx+w/2,y0:fy-h-6,y1:fy-6,ay:fy-6,by:fy};best.ax=Math.min(Math.max(fx,best.x0+10),best.x1-10)}
+    box.push(best);segs.push({p:{x:fx,y:best.by},q:{x:best.ax,y:best.ay}});o.r=best;
+    o.t.style.cssText=`left:${best.x0/6.4}%;top:${best.y0/4}%;transform:none`}
+  g.innerHTML=it.map(o=>!o.me&&Math.hypot(o.r.ax-o.fx,o.r.ay-o.r.by)>4?`<line x1="${o.fx}" y1="${o.r.by}" x2="${o.r.ax.toFixed(1)}" y2="${o.r.ay.toFixed(1)}" style="stroke:${o.t.dataset.c}"/>`:'').join('')}
+if(window.ResizeObserver){const sc=$('#tags');if(sc)new ResizeObserver(()=>drawLeads()).observe(sc.parentNode)}
 
 /* Mini gráfico de cada bloco do Início: um resumo visual de cada aba. */
 function tileCharts(b,r,spent,plan,tot){const o={},sz=76;
