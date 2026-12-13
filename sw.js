@@ -1,8 +1,8 @@
-/* Service worker do app O Peregrino Investidor.
+/* Service worker do app Planejador Peregrino.
    Guarda só os arquivos do próprio site (páginas, bibliotecas e ícones) para o app abrir rápido e funcionar sem internet.
    Nunca guarda respostas de outros endereços (Supabase, cotações, contador de visitas, fontes): essas passam direto pela rede,
    então os dados de uma conta nunca ficam no cache e não aparecem para outra pessoa depois de sair. */
-const VERSAO = 'pi-v20';
+const VERSAO = 'pi-v21';
 const ARQUIVOS = [
   './', 'index.html', 'i18n.js', 'importar.js', 'importar-b3.js', 'feedback.js', 'privacidade.html', 'termos.html', 'manifest.webmanifest',
   'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',

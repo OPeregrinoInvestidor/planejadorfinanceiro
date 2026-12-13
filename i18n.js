@@ -36,7 +36,7 @@ var EN = {
 'Páginas': 'Pages', 'Início': 'Home', 'Orçamento': 'Budget', 'Gastos': 'Spending', 'Reserva': 'Emergency fund', 'Investimentos': 'Investments',
 'Metas': 'Goals', 'Dívidas': 'Debts', 'Conteúdo': 'Articles', 'Abrir menu do perfil': 'Open profile menu', 'Perfil': 'Profile',
 'Ver o tutorial': 'Watch the tutorial', 'Instalar app no celular': 'Install the app on your phone', 'Sair': 'Sign out', 'Entrar': 'Sign in',
-'Planejamento financeiro pessoal': 'Personal financial planning', 'Sua jornada financeira, passo a passo': 'Your financial journey, step by step',
+'Planejamento financeiro pessoal': 'Personal financial planning', 'Planejador financeiro pessoal': 'Personal finance planner', 'Sua jornada financeira, passo a passo': 'Your financial journey, step by step',
 'Orçamento nas seis categorias que importam': 'A budget built on the six categories that matter',
 'Gastos registrados por chat, escrevendo ou falando': 'Log spending by chat, typing or talking',
 'Dívidas, reserva de emergência e metas mês a mês': 'Debts, emergency fund and goals, month by month',
@@ -65,7 +65,7 @@ var EN = {
 'Sem conexão: salvo neste aparelho, envio quando voltar.': 'Offline: saved on this device, will sync when you are back online.',
 'Seus dados ficam salvos na sua conta.': 'Your data is saved to your account.',
 'Seus dados ficam salvos só neste navegador, neste aparelho.': 'Your data is saved only in this browser, on this device.',
-'Peregrino · Planejador financeiro pessoal gratuito': 'Peregrino · Free personal finance planner',
+'Planejador Peregrino · Planejamento financeiro pessoal gratuito': 'Planejador Peregrino · Free personal finance planner',
 
 /* ---------- barra do mês ---------- */
 'Mês de referência': 'Month', 'Mês anterior': 'Previous month', 'Próximo mês': 'Next month', 'Ocultar valores': 'Hide amounts', 'Mostrar valores': 'Show amounts',
@@ -252,7 +252,7 @@ var EN = {
 '✓ Cajado': '✓ Staff', '✓ Mochila': '✓ Backpack', '✓ Chapéu': '✓ Hat',
 
 /* ---------- rodapé, avisos, instalar ---------- */
-'Conteúdo do Peregrino': 'Peregrino articles', 'Privacidade': 'Privacy', 'Instalar app': 'Install app', 'Apagar tudo': 'Delete everything',
+'Conteúdo do Peregrino Investidor': 'Peregrino Investidor articles', 'Privacidade': 'Privacy', 'Instalar app': 'Install app', 'Apagar tudo': 'Delete everything',
 'Confirmar: apagar tudo': 'Confirm: delete everything', 'Tudo apagado.': 'Everything deleted.',
 /* ---------- restaurar do zero (por aba) ---------- */
 'Restaurar do zero': 'Start over', 'Restaurar do zero: Orçamento': 'Start over: Budget', 'Restaurar do zero: Gastos': 'Start over: Spending',
@@ -378,7 +378,7 @@ var EN = {
 'Todos os módulos do Peregrino:': 'Every Peregrino module:', 'Quer saber quando abrir?': 'Want to know when it opens?', 'Seu e-mail': 'Your email', 'Quero ser avisado': 'Notify me',
 'Assinar o Peregrino+': 'Subscribe to Peregrino+', 'Entre na sua conta para assinar': 'Sign in to subscribe', 'Cancelar assinatura': 'Cancel subscription', 'Toque de novo para confirmar': 'Tap again to confirm',
 'por ano': 'per year', 'por mês': 'per month', 'Cancele quando quiser.': 'Cancel anytime.', 'Dá {0} por mês. Economia de {1}% sobre o mensal.': 'That is {0} a month. You save {1}% over monthly.',
-'Orçamento do mês': 'Monthly budget', 'Registro de gastos por chat e voz': 'Spending log by chat and voice', 'Artigos e trilha do Peregrino': 'Peregrino articles and trail',
+'Orçamento do mês': 'Monthly budget', 'Registro de gastos por chat e voz': 'Spending log by chat and voice', 'Artigos e trilha do Peregrino Investidor': 'Peregrino Investidor articles and trail',
 'Reserva de emergência': 'Emergency fund', 'Controle de dívidas': 'Debt tracker', 'Importar extrato do banco': 'Import bank statements', 'Baixar em Excel e PDF': 'Download as Excel and PDF',
 'E os meus dados?': 'What about my data?', 'Nada se perde. Se um módulo não estiver no seu plano, os dados dele ficam guardados e voltam a aparecer quando você assinar.': 'Nothing is lost. If a module is not in your plan, its data stays saved and comes back when you subscribe.',
 'Já posso assinar?': 'Can I subscribe now?', 'Ainda não. Por enquanto ninguém é cobrado. Deixe seu e-mail e avisamos quando abrir.': 'Not yet. For now nobody is charged. Leave your email and we will let you know when it opens.',
