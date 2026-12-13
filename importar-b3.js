@@ -58,10 +58,11 @@ function ticker(s) {
 /* Classe do ativo pelo nome do produto ou pela aba da Posição: FII, ETF ou BDR (sem classe = ação). */
 function clOf(tk, nome) {
   const n = norm(nome);
-  if (/\bbdr\b/.test(n) || /3[2-5]$/.test(tk)) return 'bdr';
-  if (/\betf\b|fundo de indice|ishares|^it now|indice/.test(n)) return 'etf';
-  if (/\bfii\b|imobiliari|fiagro|fundo de investimento/.test(n)) return 'fii';
-  return '';
+  if (/3[2-5]$/.test(tk) || /\bbdr\b/.test(n)) return 'bdr';
+  if (!/1[1-5]$/.test(tk)) return '';                    // final 3, 4... é ação (mesmo com "imobiliários" no nome, como MULT3)
+  if (/\betf\b|fundo de i(ndice)?\b|fdo\.? de indice|fundo de indice|ishares?\b/.test(n)) return 'etf';
+  if (/\bfii\b|fdo\.? inv\.? imob|fundo de investimento imobiliario|fiagro|^fundo de investimento\b/.test(n)) return 'fii';
+  return n ? 'acao' : '';                                // unit com nome conhecido (BPAC11, TAEE11) é ação; sem nome, o app adivinha pelo código
 }
 
 /* ---------- leitura das planilhas ---------- */
@@ -83,7 +84,7 @@ function findHeader(rows) {
 /* Lê uma aba (já em linhas) e devolve as operações encontradas e o que ficou de fora. */
 function parseRows(rows, sheetName) {
   const f = findHeader(rows);
-  const res = { kind: null, ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0 }, manual: [] };
+  const res = { kind: null, ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0, emp: 0 }, manual: [] };
   if (!f) return res;
   res.kind = f.kind;
   const c = n => f.h.indexOf(n);
@@ -108,14 +109,24 @@ function parseRows(rows, sheetName) {
 
   if (f.kind === 'mov') {
     const cE = c('entrada/saida'), cD = c('data'), cT = c('movimentacao'), cP0 = c('produto'), cQ = c('quantidade'), cP = c('preco unitario'), cV = c('valor da operacao');
-    for (const r of body) {
+    /* Em ordem de data (a B3 lista do mais novo para o mais antigo), para casar cada empréstimo com a devolução. */
+    const lin = body.map((r, i) => ({ r, i, dt: pDate(r[cD]) || '' })).sort((a, b) => a.dt.localeCompare(b.dt) || b.i - a.i).map(x => x.r);
+    const lent = {};
+    for (const r of lin) {
       const dt = pDate(r[cD]), tp = norm(r[cT]), es = norm(r[cE]), prod = String(r[cP0] ?? '').trim();
       if (!dt || !tp) continue;
       if (/excluido|cancelado/.test(tp)) continue;
       const cred = /^cred/.test(es), deb = /^deb/.test(es);
-      const tk = ticker(prod), q = pNum(r[cQ]), p = pNum(r[cP]), v = pNum(r[cV]);
+      let tk = ticker(prod);
+      if (/^[A-Z]{4}1[2-5]$/.test(tk)) tk = tk.slice(0, 4) + '11'; // direito ou recibo de subscrição de FII/unit: vira a cota (…11) depois
+      const q = pNum(r[cQ]), p = pNum(r[cP]), v = pNum(r[cV]);
       if (/^(dividendo|juros sobre capital|rendimento|reembolso)/.test(tp)) { if (cred && v > 0) { res.skip.prov += v; res.skip.provN++; } continue; }
       if (!tk) { if (/tesouro|cdb|lci|lca|cri|cra|debenture/i.test(norm(prod)) || /^(aplicacao|resgate|juros|cobranca de taxa|amortizacao|vencimento)/.test(tp)) res.skip.rf++; else res.skip.outros++; continue; }
+      /* Aluguel de ações (empréstimo): a saída vem sem preço e a volta vem como uma entrada da mesma quantidade.
+         As ações emprestadas continuam sendo da pessoa, então nenhuma das duas linhas mexe na carteira. */
+      const L = lent[tk] || (lent[tk] = []);
+      if (/^transferencia - liquidacao/.test(tp) && deb && !(p > 0) && !(v > 0) && q > 0) { L.push(r6(q)); res.skip.emp++; continue; }
+      if (/^transferencia - liquidacao/.test(tp) && cred && L.includes(r6(q))) { L.splice(L.indexOf(r6(q)), 1); continue; }
       if (/^transferencia - liquidacao|^compra|^venda/.test(tp) && (cred || deb)) {
         let pp = p > 0 ? p : (v > 0 && q > 0 ? v / q : NaN);
         if (!(q > 0) || !(pp > 0)) { res.skip.outros++; continue; }
@@ -150,7 +161,7 @@ function csvRows(t) {
 
 async function parseFile(file) {
   const name = (file.name || '').toLowerCase();
-  const out = { name: file.name, kinds: new Set(), ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0 }, manual: [] };
+  const out = { name: file.name, kinds: new Set(), ops: [], skip: { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0, emp: 0 }, manual: [] };
   const add = r => {
     if (!r.kind) return;
     out.kinds.add(r.kind); out.ops.push(...r.ops); out.manual.push(...r.manual);
@@ -344,11 +355,12 @@ function render() {
   else if (dts.length) info.push(`De ${br(dts[0])} a ${br(dts[dts.length - 1])}, lido do extrato de ${[...new Set(all.filter(k => k !== 'rf'))].map(k => nm[k]).join(' e ')} da B3.`);
   $('#b3Info').textContent = info.join(' ');
   // o que ficou de fora
-  const sk = { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0 }, man = [];
+  const sk = { prov: 0, provN: 0, rf: 0, opc: 0, outros: 0, emp: 0 }, man = [];
   for (const f of files) { for (const k in sk) sk[k] += f.skip[k]; man.push(...f.manual); }
   const outs = [];
   if (sk.provN) outs.push(`Você recebeu <b>${esc(brl2(sk.prov))}</b> em proventos (dividendos, JCP e rendimentos de FIIs) neste período. Eles não mudam a quantidade de cotas, então não entram como lançamento.`);
   if (sk.rf) outs.push('Tesouro Direto, CDB e outras aplicações de renda fixa ficaram de fora: a B3 não informa a taxa de juros. Lance cada uma em <b>CDB e porquinho</b>.');
+  if (sk.emp) outs.push(`${sk.emp} ${sk.emp === 1 ? 'empréstimo (aluguel) de ações ficou' : 'empréstimos (aluguel) de ações ficaram'} de fora: ações emprestadas continuam sendo suas, então seguem na carteira.`);
   if (sk.opc) outs.push(`${sk.opc} ${sk.opc === 1 ? 'operação' : 'operações'} de opções, termo ou futuro ficaram de fora.`);
   if (man.length) outs.push(`Confira na mão, porque mudam a quantidade de um jeito que a planilha não detalha: ${esc([...new Set(man)].slice(0, 6).join('; '))}${man.length > 6 ? '...' : ''}.`);
   if (files.some(f => f.kinds.has('mov')) && !files.some(f => f.kinds.has('neg'))) outs.push('No extrato de Movimentação, a data de cada compra e venda é a da liquidação (cerca de 2 dias úteis depois do negócio).');
