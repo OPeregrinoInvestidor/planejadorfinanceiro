@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do Peregrino</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<!-- Painel só para o dono do site. Os números vêm da função painel_admin() do Supabase (supabase/painel.sql),
+     que só responde para as contas da lista "admins" e só devolve totais, nunca dados de uma pessoa. -->
+<script>try{var t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t&&t.m==='escuro')document.documentElement.dataset.theme='dark';else if(t&&t.m&&t.m!=='auto')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<style>
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1413);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#566765,#9fb2ae);
+--line:light-dark(#dbe4e2,#243633);--card:light-dark(#f3f7f6,#111f1d);--pine:light-dark(#12453f,#0d332e);
+--red:light-dark(#b3261e,#ff8a80);
+/* Cores dos planos (conferidas para daltonismo, claro e escuro). */
+--c-pago:light-dark(#008a78,#1fae9a);--c-teste:light-dark(#c98a00,#c48a06);--c-gratis:light-dark(#5a72c8,#7f94e6);
+--bar:light-dark(#008a78,#1fae9a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+header{background:var(--pine);color:#f1f7f5;padding:18px max(5vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:800;flex:1 1 220px}
+header small{color:#cfe7e4;font-size:13px}
+header button{background:transparent;color:#f1f7f5;border-color:rgba(255,255,255,.35)}
+main{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:32px 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:16px;padding:16px 18px;display:grid;gap:2px;align-content:start}
+.tile b{font-size:32px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{font-weight:600}
+.tile small{color:var(--mut);font-size:13px}
+.box{background:var(--card);border-radius:16px;padding:18px}
+button{font:inherit;font-weight:600;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer}
+button.pri{background:var(--pine);color:#f1f7f5;border-color:var(--pine)}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+#entrar{max-width:380px;margin:40px auto;display:grid;gap:14px}
+.erro{color:var(--red);font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+#msg{font-size:16px;margin:24px 0}
+/* Barra dos planos */
+.seg{display:flex;gap:2px;height:28px;margin:6px 0 14px}
+.seg div{border-radius:4px;min-width:4px;position:relative}
+.leg{display:flex;flex-wrap:wrap;gap:10px 24px}
+.leg div{display:flex;align-items:center;gap:8px}
+.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.leg b{font-variant-numeric:tabular-nums}
+.det{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 24px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+.det div{display:flex;justify-content:space-between;gap:12px}
+.det b{font-variant-numeric:tabular-nums}
+/* Gráfico de cadastros por dia */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:220px;overflow:visible}
+.chart .grid-l{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--mut);font-size:11px;font-family:inherit}
+.chart .b{fill:var(--bar)}
+.chart rect.hit{fill:transparent}
+.chart g:hover .b{opacity:.75}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+details{margin-top:10px;font-size:14px}
+details table{border-collapse:collapse;margin-top:8px}
+details td,details th{padding:3px 12px 3px 0;text-align:left;font-variant-numeric:tabular-nums}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel do Peregrino</h1>
+  <small id="quando"></small>
+  <button id="atualizar" hidden>Atualizar</button>
+  <button id="sair" hidden>Sair</button>
+</header>
+<main>
+  <form id="entrar" hidden>
+    <p>Entre com a sua conta do Peregrino. Só contas autorizadas veem os números.</p>
+    <label>E-mail <input id="email" type="email" autocomplete="username" required></label>
+    <label>Senha <input id="senha" type="password" autocomplete="current-password" required></label>
+    <button class="pri" type="submit">Entrar</button>
+    <p class="erro" id="erroEntrar" role="alert"></p>
+  </form>
+  <p id="msg" class="mut" role="status">Carregando…</p>
+  <div id="painel" hidden>
+    <h2>Cadastros</h2>
+    <div class="grid">
+      <div class="tile"><span>Inscritos</span><b id="k-inscritos"></b><small>Todas as contas criadas</small></div>
+      <div class="tile"><span>Cadastros confirmados</span><b id="k-confirmados"></b><small id="k-semconf"></small></div>
+      <div class="tile"><span>Novos hoje</span><b id="k-novos_hoje"></b><small id="k-novos"></small></div>
+    </div>
+
+    <h2>Uso</h2>
+    <div class="grid">
+      <div class="tile"><span>Ativos</span><b id="k-ativos_30d"></b><small>Entraram ou salvaram algo nos últimos 30 dias</small></div>
+      <div class="tile"><span>Usando</span><b id="k-usando_7d"></b><small>Salvaram algo nos últimos 7 dias</small></div>
+      <div class="tile"><span>Usando hoje</span><b id="k-usando_hoje"></b><small>Salvaram algo nas últimas 24 horas</small></div>
+      <div class="tile"><span>Já preencheram o app</span><b id="k-com_dados"></b><small>Têm algum dado salvo na conta</small></div>
+    </div>
+
+    <h2>Planos</h2>
+    <div class="box">
+      <div class="seg" id="seg" role="img"></div>
+      <div class="leg" id="leg"></div>
+      <div class="det">
+        <div><span>Pago mensal</span><b id="k-pagos_mes"></b></div>
+        <div><span>Pago anual</span><b id="k-pagos_ano"></b></div>
+        <div><span>Assinaram e só pagam no fim do teste</span><b id="k-pagos_ainda_no_teste"></b></div>
+        <div><span>Cancelaram, mas ainda têm o período pago</span><b id="k-pagos_cancelando"></b></div>
+        <div><span>Teste grátis acaba nos próximos 7 dias</span><b id="k-teste_acaba_7d"></b></div>
+        <div><span>Já cancelaram alguma assinatura</span><b id="k-cancelados"></b></div>
+        <div><span>Receita por mês (estimada)</span><b id="k-receita"></b></div>
+      </div>
+      <p class="mut" style="margin:14px 0 0">O teste de 30 dias conta a partir da criação da conta (ou de 12/12/2026 para quem já tinha conta). Quem usa o app sem conta também ganha o teste, mas não aparece aqui.</p>
+    </div>
+
+    <h2>Cadastros por dia (últimos 30 dias)</h2>
+    <div class="box">
+      <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+      <details><summary>Ver em tabela</summary><table id="tabela"></table></details>
+    </div>
+
+    <h2>Visitas do site</h2>
+    <div class="box">
+      <p style="margin:0">As visitas (inclusive de quem não criou conta) ficam no contador de visitas: <a href="https://operegrinoinvestidor.goatcounter.com" target="_blank" rel="noopener">abrir o GoatCounter</a>.</p>
+    </div>
+  </div>
+</main>
+<script src="vendor/supabase.js"></script>
+<script>
+const SUPA_URL='https://scninmlzjckxxxqnoexh.supabase.co',SUPA_KEY='sb_publishable_qK40kBRCi107TTQsalO2lw_R7MLKZE1';
+const $=s=>document.querySelector(s);
+const num=v=>(+v||0).toLocaleString('pt-BR');
+const real=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+
+function mostrar(estado,texto){
+  $('#entrar').hidden=estado!=='entrar';$('#painel').hidden=estado!=='painel';
+  $('#atualizar').hidden=$('#sair').hidden=estado==='entrar';
+  $('#msg').hidden=!texto;$('#msg').textContent=texto||'';
+}
+
+async function carregar(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){mostrar('entrar');return}
+  if($('#painel').hidden)mostrar('carregando','Carregando…');
+  const{data,error}=await sb.rpc('painel_admin');
+  if(error){
+    if(/restrito|permission/i.test(error.message))mostrar('negado','Acesso restrito: esta conta não está autorizada a ver o painel.');
+    else if(/painel_admin|function/i.test(error.message))mostrar('negado','O painel ainda não foi ligado no Supabase. Rode o arquivo supabase/painel.sql (veja as instruções).');
+    else mostrar('negado','Não foi possível carregar os números agora: '+error.message);
+    return}
+  mostrar('painel');desenhar(data);
+}
+
+function desenhar(d){
+  ['inscritos','confirmados','novos_hoje','ativos_30d','usando_7d','usando_hoje','com_dados','pagos_mes','pagos_ano','pagos_ainda_no_teste','pagos_cancelando','teste_acaba_7d','cancelados']
+    .forEach(k=>{$('#k-'+k).textContent=num(d[k])});
+  $('#k-semconf').textContent=`${num(d.inscritos-d.confirmados)} ainda não confirmaram o e-mail`;
+  $('#k-novos').textContent=`${num(d.novos_7d)} em 7 dias · ${num(d.novos_30d)} em 30 dias`;
+  $('#k-receita').textContent=real(d.receita_mensal);
+  $('#quando').textContent='Atualizado às '+new Date(d.atualizado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  // Barra dos planos: cada pessoa está em um só grupo.
+  const total=d.pagos+d.teste+d.gratis||1;
+  const grupos=[['Plano pago (Peregrino+)',d.pagos,'--c-pago'],['Teste grátis de 30 dias',d.teste,'--c-teste'],['Plano grátis',d.gratis,'--c-gratis']];
+  $('#seg').innerHTML=grupos.filter(g=>g[1]>0).map(([n,v,c])=>`<div title="${esc(n)}: ${num(v)}" style="flex:${v};background:var(${c})"></div>`).join('');
+  $('#seg').setAttribute('aria-label',grupos.map(([n,v])=>`${n}: ${num(v)}`).join(', '));
+  $('#leg').innerHTML=grupos.map(([n,v,c])=>`<div><i style="background:var(${c})"></i><span>${esc(n)}</span> <b>${num(v)}</b> <span class="mut">(${Math.round(v/total*100)}%)</span></div>`).join('');
+  ULT=d.por_dia||[];grafico(ULT);
+}
+let ULT=[];addEventListener('resize',()=>{if(ULT.length)grafico(ULT)});
+
+function grafico(dias){
+  const c=$('#chart'),tip=$('#tip'),W=Math.max(280,c.clientWidth),H=220,L=34,B=24,T=8,n=dias.length||1,max=Math.max(1,...dias.map(x=>x.n));
+  const passo=max<=5?1:Math.ceil(max/4),topo=Math.ceil(max/passo)*passo,y=v=>T+(H-T-B)*(1-v/topo),bw=(W-L)/n;
+  const dia=s=>{const[a,m,dd]=s.split('-');return `${dd}/${m}`};
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cadastros por dia nos últimos 30 dias">`;
+  for(let v=0;v<=topo;v+=passo)svg+=`<line class="grid-l" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  dias.forEach((x,i)=>{const bx=L+i*bw+2,w=Math.max(2,bw-4),h=Math.max(2,y(0)-y(x.n)),r=Math.min(4,h/2,w/2);
+    svg+=`<g data-i="${i}"><rect class="hit" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}"/>${x.n?`<path class="b" d="M${bx},${y(0)} v${-(h-r)} q0,${-r} ${r},${-r} h${w-2*r} q${r},0 ${r},${r} v${h-r} z"/>`:''}</g>`;
+    if(i===n-1||(i%(W<600?7:5)===0&&n-1-i>=(W<600?4:3)))svg+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${dia(x.dia)}</text>`});
+  svg+='</svg>';
+  c.innerHTML=svg;c.appendChild(tip);
+  c.querySelectorAll('g[data-i]').forEach(g=>{
+    g.addEventListener('mousemove',e=>{const x=dias[g.dataset.i],r=c.getBoundingClientRect();
+      tip.textContent=`${dia(x.dia)}: ${num(x.n)} ${x.n===1?'cadastro':'cadastros'}`;tip.style.display='block';tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px'});
+    g.addEventListener('mouseleave',()=>{tip.style.display='none'})});
+  $('#tabela').innerHTML='<tr><th>Dia</th><th>Cadastros</th></tr>'+dias.slice().reverse().map(x=>`<tr><td>${dia(x.dia)}</td><td>${num(x.n)}</td></tr>`).join('');
+}
+
+$('#entrar').addEventListener('submit',async e=>{e.preventDefault();$('#erroEntrar').textContent='';
+  const{error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#senha').value});
+  if(error){$('#erroEntrar').textContent=/Invalid login/i.test(error.message)?'E-mail ou senha incorretos.':error.message;return}
+  $('#senha').value='';carregar()});
+$('#atualizar').addEventListener('click',carregar);
+$('#sair').addEventListener('click',async()=>{await sb.auth.signOut();mostrar('entrar')});
+carregar();
+</script>
+</body>
+</html>

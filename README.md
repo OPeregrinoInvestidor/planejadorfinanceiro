@@ -88,3 +88,13 @@ Dicas: escreva o título como a pessoa pesquisaria no Google ("como sair das dí
 - Nomes e descrições digitados pela pessoa ficam em elementos com `translate="no"` e nunca são traduzidos.
 - Ações dos EUA (stocks, ETFs e REITs) usam a cotação da Finnhub (plano gratuito, chave `FINNHUB_TOKEN` em `index.html`), nas duas versões. Na versão Brasil, o valor vira reais pelo dólar do dia (AwesomeAPI), e o custo usa o dólar do dia da compra.
 - Só no Brasil (classe `br-only`): artigos, cotações da brapi, CDI e importar extrato. Ao trocar de moeda (pelo botão de idioma no canto superior direito, pelo Perfil ou pela tela de entrar), os valores já lançados são convertidos pelo dólar do dia (AwesomeAPI).
+
+## Painel do dono do site (admin.html)
+
+`admin.html` mostra totais de contas, uso e planos (pago, teste de 30 dias e grátis) e os cadastros por dia. Ele não aparece no menu nem no Google (`noindex`).
+
+- Os números vêm da função `painel_admin()` de `supabase/painel.sql`, que só responde para as contas da tabela `admins` e só devolve totais, nunca e-mails ou dados de uma pessoa.
+- Para ligar: rode `supabase/painel.sql` no SQL Editor e depois coloque a sua conta na lista com
+  `insert into public.admins (user_id) select id from auth.users where email = 'SEU-EMAIL' on conflict do nothing;`
+- "Usando" conta quem salvou algo na conta (tabela `planos`). Quem usa o app sem conta não aparece aqui; as visitas ficam no GoatCounter.
+- Se mudar `TESTE_DIAS` ou `INICIO_COBRANCA`, mude também em `supabase/painel.sql`.
