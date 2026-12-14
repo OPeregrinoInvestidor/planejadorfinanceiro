@@ -2350,6 +2350,8 @@ async function carregarAssinatura(){
   marcarModulos();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'||pg.page==='perfil'))route()}
 /* Mostra a página Planos e um cadeado no menu nos módulos que a pessoa não tem. */
 function marcarModulos(){const on=cobrando();
+  /* Guarda o plano neste navegador para as páginas de Conteúdo saberem quem não vê anúncios (Peregrino+). Veja anuncios.js. */
+  try{localStorage.setItem('pi-plano',on?planoAtual():'gratis')}catch(e){}
   document.querySelectorAll('.plan-only').forEach(el=>el.hidden=!on);
   document.querySelectorAll('.top nav a').forEach(a=>{const k=a.getAttribute('href').slice(1);a.classList.toggle('lock',on&&!temRecurso(k))})}
 const dataFmt=v=>v?new Date(v).toLocaleDateString(LG,{day:'numeric',month:'long',year:'numeric'}):'';
