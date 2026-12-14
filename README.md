@@ -4,7 +4,7 @@ O Peregrino é o planejador financeiro pessoal gratuito. "O Peregrino Investidor
 
 O planejador tem orçamento do mês, registro de gastos, controle de dívidas, reserva de emergência, metas e investimentos, cada um em sua página.
 
-A aba **A receber** (`#receber`) guarda o que as pessoas te devem, em `S.rec`: contas divididas (um churrasco com os itens gastos, dividido por N pessoas, com você entrando ou não na divisão) e valores avulsos (uma venda, um empréstimo ou parcelas que alguém te paga). Cada pessoa ou parcela tem um check de pago com a data, o histórico fica guardado e o botão **Copiar cobrança** monta um texto para mandar no WhatsApp.
+A aba **Acertos** (`#receber`) guarda o que as pessoas te devem, em `S.rec`: contas divididas (um churrasco com os itens gastos, dividido por N pessoas, com você entrando ou não na divisão) e valores avulsos (uma venda, um empréstimo ou parcelas que alguém te paga). Cada pessoa ou parcela tem um check de pago com a data, o histórico fica guardado e o botão **Copiar cobrança** monta um texto para mandar no WhatsApp. Dá para combinar um valor diferente para uma pessoa (`p.v`, o resto é dividido entre os outros), cobrar cada pessoa no WhatsApp pelo ícone ao lado dela e guardar a chave Pix (`S.recPix`, só no Brasil), que vai junto nas mensagens.
 
 O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as bibliotecas em `vendor/`.
 
