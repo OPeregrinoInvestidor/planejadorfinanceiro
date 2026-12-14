@@ -2245,6 +2245,19 @@ function push(){if(!sb||!user||!ready)return Promise.resolve();const row={user_i
   pushing=pushing.then(()=>sb.from('planos').upsert(row)).then(r=>{if(r&&r.error)throw r.error;$('#saveSt').textContent='Salvo na sua conta.'}).catch(()=>{$('#saveSt').textContent='Sem conexão: salvo neste aparelho, envio quando voltar.'});return pushing}
 window.cloudSave=()=>{if(!user||!ready)return;$('#saveSt').textContent='Salvando...';clearTimeout(pushT);pushT=setTimeout(push,800)};
 addEventListener('online',()=>{if(user&&ready)push()});
+/* App instalado (principalmente no iPhone): ao sair e voltar, o app continua com a página antiga na memória e não vê as atualizações do site.
+   Ao voltar depois de pelo menos 1 minuto fora, confere se o index.html mudou (Last-Modified/ETag) e, se mudou, recarrega.
+   Antes, envia para a conta o que estiver pendente. Não recarrega com alguém digitando nem com uma janela, o passo a passo ou o vídeo abertos. */
+(()=>{let marca=null,saiu=0;
+  const ver=()=>fetch('index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok?(r.headers.get('last-modified')||r.headers.get('etag')):null).catch(()=>null);
+  ver().then(m=>{marca=m});
+  document.addEventListener('visibilitychange',async()=>{if(document.hidden){saiu=Date.now();return}
+    try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.update().catch(()=>{})}catch(e){}
+    if(!marca||Date.now()-saiu<60000)return;const m=await ver();if(!m||m===marca)return;
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    if(document.querySelector('dialog[open]')||!$('#tour').hidden||!$('#vid').hidden)return;
+    if(pushT){clearTimeout(pushT);pushT=null;await push()}try{await pushing}catch(e){}
+    location.reload()})})();
 async function onLogin(u,force){if(user&&user.id===u.id&&!force)return;user=u;ready=false;lock(true);amsg('Carregando seus dados...');
   LKcur=LK+':'+u.id;let cache=null;try{cache=JSON.parse(localStorage.getItem(LKcur))}catch(e){}
   const{data,error}=await sb.from('planos').select('dados').eq('user_id',u.id).maybeSingle();

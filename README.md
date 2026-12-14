@@ -52,7 +52,7 @@ O site também funciona como app: no celular, "Adicionar à tela inicial" (iPhon
 
 - `manifest.webmanifest`: nome, cores e ícones do app.
 - `icons/`: ícones gerados a partir de `icons/icon.svg` e `icons/maskable.svg`.
-- `sw.js`: guarda só os arquivos do próprio site para abrir rápido e sem internet. Páginas, scripts e estilos vêm sempre da rede primeiro (a cópia guardada só é usada sem internet), então uma atualização nunca mistura página nova com script antigo; bibliotecas (`vendor/`) e ícones usam a cópia guardada e atualizam em segundo plano. Não guarda nada do Supabase nem de outros endereços, então os dados de uma conta nunca ficam no cache. Ao mudar bibliotecas ou ícones, aumente `VERSAO` em `sw.js`.
+- `sw.js`: guarda só os arquivos do próprio site para abrir rápido e sem internet. Páginas, scripts e estilos vêm sempre da rede primeiro (a cópia guardada só é usada sem internet), então uma atualização nunca mistura página nova com script antigo; bibliotecas (`vendor/`) e ícones usam a cópia guardada e atualizam em segundo plano. Não guarda nada do Supabase nem de outros endereços, então os dados de uma conta nunca ficam no cache. Ao mudar bibliotecas ou ícones, aumente `VERSAO` em `sw.js`. O app instalado (no iPhone, principalmente) fica com a página na memória ao sair e voltar; por isso, ao voltar depois de 1 minuto fora, a página confere se o `index.html` mudou e recarrega sozinha (sem recarregar com alguém digitando).
 
 O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
 
