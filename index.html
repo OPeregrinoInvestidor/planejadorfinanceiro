@@ -595,6 +595,50 @@ body.locked .lat{display:none!important}
 .blq .seg a:not(.btn-plus){display:inline-flex;align-items:center;min-height:46px;padding:10px 16px}
 .top nav a.lock::after{content:'';display:inline-block;width:11px;height:12px;margin-inline-start:5px;vertical-align:-1px;background:currentColor;opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 12'%3E%3Crect y='5' width='11' height='7' rx='1.6'/%3E%3Cpath d='M2.5 5V3.6a3 3 0 0 1 6 0V5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 12'%3E%3Crect y='5' width='11' height='7' rx='1.6'/%3E%3Cpath d='M2.5 5V3.6a3 3 0 0 1 6 0V5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:760px){.planos{grid-template-columns:minmax(0,1fr)}.plano.plus{order:-1}}
+/* ---------- Acertos ---------- */
+.rc-add{display:flex;gap:10px;flex-wrap:wrap}
+.rc-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
+.rc-card{gap:12px;border:1px solid var(--line)}
+.rc-card.done{border-color:color-mix(in srgb,var(--up) 45%,transparent)}
+.rc-card .tipo{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.rc-card .tipo .pill{text-transform:none;letter-spacing:0}
+.rc-card .topr input[data-f=n]{font-size:18px}
+.rc-sub{font-size:13px;font-weight:700;color:var(--mut);margin:4px 0 -4px}
+.rc-it{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 36px;gap:6px;margin-bottom:6px}
+.rc-it button.x,.rc-p button.x{min-height:44px}
+.rc-mini{justify-self:start;min-height:36px;padding:4px 12px;font-size:14px}
+.rc-tot{display:flex;justify-content:space-between;font-weight:700;padding:8px 2px 0;border-top:1px dashed var(--line)}
+.rc-split{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}
+.rc-split label{width:9.5em}
+.rc-eu{display:flex!important;align-items:center;gap:8px;min-height:44px;color:var(--ink)!important;cursor:pointer}
+.rc-eu input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--pine2)}
+.rc-cada{background:color-mix(in srgb,var(--sun) 18%,transparent);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.rc-cada b{font-size:17px}
+.rc-pl{display:grid;gap:6px}
+.rc-p{display:grid;grid-template-columns:44px minmax(0,1fr) auto 40px;gap:8px;align-items:center}
+.rc-p .vi{width:7.2em;font-weight:700}.rc-p .vi::placeholder{color:var(--ink);opacity:.85}
+.rc-zap{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#1a8a4a;background:color-mix(in srgb,#25d366 16%,transparent)}.rc-zap svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.rc-pix{margin-left:auto;width:min(100%,24em)}
+.rc-p .lb{display:grid;gap:1px;min-width:0}
+.rc-p .lb b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-p .vl{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-p small{font-size:12.5px;color:var(--mut);font-weight:600}
+.rc-p.pg .vl,.rc-p.pg .lb b{color:var(--mut)}.rc-p.pg .vl{text-decoration:line-through}
+.rc-p.pg input{color:var(--mut)}
+.rc-p .vence.atr{color:var(--red)}
+.rc-ck{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:transparent;font-size:20px;font-weight:800;display:grid;place-items:center}
+.rc-ck:hover{border-color:var(--up)}
+.rc-ck.on{background:var(--up);border-color:var(--up);color:var(--bg)}
+.rc-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.rc-foot .gring{grid-template-columns:auto minmax(0,1fr);gap:10px}
+.rc-foot .res{font-size:14px;color:var(--mut)}.rc-foot .res b{color:var(--ink);font-size:16px}
+.rc-quem{display:grid;gap:4px;align-content:start}
+.rq{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.rq:last-child{border-bottom:0}
+.rq .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.rq b{font-variant-numeric:tabular-nums}.rq div{display:grid;min-width:0}.rq div small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-vz{grid-column:1/-1}
+@media(max-width:520px){.rc-p{gap:6px;grid-template-columns:44px minmax(0,1fr) auto 36px}.rc-p .vi{width:6.4em;font-size:15px;padding:9px 8px}.rc-zap{width:36px}.rc-p small{white-space:nowrap}.rc-split label{width:calc(50% - 7px)}.rc-it{grid-template-columns:minmax(0,1fr) 6.5em 36px}}
 </style>
 <script>try{const t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t)window.__th=t;if(t&&(t.m==='escuro'))document.documentElement.dataset.theme='dark';else if(t&&t.m!=='auto')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <script src="feedback.js?v=1" defer></script>
@@ -605,7 +649,7 @@ body.locked .lat{display:none!important}
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#conteudo" class="br-only">Conteúdo</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#conteudo" class="br-only">Conteúdo</a>
   </nav>
   <div class="lang-top" id="langTop"><button id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma e moeda"></button>
     <div class="menu" id="langMenu" role="menu" hidden></div></div>
@@ -942,6 +986,21 @@ body.locked .lat{display:none!important}
   <div class="summary" id="gSum" hidden></div>
   <div class="rstb"><button type="button" class="dng" data-rst="met">Restaurar do zero: Metas</button></div>
 </div></section>
+<!-- A RECEBER: contas divididas (churrasco, viagem) e valores avulsos (venda, empréstimo, parcelas que alguém te paga) -->
+<section data-page="receber" class="band"><div class="wrap">
+  <div class="sec-head"><div><h2 id="hRec">Acertos</h2><p>O que as pessoas te devem: contas divididas, vendas e parcelas. Marque quem já pagou e guarde o histórico.</p></div>
+    <div class="rc-add"><button class="pri" id="addRecDiv">+ Dividir uma conta</button><button id="addRecAv">+ Valor a receber</button></div></div>
+  <div id="rcDash" hidden>
+    <div class="ihero" id="rcHero"></div>
+    <div class="ichart">
+      <div class="box"><div class="bh"><h3>Quem te deve</h3></div><div class="rc-quem" id="rcQuem"></div></div>
+      <div class="box"><div class="bh"><h3>Quanto já entrou</h3></div><div class="don" id="rcDon"></div></div>
+    </div>
+    <div class="ihead"><h3>Suas cobranças</h3><div class="seg" id="rcFil" role="group" aria-label="Filtrar cobranças"><button type="button" data-f="ab" class="on">Em aberto</button><button type="button" data-f="ok">Recebidas</button><button type="button" data-f="all">Todas</button></div><label class="rc-pix br-only">Sua chave Pix, para ir junto na cobrança<input id="recPix" placeholder="CPF, celular, e-mail ou chave aleatória" autocomplete="off"></label></div>
+  </div>
+  <div class="cards rc-cards" id="recs"></div>
+  <div class="rstb"><button type="button" class="dng" data-rst="rec">Restaurar do zero: Acertos</button></div>
+</div></section>
 <!-- CONTEÚDO (dentro do app). Fotos, vídeo em destaque e Reels ficam em PEREG, no script. -->
 <section data-page="conteudo" class="band"><div class="wrap">
   <div class="ct-hero" id="ctHero"><svg class="mt" viewBox="0 0 300 120" aria-hidden="true"><circle cx="232" cy="34" r="16" fill="#ffb000"/><path d="M0 120 L70 52 L108 86 L160 26 L250 120Z" fill="#12453f" opacity=".85"/><path d="M160 26 L182 52 L172 56 L160 42 L150 54 L141 48Z" fill="#fff"/><path d="M150 120 L215 70 L300 120Z" fill="#2f6f66" opacity=".8"/></svg><div class="tx"><small id="ctHs"></small><b id="ctHt"></b><a id="ctHl" target="_blank" rel="noopener">Abrir no Instagram</a></div><div class="vd" id="ctHv"></div></div>
@@ -1037,7 +1096,7 @@ function migCats(s){for(const m of Object.values(s.months||{}))for(const x of m.
 const dotC=c=>`<i class="dot" style="background:${CAT[c]||'#999'}"></i>`;
 const ICAT=['Salário','Renda extra','Aluguéis','Pró-labore','Outros'];
 
-const EMPTY=()=>({v:3,sample:false,upd:Date.now(),ref:thisMonth(),months:{},log:[],inv:[],lanc:[],cdi:13.65,iAlvo:60,iAnos:10,dExtra:0,strat:'av',res:{prof:'6',mes:6,custo:null,guard:0,apo:0},gTaxa:13.6,goals:[],alvo:Object.fromEntries(CATS.map(c=>[c[0],c[2]]))});
+const EMPTY=()=>({v:3,sample:false,upd:Date.now(),ref:thisMonth(),months:{},log:[],inv:[],lanc:[],cdi:13.65,iAlvo:60,iAnos:10,dExtra:0,strat:'av',res:{prof:'6',mes:6,custo:null,guard:0,apo:0},gTaxa:13.6,goals:[],rec:[],alvo:Object.fromEntries(CATS.map(c=>[c[0],c[2]]))});
 
 const LK='peregrino-investidor-v1';
 function normalize(S){if(!S||!S.v||S.sample)S=EMPTY();
@@ -1122,7 +1181,7 @@ function renderHist(){
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setRef(b.dataset.m)});
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','conteudo','perfil','planos'].filter(p=>BR||p!=='conteudo');
+const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','conteudo','perfil','planos'].filter(p=>BR||p!=='conteudo');
 function route(){
   const h=location.hash.slice(1),pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
   const blq=!temRecurso(pg);marcarModulos();
@@ -1130,11 +1189,11 @@ function route(){
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
-  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
+  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
   document.title=t?`${T(t)} · Planejador Peregrino`:T('Planejador Peregrino · Planejamento financeiro pessoal gratuito');
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
-  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();
+  if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();if(pg==='receber')renderRecList();
 }
 addEventListener('hashchange',route);
 
@@ -1253,6 +1312,132 @@ function renderGoals(b){
   $('#gSum').hidden=true;
 }
 
+/* ---------- a receber: contas divididas e valores avulsos ----------
+   S.rec guarda as cobranças, da mais nova para a mais antiga. Dois tipos:
+   - t:'div' (conta dividida): itens [{id,d,v}] do que foi gasto, partes (quantas pessoas dividem), eu (você também entra na divisão)
+     e pes [{id,n,pg}] com quem te deve. O valor de cada um é o total dividido pelas partes (os centavos que sobram vão para os primeiros).
+   - t:'av' (valor a receber): quem, v (valor total), parc (em quantas vezes), dt (data do 1º pagamento) e pes [{id,pg}], uma por parcela.
+   pg é a data em que a pessoa pagou ('' = ainda não pagou). */
+let recF='ab';
+const addMD=(d,i)=>{if(!d)return '';const[y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+i,1),fim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return `${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(Math.min(dd,fim))}`};
+const partes=(tot,n)=>{const c=Math.round((+tot||0)*100),N=Math.max(1,n|0),q=Math.floor(c/N),r=c%N;return i=>(q+(i<r?1:0))/100};
+function recCalc(c){const div=c.t==='div',tot=Math.round((div?sum(c.itens||[]):+c.v||0)*100)/100,N=div?Math.max(1,+c.partes||1):Math.max(1,+c.parc||1),hj=today();
+  /* Valor combinado por pessoa (p.v): sai do total, e o resto é dividido igual entre as outras partes (você incluso, se entra na divisão). */
+  const fix=div?(c.pes||[]).filter(p=>+p.v>0):[],livre=Math.max(1,N-fix.length),f=partes(Math.max(0,tot-fix.reduce((t,p)=>t+(+p.v),0)),livre);let j=0;
+  const rows=(c.pes||[]).map((p,i)=>div?{p,i,nome:(p.n||'').trim(),lbl:p.n||tl`Pessoa ${i+1}`,v:+p.v>0?+p.v:f(j++),fix:+p.v>0,pg:p.pg||''}
+    :{p,i,nome:(c.quem||'').trim(),lbl:N>1?tl`Parcela ${i+1} de ${N}`:T('Pagamento único'),v:f(i),pg:p.pg||'',venc:addMD(c.dt,i)});
+  rows.forEach(r=>{r.atr=!r.pg&&r.venc&&r.venc<hj});
+  const receber=Math.round(rows.reduce((t,r)=>t+r.v,0)*100)/100,rec=Math.round(rows.filter(r=>r.pg).reduce((t,r)=>t+r.v,0)*100)/100;
+  return{div,tot,N,cada:Math.max(0,tot-fix.reduce((t,p)=>t+(+p.v),0))/livre,fix:fix.length,rows,receber,rec,falta:Math.round((receber-rec)*100)/100,pagos:rows.filter(r=>r.pg).length,ok:rows.length>0&&receber>0&&rows.every(r=>r.pg)}}
+/* Acerta o número de linhas: na conta dividida, as pessoas (menos você, se entra na divisão); no valor a receber, as parcelas.
+   Ao diminuir, sai primeiro quem está sem nome e não pagou; quem já pagou nunca é apagado. */
+function recSync(c){const div=c.t==='div',need=div?Math.max(0,(+c.partes||0)-(c.eu?1:0)):Math.max(1,+c.parc||1);c.pes=c.pes||[];
+  while(c.pes.length<need)c.pes.push({id:nid(),n:'',pg:''});
+  const last=f=>{for(let i=c.pes.length-1;i>=0;i--)if(f(c.pes[i]))return i;return -1};
+  while(c.pes.length>need){let k=last(p=>!p.n&&!p.pg);if(k<0)k=last(p=>!p.pg);if(k<0)break;c.pes.splice(k,1)}}
+const recList=()=>S.rec=S.rec||[];
+const recItem=x=>`<div class="rc-it" data-iid="${esc(x.id)}"><input data-fi="d" value="${esc(x.d)}" aria-label="Descrição do gasto" placeholder="Ex.: Carne"><input data-fi="v" data-m class="val" inputmode="decimal" value="${esc(fin(x.v))}" aria-label="Valor"><button class="x" data-delit aria-label="Remover item">×</button></div>`;
+function recPeople(c,k){if(!k.rows.length)return `<p class="note" style="margin:0">${esc(T(c.eu?'Só você na divisão. Aumente o número de pessoas.':'Diga quantas pessoas dividem a conta.'))}</p>`;
+  return k.rows.map(r=>`<div class="rc-p${r.pg?' pg':''}" data-pid="${esc(r.p.id)}"><button type="button" class="rc-ck${r.pg?' on':''}" data-ck aria-pressed="${!!r.pg}" aria-label="${esc(r.pg?T('Desmarcar pagamento'):T('Marcar como pago'))}">✓</button>
+  <div class="lb">${k.div?`<input data-fp="n" value="${esc(r.p.n)}" aria-label="Nome" placeholder="${esc(tl`Pessoa ${r.i+1}`)}">`:`<b>${esc(r.lbl)}</b>`}
+  <small class="vence${r.atr?' atr':''}">${esc(r.pg?tl`Pagou em ${r.pg.slice(0,4)===today().slice(0,4)?fmtDM(r.pg):fmtD(r.pg)}`:r.venc?(r.atr?tl`Venceu em ${fmtD(r.venc)}`:tl`Vence em ${fmtD(r.venc)}`):T('Ainda não pagou'))}</small></div>
+  ${k.div?`<input data-fp="v" data-m class="val vi" inputmode="decimal" value="${r.fix?esc(fin(r.p.v)):''}" placeholder="${esc(brl2(r.v))}" aria-label="${esc(T('Valor desta pessoa'))}">`:`<span class="vl">${esc(brl2(r.v))}</span>`}
+  ${r.pg?'<span></span>':`<a class="rc-zap" data-zap href="#" aria-label="${esc(T('Cobrar no WhatsApp'))}" title="${esc(T('Cobrar no WhatsApp'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-1.7-1.7l.8-1-1-2z"/></svg></a>`}</div>`).join('')}
+function recCada(c,k){if(!k.tot)return T('Lance o que foi gasto para ver quanto cada um paga.');
+  const n=k.rows.length;return (k.fix?tl`Os outros pagam <b>${esc(brl2(k.cada))}</b> cada.`:tl`Cada um paga <b>${esc(brl2(k.cada))}</b>.`)+' '+(n?(n===1?tl`Você recebe ${esc(brl2(k.receber))} de 1 pessoa.`:tl`Você recebe ${esc(brl2(k.receber))} de ${n} pessoas.`):'')}
+function recResumo(k){if(!k.receber)return `<span>${esc(T(k.div?'Sem valor para receber ainda.':'Informe o valor para acompanhar.'))}</span>`;
+  return k.ok?`<b>${esc(T('Tudo recebido.'))}</b><br>${esc(brl2(k.rec))}`:tl`<b>${esc(brl2(k.rec))}</b> de ${esc(brl2(k.receber))} recebidos`+`<br>${esc(k.div?tl`${k.pagos} de ${k.rows.length} pagaram`:tl`${k.pagos} de ${k.rows.length} pagas`)}`}
+const recRing=k=>ringSVG(k.receber?k.rec/k.receber:0,k.ok?'var(--up)':'var(--c1)',{sz:64,w:13,a:k.receber?pct(k.rec/k.receber*100):'—',as:k.ok?17:19});
+function recCard(c){const k=recCalc(c),div=k.div;
+  return `<div class="card rc-card${k.ok?' done':''}" data-id="${esc(c.id)}">
+  <div class="tipo"><span>${esc(T(div?'Conta dividida':'Valor a receber'))}</span><span data-badge>${k.ok?`<span class="pill up">✓ ${esc(T('Recebido'))}</span>`:''}</span></div>
+  <div class="topr"><input data-f="n" value="${esc(c.n)}" aria-label="${esc(T(div?'Nome do acontecimento':'O que é'))}" placeholder="${esc(T(div?'Ex.: Churrasco de sábado':'Ex.: Tênis vendido'))}"><button class="x" data-del aria-label="Remover cobrança">×</button></div>
+  ${div?`<label>Data<input type="date" data-f="dt" value="${esc(c.dt)}"></label>
+  <div class="rc-sub">O que foi gasto</div><div data-il>${(c.itens||[]).map(recItem).join('')}</div>
+  <button type="button" class="rc-mini" data-addit>+ Adicionar item</button>
+  <div class="rc-tot"><span>Total</span><span data-tot>${esc(brl2(k.tot))}</span></div>
+  <div class="rc-split"><label>Pessoas na divisão<input data-f="partes" class="val" inputmode="numeric" value="${esc(fin(c.partes))}"></label><label class="rc-eu"><input type="checkbox" data-f="eu"${c.eu?' checked':''}>Eu também entro na divisão</label></div>
+  <div class="rc-cada" data-cada>${recCada(c,k)}</div>
+  <div class="rc-sub">Quem te deve</div>`
+  :`<div class="fields"><label>De quem<input data-f="quem" value="${esc(c.quem)}" placeholder="Nome da pessoa"></label><label>1º pagamento<input type="date" data-f="dt" value="${esc(c.dt)}"></label></div>
+  <div class="fields"><label>Valor total<input data-f="v" data-m class="val" inputmode="decimal" value="${esc(fin(c.v))}"></label><label>Em quantas vezes<input data-f="parc" class="val" inputmode="numeric" value="${esc(fin(c.parc))}"></label></div>
+  <div class="rc-sub">Pagamentos</div>`}
+  <div class="rc-pl" data-pl>${recPeople(c,k)}</div>
+  <div class="rc-foot"><div class="gring"><div data-ring>${recRing(k)}</div><div class="res" data-sum>${recResumo(k)}</div></div><button type="button" class="rc-mini" data-share>${esc(T('Copiar cobrança'))}</button></div></div>`}
+function renderRecList(){const R=recList(),vis=R.filter(c=>{if(recF==='all')return true;const ok=recCalc(c).ok;return recF==='ok'?ok:!ok});
+  $('#rcFil').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===recF));
+  $('#recs').innerHTML=vis.map(recCard).join('')||`<p class="note rc-vz">${esc(T(!R.length?'Nenhuma cobrança ainda. Dividiu um churrasco, vendeu alguma coisa ou emprestou dinheiro? Lance aqui e marque quem já pagou.':recF==='ok'?'Nenhuma cobrança recebida por completo ainda.':'Nada em aberto. Todo mundo já pagou.'))}</p>`;
+  fmtAll();renderRecDash()}
+/* Atualiza só os números de um cartão (sem redesenhar os campos onde a pessoa está digitando). pl: redesenha também a lista de pessoas. */
+function recRefresh(c,pl){const el=$(`#recs .card[data-id="${CSS.escape(c.id)}"]`);if(!el)return;const k=recCalc(c),q=s=>el.querySelector(s);
+  if(pl){const a=document.activeElement,pa=a&&a.closest&&a.closest('[data-pl] [data-pid]'),fid=pa&&pa.dataset.pid,fk=a&&(a.dataset.fp?`[data-fp=${a.dataset.fp}]`:a.dataset.ck!=null?'[data-ck]':null);
+    q('[data-pl]').innerHTML=recPeople(c,k);fmtAll();if(fid&&fk){const n=q(`[data-pid="${CSS.escape(fid)}"] ${fk}`);if(n)n.focus()}}
+  else k.rows.forEach(r=>{const v=q(`[data-pid="${CSS.escape(r.p.id)}"] .vl`);if(v)v.textContent=brl2(r.v);const w=q(`[data-pid="${CSS.escape(r.p.id)}"] .vi`);if(w)w.placeholder=brl2(r.v)});
+  if(q('[data-tot]'))q('[data-tot]').textContent=brl2(k.tot);if(q('[data-cada]'))q('[data-cada]').innerHTML=recCada(c,k);
+  q('[data-ring]').innerHTML=recRing(k);q('[data-sum]').innerHTML=recResumo(k);el.classList.toggle('done',k.ok);
+  q('[data-badge]').innerHTML=k.ok?`<span class="pill up">✓ ${esc(T('Recebido'))}</span>`:'';renderRecDash()}
+/* Totais de todas as cobranças e quem deve (juntando o mesmo nome em cobranças diferentes). */
+function recTotais(){const R=recList();let receber=0,rec=0,abertas=0,ok=0,velho=null;const quem={};
+  for(const c of R){const k=recCalc(c);receber+=k.receber;rec+=k.rec;if(k.ok)ok++;else if(k.receber)abertas++;
+    for(const r of k.rows){if(r.pg||!r.v)continue;const d=r.venc||c.dt;if(d&&(!velho||d<velho.d))velho={d,c};
+      const key=r.nome?r.nome.toLocaleLowerCase():'#'+c.id+r.p.id,o=quem[key]=quem[key]||{n:r.nome||`${c.n||T('Sem nome')} · ${r.lbl}`,v:0,de:[],sem:!r.nome};
+      o.v+=r.v;const de=c.n||T(c.t==='div'?'Conta dividida':'Valor a receber');if(!o.de.includes(de))o.de.push(de)}}
+  const pes=Object.values(quem).sort((a,b)=>b.v-a.v);
+  return{receber,rec,falta:Math.max(0,receber-rec),abertas,ok,velho,pes}}
+const diasDe=d=>Math.round((new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5);
+function renderRecDash(){const R=recList(),t=recTotais(),h=$('#rcHero');$('#rcDash').hidden=!R.length;
+  $('#hRec').textContent=t.falta?tl`${brl(t.falta)} a receber`:'Acertos';if(!R.length)return;
+  const n=t.pes.length,p=t.receber?t.rec/t.receber:0;
+  h.innerHTML=`<div class="ic tot">${MTN}<div class="h">${ico('wal')}<span>${T('Falta receber')}</span></div><div class="v">${esc(brl2(t.falta))}</div><div class="s">${n===1?T('1 pessoa te deve'):n?tl`${n} pessoas te devem`:T('Ninguém te deve agora')}</div>
+     <div class="row2"><div><span class="s">${T('Em aberto')}</span><span class="s"><b>${t.abertas}</b></span></div><div><span class="s">${T('Recebidas')}</span><span class="s"><b>${t.ok}</b></span></div></div></div>`
+   +kcard('up','var(--up)','Já recebido',esc(brl(t.rec)),`<div class="s">${tl`<b>${esc(pct(p*100))}</b> de ${esc(brl(t.receber))}`}</div>${meterH([{v:t.rec,col:'var(--up)'}],t.receber)}`)
+   +kcard('cal','var(--c1)','Cobranças',String(R.length),`<div class="s">${t.abertas===1?T('1 em aberto'):tl`${t.abertas} em aberto`}</div>`)
+   +kcard('clock','var(--c2)','Mais antiga em aberto',t.velho?esc(fmtD(t.velho.d)):'—',`<div class="s">${t.velho?esc((()=>{const d=diasDe(t.velho.d);return (t.velho.c.n||T(t.velho.c.t==='div'?'Conta dividida':'Valor a receber'))+' · '+(d>1?tl`há ${d} dias`:d===1?T('ontem'):d===0?T('hoje'):d===-1?T('amanhã'):tl`daqui a ${-d} dias`)})()):T('Nada pendente')}</div>`);
+  const top=t.pes.slice(0,7);
+  $('#rcQuem').innerHTML=top.length?top.map((x,i)=>`<div class="rq"><span class="av" style="background:${gCol(i)}" aria-hidden="true">${esc((x.sem?'?':x.n.trim()[0]||'?').toUpperCase())}</span><div><b translate="no">${esc(x.n)}</b><small translate="no">${esc(x.de.join(', '))}</small></div><b>${esc(brl2(x.v))}</b></div>`).join('')+(t.pes.length>7?`<p class="note" style="margin:6px 4px 0">${esc(tl`e mais ${t.pes.length-7} pessoas`)}</p>`:''):chVazio('Ninguém te deve nada agora.');
+  if(t.receber)donut($('#rcDon'),[{n:T('Recebido'),v:t.rec,col:'var(--up)'},{n:T('Falta receber'),v:t.falta,col:'var(--c2)'}],t.receber,pct(p*100),T('recebido'),{lbl:T('Quanto já entrou')});
+  else $('#rcDon').innerHTML=chVazio('Lance os valores para ver o gráfico.')}
+/* Texto da cobrança para mandar no WhatsApp. */
+function recTexto(c){const k=recCalc(c),L=[`*${c.n||T(k.div?'Conta dividida':'Valor a receber')}*`+(c.dt&&k.div?` · ${fmtD(c.dt)}`:'')];
+  if(k.div){for(const x of c.itens||[])if(+x.v)L.push(`• ${x.d||T('Item')}: ${brl2(x.v)}`);
+    L.push('',k.fix?tl`Total: ${brl2(k.tot)} · ${k.N} pessoas`:tl`Total: ${brl2(k.tot)} · ${k.N} pessoas · ${brl2(k.cada)} para cada`);
+    const nm=r=>k.fix?`${r.lbl} (${brl2(r.v)})`:r.lbl,pg=k.rows.filter(r=>r.pg).map(nm),nao=k.rows.filter(r=>!r.pg).map(nm);
+    if(pg.length)L.push('',`✅ ${T('Já pagaram')}: ${pg.join(', ')}`);if(nao.length)L.push(`⏳ ${T('Falta pagar')}: ${nao.join(', ')}`)}
+  else{if(c.quem)L.push(tl`De: ${c.quem}`);L.push(k.N>1?tl`Total: ${brl2(k.tot)} em ${k.N} vezes`:tl`Total: ${brl2(k.tot)}`,'');
+    for(const r of k.rows)L.push(`${r.pg?'✅':'⏳'} ${r.lbl} · ${brl2(r.v)} · `+(r.pg?tl`pago em ${fmtD(r.pg)}`:tl`vence em ${fmtD(r.venc)}`))}
+  if(k.falta&&!k.ok)L.push('',tl`Falta receber: ${brl2(k.falta)}`);const px=recPix();if(px&&!k.ok)L.push(tl`Pix: ${px}`);return L.join('\n')}
+const recPix=()=>BR?(S.recPix||'').trim():'';
+/* Mensagem curta para uma pessoa só: abre o WhatsApp para escolher o contato. */
+function recZap(c,r){const k=recCalc(c),nm=r.nome?tl`Oi, ${r.nome.split(' ')[0]}!`:T('Oi!'),o=c.n||T(k.div?'Conta dividida':'Valor a receber');
+  let t=k.div?tl`${nm} Sua parte em ${o} ficou ${brl2(r.v)}.`:(k.N>1?tl`${nm} Passando para lembrar da ${r.lbl.toLocaleLowerCase(LG)} de ${o}: ${brl2(r.v)}, com vencimento em ${fmtD(r.venc)}.`:tl`${nm} Passando para lembrar de ${o}: ${brl2(r.v)}, com vencimento em ${fmtD(r.venc)}.`);
+  const px=recPix();if(px)t+=' '+tl`Pix: ${px}`;return t}
+function aviso(msg){$('#tMsg').textContent=T(msg);$('#undo').hidden=true;$('#toast').hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>{$('#toast').hidden=true;$('#undo').hidden=false},4500)}
+async function recCompartilhar(c){const txt=recTexto(c);
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(txt);aviso('Cobrança copiada. É só colar no WhatsApp.')}catch(e){aviso('Não consegui copiar. Tente de novo.')}}
+const recDe=e=>{const el=e.target.closest('.rc-card');return el&&recList().find(x=>x.id===el.dataset.id)};
+$('#recs').addEventListener('input',e=>{const c=recDe(e);if(!c)return;const t=e.target,f=t.dataset.f;
+  if(t.dataset.fi){const it=c.itens.find(x=>x.id===t.closest('[data-iid]').dataset.iid);if(!it)return;it[t.dataset.fi]=t.dataset.fi==='v'?num(t.value):t.value;touched();if(t.dataset.fi==='v')recRefresh(c,false);return}
+  if(t.dataset.fp){const p=c.pes.find(x=>x.id===t.closest('[data-pid]').dataset.pid);if(!p)return;
+    if(t.dataset.fp==='v'){const v=num(t.value);if(v>0)p.v=v;else delete p.v;touched();recRefresh(c,false)}else{p.n=t.value;touched();renderRecDash()}return}
+  if(!f)return;
+  if(f==='eu')c.eu=t.checked;else if(f==='partes'||f==='parc'){const v=Math.round(num(t.value));if(!t.value.trim()||v<1)return;c[f]=Math.min(200,v)}
+  else c[f]=f==='v'?num(t.value):t.value;
+  if(f==='eu'||f==='partes'||f==='parc'){recSync(c);touched();recRefresh(c,true)}else{touched();if(f==='v'||f==='dt'&&c.t==='av')recRefresh(c,true);else renderRecDash()}});
+$('#recs').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='partes'||t.dataset.f==='parc'){const c=recDe(e);if(c)t.value=fin(c[t.dataset.f])}});
+$('#recs').addEventListener('click',e=>{const c=recDe(e);if(!c)return;const b=e.target.closest('button');if(!b)return;
+  if(b.matches('[data-del]')){snapshotUndo(T('Cobrança removida.'));S.rec=recList().filter(x=>x.id!==c.id);touched();renderRecList();return}
+  if(b.matches('[data-ck]')){const p=c.pes.find(x=>x.id===b.closest('[data-pid]').dataset.pid);if(!p)return;p.pg=p.pg?'':today();touched();recRefresh(c,true);return}
+  if(b.matches('[data-addit]')){const it={id:nid(),d:'',v:0};c.itens.push(it);touched();const l=b.closest('.card').querySelector('[data-il]');l.insertAdjacentHTML('beforeend',recItem(it));fmtAll();l.lastElementChild.querySelector('input').focus();return}
+  if(b.matches('[data-delit]')){const r=b.closest('[data-iid]');c.itens=c.itens.filter(x=>x.id!==r.dataset.iid);r.remove();touched();recRefresh(c,false);return}
+  if(b.matches('[data-share]'))recCompartilhar(c)});
+$('#recs').addEventListener('click',e=>{const a=e.target.closest('[data-zap]');if(!a)return;e.preventDefault();const c=recDe(e),r=c&&recCalc(c).rows.find(x=>x.p.id===a.closest('[data-pid]').dataset.pid);if(r)window.open('https://wa.me/?text='+encodeURIComponent(recZap(c,r)),'_blank','noopener')});
+$('#recPix').value=S.recPix||'';$('#recPix').addEventListener('input',e=>{S.recPix=e.target.value;touched()});
+function addRec(t){const c=t==='div'?{id:nid(),t:'div',n:'',dt:today(),itens:[{id:nid(),d:'',v:0}],partes:2,eu:true,pes:[]}:{id:nid(),t:'av',n:'',quem:'',dt:today(),v:0,parc:1,pes:[]};
+  recSync(c);recList().unshift(c);recF='ab';touched();renderRecList();const el=$('#recs .card');if(el){el.scrollIntoView({block:'nearest'});el.querySelector('input').focus()}}
+$('#addRecDiv').onclick=()=>addRec('div');$('#addRecAv').onclick=()=>addRec('av');
+$('#rcFil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){recF=b.dataset.f;renderRecList()}});
+
 /* ---------- início ---------- */
 function renderHome(){
   const b=budget(),r=reserve();
@@ -1265,7 +1450,8 @@ function renderHome(){
     ['reserva','Reserva de emergência',pct(r.p*100),r.meta?tl`de ${brl(r.meta)}`:'defina sua meta'],
     ['investimentos','Investimentos',(()=>{const c=invCalc();return brl(c.tot)})(),(()=>{const c=invCalc();return c.n?(c.n===1?tl`1 ativo na carteira`:tl`${c.n} ativos na carteira`):'lance sua primeira compra'})()],
     ['metas','Metas',S.goals.length===1?tl`1 meta`:tl`${S.goals.length} metas`,tot?tl`pedem ${brl(tot)} por mês`:'crie a primeira'],
-    ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':tl`livre em ${dur(plan.months)}`):'cadastre se tiver alguma']];
+    ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':tl`livre em ${dur(plan.months)}`):'cadastre se tiver alguma'],
+    (()=>{const t=recTotais(),n=t.pes.length;return['receber','Acertos',t.falta?brl(t.falta):'Nada pendente',n?(n===1?T('1 pessoa te deve'):tl`${n} pessoas te devem`):recList().length?'todo mundo pagou':'divida uma conta ou cobre alguém']})()];
   if(BR){const tr=trilha(),nx=tr.find(e=>!e.ok);TL.push(['conteudo','Sua trilha',`${tr.filter(e=>e.ok).length} de ${tr.length}`,nx?`próxima: ${nx.t}`:'trilha completa']);}
   const tc=tileCharts(b,r,spent,plan,tot);
   $('#tiles').innerHTML=TL.map(([h,t,v,s])=>`<a class="tile${tc[h]?' ch':''}" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i>${tc[h]?`<span class="tch">${tc[h]}</span>`:''}</a>`).join('');
@@ -1325,6 +1511,7 @@ function tileCharts(b,r,spent,plan,tot){const o={},sz=76;
   if(debt&&!plan.stuck&&plan.tr.length){const v=[debt,...plan.tr],W=96,H=56,mx=debt,step=Math.max(1,Math.ceil(v.length/24)),q=v.filter((x,i)=>i%step===0||i===v.length-1),pts=q.map((x,i)=>[(i/(q.length-1||1))*W,4+(1-x/mx)*(H-8)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
     o.dividas=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" fill="var(--c1)" opacity=".14"/><path d="${d}" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="var(--up)"/></svg>`}
   else o.dividas=debt?ringSVG(0,'var(--red)',{sz,w:14,a:'!'}):ringSVG(1,'var(--up)',{sz,w:14,a:'✓'});
+  {const t=recTotais();o.receber=ringSVG(t.receber?t.rec/t.receber:0,'var(--up)',{sz,w:14,a:t.receber?pct(t.rec/t.receber*100):'—',as:17})}
   if(BR){const tr=trilha();o.conteudo=ringSVG(tr.filter(e=>e.ok).length/tr.length,'var(--sun)',{sz,w:14,a:`${tr.filter(e=>e.ok).length}/${tr.length}`,as:17})}
   return o}
 function renderCalc(){const b=budget();renderBudget(b);renderReserve(b);renderGoals(b);renderLog();renderDebts();renderInv();renderBudCharts(b);renderLogCharts();renderResCharts();renderGoalCharts(b);renderDebtCharts();if(typeof dicas==='function')dicas()}
@@ -1471,7 +1658,7 @@ function syncPais(){const P=S.perfil,L=window.PI_PAISES||{};if(!donoDados())retu
 /* Troca de país. Se a moeda muda, os valores já lançados são convertidos pelo dólar do dia (AwesomeAPI). */
 async function dolarHoje(){try{const r=await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL'),j=await r.json(),v=+(j&&j.USDBRL&&j.USDBRL.bid);if(v)return v}catch(e){}
   try{const f=JSON.parse(localStorage.getItem('pi-fx')||'{}');if(+f.v)return +f.v}catch(e){}return +S.fx||0}
-function temValores(){return Object.values(S.months).some(m=>(m.inc||[]).length||(m.debts||[]).length)||S.log.length||S.goals.length||(S.lanc||[]).length||+S.res.guard||+S.res.apo||+S.res.custo||+S.dExtra}
+function temValores(){return Object.values(S.months).some(m=>(m.inc||[]).length||(m.debts||[]).length)||S.log.length||S.goals.length||(S.rec||[]).length||(S.lanc||[]).length||+S.res.guard||+S.res.apo||+S.res.custo||+S.dExtra}
 /* Converte os valores de moeda. Cada valor guarda em _cv [moeda de antes, valor de antes, valor convertido]: se a pessoa volta
    para a moeda de antes sem ter mexido no valor, ele volta exato. Antes, ida e volta (real > dólar > real) arredondava em centavos
    de dólar e R$ 50 voltava como R$ 49,98. */
@@ -1479,6 +1666,7 @@ function converter(k,de,para){const c=v=>Math.round((+v||0)*k*100)/100;
   const cv=(o,f)=>{if(!o)return;const v=+o[f]||0,m=o._cv&&o._cv[f];o[f]=(m&&m[0]===para&&m[2]===v)?m[1]:c(v);if(de&&para){o._cv=o._cv||{};o._cv[f]=[de,v,o[f]]}};
   for(const m of Object.values(S.months)){for(const x of m.inc||[])cv(x,'v');for(const x of m.exp||[])cv(x,'v');for(const d of m.debts||[]){cv(d,'s');cv(d,'p')}}
   for(const x of S.log)cv(x,'v');for(const g of S.goals){cv(g,'alvo');cv(g,'guard')}
+  for(const c of S.rec||[]){if(c.t==='div')for(const x of c.itens||[])cv(x,'v');else cv(c,'v')}
   cv(S,'dExtra');cv(S.res,'guard');cv(S.res,'apo');if(S.res.custo!=null)cv(S.res,'custo');
   for(const l of S.lanc||[]){if(l.t==='rf')cv(l,'v');else if(!isUS(l))cv(l,'p')}}
 async function adotarPais(de){const L=window.PI_PAISES,a=L[de].cur,b=LOC.cur;
@@ -1511,7 +1699,7 @@ function mostraConv(){try{const cv=JSON.parse(sessionStorage.getItem('pi-conv')|
   document.addEventListener('click',e=>{if(!lm.hidden&&!e.target.closest('#langTop'))abre(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lm.hidden){abre(false);lb.focus()}});
   mostraConv()}
-function renderAll(){migCats(S);S.perfil={nome:'',inicio:'inicio',disc:false,tema:window.__th||{m:'claro'},...(S.perfil||{})};if(syncPais())return;applyTheme(S.perfil.tema);applyDisc();renderInvList();if(!$('#who').hidden)showWho();renderRef();fillAlvos();S.chat=S.chat||[];renderChat();renderLists();fillReserve();renderGoalList();renderDebtList();$('#dExtra').value=fin(S.dExtra);$('#gTaxa').value=fin(S.gTaxa);renderCalc();route();fmtAll()}
+function renderAll(){migCats(S);S.perfil={nome:'',inicio:'inicio',disc:false,tema:window.__th||{m:'claro'},...(S.perfil||{})};if(syncPais())return;applyTheme(S.perfil.tema);applyDisc();renderInvList();if(!$('#who').hidden)showWho();renderRef();fillAlvos();S.chat=S.chat||[];renderChat();renderLists();fillReserve();renderGoalList();renderDebtList();renderRecList();$('#recPix').value=S.recPix||'';$('#dExtra').value=fin(S.dExtra);$('#gTaxa').value=fin(S.gTaxa);renderCalc();route();fmtAll()}
 
 /* ---------- restaurar do zero: cada aba apaga só os próprios dados (com confirmação e Desfazer) ---------- */
 const nTxt=(n,a,b)=>n===1?T(a):tl`${n} ${T(b)}`;
@@ -1539,8 +1727,11 @@ const RST={
     if(i)r.push({k:'b3',l:'Só os que vieram da planilha da B3',d:nTxt(i,'1 lançamento','lançamentos'),n:i,run:()=>{S.lanc=S.lanc.filter(l=>!l.imp)},u:'Lançamentos da B3 apagados.'});return r}},
   met:{t:'Restaurar do zero: Metas',p:'Apaga todas as metas. As outras abas continuam como estão.',o:()=>[
     {k:'tudo',l:'Todas as metas',d:nTxt(S.goals.length,'1 meta','metas'),n:S.goals.length+(+S.gTaxa!==13.6),run:()=>{S.goals=[];S.gTaxa=13.6},u:'Metas apagadas.'}]},
+  rec:{t:'Restaurar do zero: Acertos',p:'Apaga as cobranças e o histórico de quem pagou. As outras abas continuam como estão.',o:()=>{const R=recList(),q=R.filter(c=>recCalc(c).ok).length,r=[
+    {k:'tudo',l:'Todas as cobranças',d:nTxt(R.length,'1 cobrança','cobranças'),n:R.length,run:()=>{S.rec=[]},u:'Cobranças apagadas.'}];
+    if(q)r.push({k:'ok',l:'Só as que já foram recebidas',d:nTxt(q,'1 cobrança','cobranças'),n:q,run:()=>{S.rec=S.rec.filter(c=>!recCalc(c).ok)},u:'Cobranças recebidas apagadas.'});return r}},
   all:{t:'Restaurar do zero',p:'Escolha o que voltar ao começo. Só a parte escolhida é apagada.',o:()=>{const all=o=>o.find(x=>x.k==='tudo');return[
-    ...[['orc','Orçamento'],['gas','Gastos'],['div','Dívidas'],['res','Reserva'],['inv','Investimentos'],['met','Metas']].map(([k,n])=>{const x=all(RST[k].o());return{...x,k,l:n,d:T(x.l)+' · '+x.d}}),
+    ...[['orc','Orçamento'],['gas','Gastos'],['div','Dívidas'],['res','Reserva'],['inv','Investimentos'],['met','Metas'],['rec','Acertos']].map(([k,n])=>{const x=all(RST[k].o());return{...x,k,l:n,d:T(x.l)+' · '+x.d}}),
     {k:'tudo',l:'Tudo, em todas as abas',d:T('O site volta a ficar como no primeiro dia. Seu perfil, tema e idioma continuam.'),n:1,run:()=>{const p=S.perfil;S=EMPTY();if(p)S.perfil=p},u:'Tudo apagado.'}]}}
 };
 let rstCur=null;
@@ -1879,10 +2070,11 @@ function exportData(){
     reserva:[['Meses de cobertura',+S.res.mes||0],['Custo essencial por mês',r.custo],['Meta da reserva',r.meta],['Já guardado',+S.res.guard||0],['Falta',r.falta],['Aporte mensal',+S.res.apo||0],['Progresso (%)',+(r.p*100).toFixed(1)]],
     inv:(()=>{const c=carteira();return[...c.ac.map(a=>[a.us&&BR?a.tk+' (US$)':a.tk,a.us&&BR?'Ações EUA':'Ações','Renda variável',r2(a.q),r2(a.pm),a.has?a.Q.p:'',r2(a.cost),r2(a.val)]),...c.RF.map(l=>[l.n,l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} ao ano`,'Renda fixa','','','',r2(+l.v||0),r2(l.now)])]})(),
     compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),(isUS(l)&&BR?'Ação EUA':'Ação')+(l.op==='v'?' · '+T('Venda'):l.op==='b'?' · '+T('Desdobro ou bonificação'):l.op==='a'?' · '+T('Ajuste pela posição'):''),isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
+    receber:(S.rec||[]).flatMap(c=>{const k=recCalc(c),nm=c.n||(k.div?'Conta dividida':'Valor a receber');return k.rows.map(r=>[nm,k.div?'Conta dividida':'Valor a receber',k.div?(r.nome||r.lbl):[r.nome,r.lbl].filter(Boolean).join(' · '),r.v,r.pg?'Pago':'Falta pagar',r.pg?fmtD(r.pg):(r.venc?fmtD(r.venc):'')])}),
     metas:out.map(({g,p,n,falta,m})=>[g.n,+g.alvo||0,+g.guard||0,falta,g.prazo?g.prazo.split('-').reverse().join('/'):'',+(p*100).toFixed(1),g.alvo&&falta>0&&n>0?Math.round(m):0])
   };
 }
-const HEAD={orc:['Tipo','Descrição','Categoria','Valor (R$)'],gastos:['Data','Descrição','Categoria','Valor (R$)'],dividas:['Dívida','Saldo (R$)','Juros (% a.m.)','Parcela (R$)','Quitação prevista'],metas:['Meta','Valor (R$)','Guardado (R$)','Falta (R$)','Prazo','Progresso (%)','Aporte mensal (R$)']};
+const HEAD={orc:['Tipo','Descrição','Categoria','Valor (R$)'],gastos:['Data','Descrição','Categoria','Valor (R$)'],dividas:['Dívida','Saldo (R$)','Juros (% a.m.)','Parcela (R$)','Quitação prevista'],metas:['Meta','Valor (R$)','Guardado (R$)','Falta (R$)','Prazo','Progresso (%)','Aporte mensal (R$)'],receber:['Cobrança','Tipo','Quem','Valor (R$)','Situação','Pago em / vence em']};
 const fname=ext=>`planejador-peregrino-${S.ref}.${ext}`;
 async function toXlsx(){
   await load('vendor/xlsx.full.min.js');
@@ -1897,6 +2089,7 @@ async function toXlsx(){
   add('Carteira atual',[['Ativo','Juros / tipo','Classe','Quantidade','Preço médio (R$)','Cotação (R$)','Aplicado (R$)','Valor hoje (R$)'],...D.inv],[26,22,16,12,16,14,16,16]);
   add('Lançamentos',[['Data','Tipo','Ativo','Quantidade','Preço unitário (R$)','Total (R$)'],...D.compras],[12,12,34,12,18,16]);
   add('Metas',[HEAD.metas,...D.metas],[28,14,14,14,10,14,18]);
+  add('Acertos',[HEAD.receber,...D.receber],[28,16,28,14,14,18]);
   XLSX.writeFile(wb,fname('xlsx'));
 }
 async function toPdf(){
@@ -1918,6 +2111,7 @@ async function toPdf(){
   sec('Reserva de emergência',['Item','Valor'],D.reserva);
   sec('Carteira atual',['Ativo','Juros / tipo','Classe','Qtd','Preço médio','Aplicado','Valor hoje'],D.inv.map(r=>[r[0],r[1],r[2],r[3],r[4],r[6],r[7]]));
   sec('Metas',HEAD.metas,D.metas);
+  sec('Acertos',HEAD.receber,D.receber);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(9);doc.setTextColor(120);doc.text(tl`Página ${i} de ${n}`,W-40,doc.internal.pageSize.getHeight()-20,{align:'right'})}
   doc.save(fname('pdf'));
 }
@@ -2059,6 +2253,7 @@ const MODULOS={
   reserva:      ['plus','Reserva de emergência'],
   metas:        ['plus','Metas'],
   dividas:      ['plus','Controle de dívidas'],
+  receber:      ['plus','Acertos: contas divididas e cobranças'],
   investimentos:['plus','Investimentos'],
   importar:     ['plus','Importar extrato do banco'],
   exportar:     ['plus','Baixar em Excel e PDF']
@@ -2284,6 +2479,7 @@ const PASSOS=[
   {t:'Acompanhe seus investimentos',p:'Lance suas compras de ações, fundos, Tesouro e CDB. O app monta a carteira, calcula o preço médio e mostra quanto ela rendeu.',pg:'investimentos',el:aba('investimentos')},
   {t:'Defina suas metas',p:'Viagem, carro, casa: diga quanto quer juntar e até quando. O app calcula quanto guardar por mês, e cada meta vira uma bandeira na trilha do Início.',pg:'metas',el:aba('metas')},
   {t:'Saia das dívidas com um plano',p:'Liste cada dívida com saldo, juros e parcela. O app mostra a ordem para quitar e quando você fica livre de cada uma.',pg:'dividas',el:aba('dividas')},
+  {t:'Controle o que te devem',p:'Dividiu um churrasco, vendeu alguma coisa ou alguém te paga em parcelas? Lance em Acertos: o app divide a conta, você marca quem já pagou e o histórico fica guardado.',pg:'receber',el:aba('receber')},
   {t:'Aprenda com o Peregrino Investidor',p:'Artigos e vídeos curtos sobre orçamento, dívidas, reserva e investimentos, do canal O Peregrino Investidor.',pg:'conteudo',el:aba('conteudo'),se:()=>BR},
   {t:'Ajuda e sugestões',p:'Ficou com dúvida, achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.',el:()=>{const b=$('.fb-btn');return b&&!b.classList.contains('fb-hide')?b:null},se:()=>!!$('.fb-btn')},
   {t:'Seu menu',p:()=>user?'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Sair.':'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Entrar ou criar conta.',on:()=>setMenu(true),el:()=>$('#menu')},
@@ -2351,6 +2547,7 @@ const DICA={
   reserva:['Escolha seu perfil de renda e diga quanto já tem guardado. A meta é calculada para você.',()=>!S.res.guard&&!S.res.apo],
   investimentos:['Lance sua primeira compra de ação ou aplicação em <b>Novo lançamento</b>.',()=>!(S.lanc||[]).length],
   metas:['Toque em <b>+ Nova meta</b> e diga quanto quer juntar e até quando.',()=>!S.goals.length],
+  receber:['Toque em <b>+ Dividir uma conta</b> para rachar um churrasco ou uma viagem, ou em <b>+ Valor a receber</b> para uma venda, um empréstimo ou parcelas.',()=>!(S.rec||[]).length],
   dividas:['Não tem dívidas? Ótimo, pode pular esta aba. Se tem, cadastre cada uma para ver a melhor ordem de pagar.',()=>!cm().debts.length]
 };
 const DICA_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>';
