@@ -56,6 +56,10 @@ O site também funciona como app: no celular, "Adicionar à tela inicial" (iPhon
 
 O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
 
+## Avisos (notificações)
+
+Quem tem conta pode ligar avisos no Perfil: lembrete de anotar os gastos, Acertos que vencem ou atrasaram e o orçamento no dia 1. Quem envia, de hora em hora, é a função `avisos` do Supabase. Como funciona e como ligar: `AVISOS.md`.
+
 ## Google (SEO)
 
 - Título, descrição, imagem de compartilhamento (`icons/og-image.png`, 1200×630) e dados estruturados ficam no `<head>` de `index.html`.
