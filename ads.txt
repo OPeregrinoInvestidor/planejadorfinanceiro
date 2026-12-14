@@ -1,0 +1,4 @@
+# ads.txt do planejadorperegrino.com.br
+# Diz ao Google quem pode vender anúncios neste site. Passo a passo em ANUNCIOS.md.
+# Quando o AdSense mostrar o seu ID do editor, apague o "# " do começo da linha abaixo e troque os zeros pelos seus 16 números.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
