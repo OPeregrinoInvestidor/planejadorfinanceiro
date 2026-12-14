@@ -607,6 +607,11 @@ body.locked .lat{display:none!important}
 .rc-it{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 36px;gap:6px;margin-bottom:6px}
 .rc-it button.x,.rc-p button.x{min-height:44px}
 .rc-mini{justify-self:start;min-height:36px;padding:4px 12px;font-size:14px}
+.rc-bt{display:flex;gap:8px;flex-wrap:wrap}
+.rc-cola{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:var(--bg)}
+.rc-cola textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;resize:vertical;min-height:110px}
+.rc-prev{display:grid;gap:2px;font-size:14.5px}.rc-prev>div{display:flex;justify-content:space-between;gap:10px;padding:3px 2px}.rc-prev b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-prev .st{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-weight:700}.rc-prev p{margin:4px 0 0;font-size:13.5px}.rc-prev p.ok{color:var(--up);font-weight:600}
 .rc-tot{display:flex;justify-content:space-between;font-weight:700;padding:8px 2px 0;border-top:1px dashed var(--line)}
 .rc-split{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}
 .rc-split label{width:9.5em}
@@ -1354,7 +1359,9 @@ function recCard(c){const k=recCalc(c),div=k.div;
   <div class="topr"><input data-f="n" value="${esc(c.n)}" aria-label="${esc(T(div?'Nome do acontecimento':'O que é'))}" placeholder="${esc(T(div?'Ex.: Churrasco de sábado':'Ex.: Tênis vendido'))}"><button class="x" data-del aria-label="Remover cobrança">×</button></div>
   ${div?`<label>Data<input type="date" data-f="dt" value="${esc(c.dt)}"></label>
   <div class="rc-sub">O que foi gasto</div><div data-il>${(c.itens||[]).map(recItem).join('')}</div>
-  <button type="button" class="rc-mini" data-addit>+ Adicionar item</button>
+  <div class="rc-bt"><button type="button" class="rc-mini" data-addit>+ Adicionar item</button><button type="button" class="rc-mini" data-cola>${esc(T('Colar texto'))}</button></div>
+  <div class="rc-cola" data-colabox hidden><textarea data-colatx rows="5" aria-label="${esc(T('Texto com o que foi gasto'))}" placeholder="${esc(T('Cole aqui a mensagem do WhatsApp ou escreva do seu jeito: carne 480, refri 60, carvão 35'))}"></textarea>
+    <div class="rc-prev" data-colaprev></div><div class="rc-bt"><button type="button" class="pri rc-mini" data-colaok disabled>${esc(T('Adicionar itens'))}</button><button type="button" class="rc-mini" data-colano>${esc(T('Cancelar'))}</button></div></div>
   <div class="rc-tot"><span>Total</span><span data-tot>${esc(brl2(k.tot))}</span></div>
   <div class="rc-split"><label>Pessoas na divisão<input data-f="partes" class="val" inputmode="numeric" value="${esc(fin(c.partes))}"></label><label class="rc-eu"><input type="checkbox" data-f="eu"${c.eu?' checked':''}>Eu também entro na divisão</label></div>
   <div class="rc-cada" data-cada>${recCada(c,k)}</div>
@@ -1433,6 +1440,34 @@ $('#recs').addEventListener('click',e=>{const c=recDe(e);if(!c)return;const b=e.
   if(b.matches('[data-share]'))recCompartilhar(c)});
 $('#recs').addEventListener('click',e=>{const a=e.target.closest('[data-zap]');if(!a)return;e.preventDefault();const c=recDe(e),r=c&&recCalc(c).rows.find(x=>x.p.id===a.closest('[data-pid]').dataset.pid);if(r)window.open('https://wa.me/?text='+encodeURIComponent(recZap(c,r)),'_blank','noopener')});
 $('#recPix').value=S.recPix||'';$('#recPix').addEventListener('input',e=>{S.recPix=e.target.value;touched()});
+/* Lê um texto corrido (mensagem do WhatsApp, lista ou frase) e separa os itens com valor.
+   Cada linha, ponto e vírgula, vírgula antes de uma palavra ou " e " depois de um número começa um item novo. O valor é o último número
+   do item (aceita R$, 1.234,56, 12,50, 12.5 e "3x 12" = 36). Linhas de total ficam de fora e servem só para conferir. */
+function lerItens(txt){const out=[];let total=null;
+  const linhas=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').replace(/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*-\s*[^:]{1,40}:\s*/,''));
+  for(const l of linhas)for(let seg of l.split(/;|,(?=\s*[^\d\s])|(?<=\d)\s+e\s+(?=\D)|\s+\+\s+/)){
+    seg=seg.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\b\d{1,2}[:h]\d{2}\b/g,' ');
+    const NUM=/(?:R\$|US\$|\$)?\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![\d])/gi;
+    const ns=[...seg.matchAll(NUM)];if(!ns.length)continue;
+    const val=t=>{const x=t.replace(/\.(?=\d{3}(\D|$))/g,'');return +x.replace(',','.')};
+    let v=val(ns[ns.length-1][1]);const mx=seg.match(/(\d+)\s*[x×]\s*(?:R\$|US\$|\$)?\s*(\d+(?:[.,]\d{1,2})?)/i);if(mx)v=(+mx[1])*val(mx[2]);
+    let d=(mx?seg.replace(mx[0],' '):seg.replace(ns[ns.length-1][0],' ')).replace(/\b(reais|real|contos?|pila|cada)\b/gi,' ').replace(/[*_~•\-–:=()]+/g,' ').replace(/\s+/g,' ').trim();
+    if(/\b(sub)?total\b|^soma\b|^tudo\b|^deu\b/i.test(d)){total=v;continue}
+    if(!v||v<0)continue;d=d.replace(/^(de|do|da|no|na|com|em)\s+/i,'');out.push({d:d?d[0].toLocaleUpperCase(LG)+d.slice(1):'',v:Math.round(v*100)/100})}
+  return{itens:out,total}}
+function colaPrev(box){const r=lerItens(box.querySelector('[data-colatx]').value),pv=box.querySelector('[data-colaprev]'),ok=box.querySelector('[data-colaok]'),s=Math.round(r.itens.reduce((t,x)=>t+x.v,0)*100)/100;
+  ok.disabled=!r.itens.length;ok.textContent=r.itens.length===1?T('Adicionar 1 item'):r.itens.length?tl`Adicionar ${r.itens.length} itens`:T('Adicionar itens');
+  pv.innerHTML=r.itens.length?r.itens.map(x=>`<div><span translate="no">${esc(x.d||T('Item'))}</span><b>${esc(brl2(x.v))}</b></div>`).join('')+`<div class="st"><span>${esc(T('Soma'))}</span><b>${esc(brl2(s))}</b></div>`
+    +(r.total!=null?`<p class="${Math.abs(r.total-s)<.01?'ok':'alert'}">${esc(Math.abs(r.total-s)<.01?tl`Bate com o total do texto (${brl2(r.total)}).`:tl`O texto fala em total de ${brl2(r.total)}, mas os itens somam ${brl2(s)}. Confira depois de adicionar.`)}</p>`:'')
+    :`<p class="note" style="margin:0">${esc(T('Os itens aparecem aqui conforme você escreve.'))}</p>`}
+$('#recs').addEventListener('input',e=>{const t=e.target.closest('[data-colatx]');if(t)colaPrev(t.closest('[data-colabox]'))});
+$('#recs').addEventListener('click',e=>{const b=e.target.closest('[data-cola],[data-colano],[data-colaok]');if(!b)return;const card=b.closest('.card'),box=card.querySelector('[data-colabox]'),c=recDe(e);if(!c)return;
+  if(b.matches('[data-cola]')){box.hidden=!box.hidden;if(!box.hidden){colaPrev(box);box.querySelector('textarea').focus()}return}
+  if(b.matches('[data-colano]')){box.hidden=true;box.querySelector('textarea').value='';return}
+  const r=lerItens(box.querySelector('[data-colatx]').value);if(!r.itens.length)return;
+  c.itens=(c.itens||[]).filter(x=>x.d.trim()||+x.v).concat(r.itens.map(x=>({id:nid(),...x})));touched();
+  card.querySelector('[data-il]').innerHTML=c.itens.map(recItem).join('');fmtAll();box.hidden=true;box.querySelector('textarea').value='';recRefresh(c,false);
+  aviso(r.itens.length===1?'1 item adicionado.':tl`${r.itens.length} itens adicionados.`)});
 function addRec(t){const c=t==='div'?{id:nid(),t:'div',n:'',dt:today(),itens:[{id:nid(),d:'',v:0}],partes:2,eu:true,pes:[]}:{id:nid(),t:'av',n:'',quem:'',dt:today(),v:0,parc:1,pes:[]};
   recSync(c);recList().unshift(c);recF='ab';touched();renderRecList();const el=$('#recs .card');if(el){el.scrollIntoView({block:'nearest'});el.querySelector('input').focus()}}
 $('#addRecDiv').onclick=()=>addRec('div');$('#addRecAv').onclick=()=>addRec('av');
@@ -2547,7 +2582,7 @@ const DICA={
   reserva:['Escolha seu perfil de renda e diga quanto já tem guardado. A meta é calculada para você.',()=>!S.res.guard&&!S.res.apo],
   investimentos:['Lance sua primeira compra de ação ou aplicação em <b>Novo lançamento</b>.',()=>!(S.lanc||[]).length],
   metas:['Toque em <b>+ Nova meta</b> e diga quanto quer juntar e até quando.',()=>!S.goals.length],
-  receber:['Toque em <b>+ Dividir uma conta</b> para rachar um churrasco ou uma viagem, ou em <b>+ Valor a receber</b> para uma venda, um empréstimo ou parcelas.',()=>!(S.rec||[]).length],
+  receber:['Toque em <b>+ Dividir uma conta</b> para rachar um churrasco ou uma viagem (dá até para colar a lista de gastos do WhatsApp), ou em <b>+ Valor a receber</b> para uma venda, um empréstimo ou parcelas.',()=>!(S.rec||[]).length],
   dividas:['Não tem dívidas? Ótimo, pode pular esta aba. Se tem, cadastre cada uma para ver a melhor ordem de pagar.',()=>!cm().debts.length]
 };
 const DICA_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>';
