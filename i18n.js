@@ -137,6 +137,7 @@ var EN = {
 'O reconhecimento de voz deste navegador não respondeu (ele precisa de internet, e alguns navegadores não oferecem esse serviço). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador no Chrome.': 'Speech recognition in this browser did not respond (it needs internet, and some browsers do not offer it). Tap the text box and use the keyboard microphone, or open the planner in Chrome.',
 'Não encontrei um microfone funcionando. Confira se outro app não está usando o microfone e tente de novo.': 'I could not find a working microphone. Check that no other app is using it and try again.',
 'Não ouvi nada. Toque no microfone e fale logo em seguida, por exemplo: "gastei 45 no mercado".': 'I did not hear anything. Tap the microphone and speak right away, for example: "spent 45 at the grocery store".',
+'No iPhone, o app instalado na tela de início não pode usar o reconhecimento de voz (é um limite da Apple). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador pelo Safari.': 'On iPhone, the app installed on the Home Screen cannot use speech recognition (an Apple limitation). Tap the text box and use the keyboard microphone, or open the planner in Safari.',
 'O microfone não funcionou neste navegador. Toque na caixa de texto e use o microfone do teclado para ditar o gasto.': 'The microphone did not work in this browser. Tap the text box and use the keyboard microphone to dictate the expense.',
 
 /* ---------- dívidas ---------- */

@@ -1618,15 +1618,17 @@ if(SR){const mic=$('#mic'),cIn=$('#cIn'),IOS=/iP(hone|ad|od)/.test(navigator.use
     net:'O reconhecimento de voz deste navegador não respondeu (ele precisa de internet, e alguns navegadores não oferecem esse serviço). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador no Chrome.',
     cap:'Não encontrei um microfone funcionando. Confira se outro app não está usando o microfone e tente de novo.',
     mudo:'Não ouvi nada. Toque no microfone e fale logo em seguida, por exemplo: "gastei 45 no mercado".',
+    pwa:'No iPhone, o app instalado na tela de início não pode usar o reconhecimento de voz (é um limite da Apple). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador pelo Safari.',
     x:'O microfone não funcionou neste navegador. Toque na caixa de texto e use o microfone do teclado para ditar o gasto.'};
   const MIC_ERR={'not-allowed':'perm','service-not-allowed':'perm',network:'net','language-not-supported':'net','audio-capture':'cap','no-speech':'mudo'};
   const off=()=>{rec=null;mic.classList.remove('rec');mic.setAttribute('aria-label','Falar o gasto')};
-  const fail=k=>{say({k:'b',t:MIC_MSG[k]||MIC_MSG.x});if(k!=='mudo')cIn.focus()};
+  const fail=k=>{if(IOS&&navigator.standalone&&k!=='mudo'&&k!=='cap')k='pwa';say({k:'b',t:MIC_MSG[k]||MIC_MSG.x});if(k!=='mudo')cIn.focus()};
   mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){off()}return}
     let heard='',done=false,erro=false;
     const send=()=>{if(done||!heard)return;done=true;cIn.value='';handle(heard)};
     try{const r=rec=new SR();r.lang=LG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-      r.onresult=e=>{if(rec!==r)return;heard=[...e.results].map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();cIn.value=heard;
+      r.onresult=e=>{if(rec!==r)return;/* o iPhone repete a frase inteira a cada pedaço: usa só o último resultado */
+        heard=String(e.results[e.results.length-1][0].transcript||'').replace(/\s+/g,' ').trim();cIn.value=heard;
         if(e.results[e.results.length-1].isFinal)send()};
       r.onerror=ev=>{if(rec!==r)return;erro=true;if(ev.error==='aborted'||heard)return;fail(MIC_ERR[ev.error]||'x')};
       /* alguns aparelhos (iPhone) encerram sem marcar o resultado como final: manda o que foi ouvido */
