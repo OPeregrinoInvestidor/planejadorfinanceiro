@@ -1,4 +1,4 @@
--- O Peregrino Investidor: assinaturas do Peregrino+.
+-- Planejador Peregrino: assinaturas do Peregrino+.
 -- Só precisa rodar quando for ligar a cobrança (veja COBRANCA.md). Rode uma vez no Supabase em SQL Editor > New query > Run.
 -- Cada pessoa só consegue LER a própria assinatura. Ninguém consegue criar ou alterar pelo site:
 -- quem escreve aqui é só a função do webhook do pagamento (supabase/functions/pagamento-webhook), com a chave secreta do servidor.

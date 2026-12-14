@@ -1,6 +1,8 @@
-# O Peregrino Investidor
+# Planejador Peregrino
 
-Planejador financeiro pessoal gratuito: orçamento do mês, registro de gastos, controle de dívidas, reserva de emergência, metas e investimentos, cada um em sua página.
+O Peregrino é o planejador financeiro pessoal gratuito. "O Peregrino Investidor" é o canal de conteúdo (artigos, Instagram e YouTube) que aparece na aba Conteúdo.
+
+O planejador tem orçamento do mês, registro de gastos, controle de dívidas, reserva de emergência, metas e investimentos, cada um em sua página.
 
 O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as bibliotecas em `vendor/`.
 
@@ -58,7 +60,7 @@ O mesmo código pode ser embrulhado depois com Capacitor para as lojas.
 - `sitemap.xml` lista as páginas; envie pelo Google Search Console. Ao criar uma página nova, inclua-a lá.
 - `robots.txt` só é lido pelo Google na raiz do domínio, então hoje vale apenas se o site ganhar domínio próprio.
 
-## Conteúdo do Peregrino (artigos)
+## Conteúdo do Peregrino Investidor (artigos)
 
 Os artigos ficam na pasta `conteudo/`, cada um em sua própria página (bom para o Google):
 

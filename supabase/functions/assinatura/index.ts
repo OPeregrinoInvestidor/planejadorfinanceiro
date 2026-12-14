@@ -1,4 +1,4 @@
-// O Peregrino Investidor: o site chama esta função para assinar, cancelar ou conferir o Peregrino+.
+// Planejador Peregrino: o site chama esta função para assinar, cancelar ou conferir o Peregrino+.
 // Só aceita pessoas logadas (o Supabase confere o login antes).
 // ---------- Mercado Pago e tabela "assinaturas" (igual nas duas funções) ----------
 import { createClient } from "npm:@supabase/supabase-js@2";

@@ -1,4 +1,4 @@
-// O Peregrino Investidor: recebe os avisos do Mercado Pago sobre assinaturas e pagamentos e atualiza a tabela "assinaturas".
+// Planejador Peregrino: recebe os avisos do Mercado Pago sobre assinaturas e pagamentos e atualiza a tabela "assinaturas".
 // Se um pagamento for devolvido ou contestado, a assinatura é cancelada e o Peregrino+ sai na hora.
 // Publique com "Verify JWT" desligado (quem chama é o Mercado Pago, não um usuário).
 // Segurança: o aviso só diz "a assinatura X mudou". A função busca a assinatura X direto no Mercado Pago com a chave secreta,

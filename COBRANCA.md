@@ -25,7 +25,7 @@ Para testar o pagamento de verdade antes de ligar para todos, use `?planos=real`
 ### 1. No Mercado Pago
 
 1. Entre em [mercadopago.com.br/developers](https://www.mercadopago.com.br/developers) com a sua conta e vá em **Suas integrações > Criar aplicação**.
-   - Nome: `Peregrino Investidor`.
+   - Nome: `Planejador Peregrino`. Se a aplicação já foi criada com outro nome, dá para trocar em **Suas integrações > (a aplicação) > Editar**. As assinaturas aparecem para a pessoa como "Peregrino+ mensal" ou "Peregrino+ anual".
    - Tipo de pagamento: **Pagamentos online**. Produto: **Assinaturas**.
 2. Na aplicação, abra **Credenciais de teste** e copie o **Access Token** de teste (começa com `TEST-`). Depois, para cobrar de verdade, ative as **Credenciais de produção** (o Mercado Pago pede dados do negócio e do site) e use o Access Token de produção (começa com `APP_USR-`).
    - **O Access Token é secreto.** Não cole no site, no GitHub nem em conversa. Ele vai só nos segredos do Supabase (passo 3).

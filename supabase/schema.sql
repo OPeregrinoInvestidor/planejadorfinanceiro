@@ -1,4 +1,4 @@
--- O Peregrino Investidor: tabela com os dados de cada pessoa.
+-- Planejador Peregrino: tabela com os dados de cada pessoa.
 -- Rode uma vez no Supabase em SQL Editor > New query > Run.
 
 create table if not exists public.planos (

@@ -1,4 +1,4 @@
--- O Peregrino Investidor: mensagens da bolha "Sugestões e bugs".
+-- Planejador Peregrino: mensagens da bolha "Sugestões e bugs".
 -- Rode uma vez no Supabase em SQL Editor > New query > Run.
 -- Qualquer pessoa (com ou sem conta) pode ENVIAR uma mensagem; ninguém consegue LER pelo site.
 -- Para ler as mensagens, abra o Supabase em Table Editor > feedback.

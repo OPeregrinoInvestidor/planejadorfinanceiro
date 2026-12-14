@@ -1,4 +1,4 @@
-/* Estilo das páginas de Conteúdo do Peregrino (artigos e lista). Mesmas cores e fonte do app. */
+/* Estilo das páginas de Conteúdo do Peregrino Investidor (artigos e lista). Mesmas cores e fonte do app. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root{color-scheme:light dark;--on:#f1f7f5;--on2:#cfe7e4;--bg:light-dark(#fff,#0b1413);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#566765,#9fb2ae);
 --line:light-dark(#dbe4e2,#243633);--card:light-dark(#f3f7f6,#111f1d);--pine:light-dark(#12453f,#0d332e);--pine2:light-dark(#1d5c54,#3f8a7f);
