@@ -516,6 +516,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 .lat .fr img,.lat .fr svg{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .lat small{font-weight:700;color:var(--mut);text-align:center;font-size:15px}
 body.locked .lat{display:none!important}
+.lat[hidden]{display:none!important}
 /* tour de boas-vindas e dicas das abas vazias */
 .dica{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--sun),var(--bg) 82%);border:1px solid color-mix(in srgb,var(--sun),var(--bg) 55%);color:var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 18px;font-weight:500;max-width:62ch}
 .dica[hidden]{display:none}.dica b{color:inherit}
@@ -2676,9 +2677,10 @@ function renderConteudo(){
   const rl=$('#ctRl'),rk=P.reels.map(r=>r.url).join();
   if(rl.dataset.k!==rk||!rl.innerHTML){rl.dataset.k=rk;rl.innerHTML=P.reels.map(r=>`<div class="rl"><iframe src="${esc(igEmbed(r.url))}" title="${esc(r.t||'Reel do Peregrino Investidor')}" loading="lazy" allowfullscreen scrolling="no"></iframe></div>`).join('')+MAIS}
   $('#ctQm').innerHTML=`<div class="ft">${P.fotos.rosto?pergFoto(P.fotos.rosto,'Foto do Peregrino Investidor'):'<img src="icons/icon.svg" alt="">'}</div><div><h3>Quem é o Peregrino Investidor</h3><p>${esc(P.bio)}</p><div class="seg"><a href="${esc(P.insta)}" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af)">Instagram</a><a href="${esc(P.yt)}" target="_blank" rel="noopener" style="background:#e62117">YouTube</a></div></div>`;
-  $('#latE').innerHTML=pergFoto(P.fotos.esq,'');$('#latD').innerHTML=pergFoto(P.fotos.dir,'');
-  $('#latD').style.transform=P.fotos.dir?'':'scaleX(-1)';
-  $('#latEt').textContent=P.legendas.esq;$('#latDt').textContent=P.legendas.dir}
+  // laterais: só aparecem quando houver foto em fotos.esq / fotos.dir
+  $('#latE').parentNode.hidden=!P.fotos.esq;$('#latD').parentNode.hidden=!P.fotos.dir;
+  $('#latE').innerHTML=P.fotos.esq?pergFoto(P.fotos.esq,''):'';$('#latD').innerHTML=P.fotos.dir?pergFoto(P.fotos.dir,''):'';
+  $('#latEt').textContent=P.fotos.esq?P.legendas.esq:'';$('#latDt').textContent=P.fotos.dir?P.legendas.dir:''}
 $('[data-rl="-1"]').parentNode.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const r=$('#ctRl');r.scrollBy({left:+b.dataset.rl*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('#ctTr').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;ctSel=+b.dataset.et;renderConteudo();$('#ctEt').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('#ctCh').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;ctFil=b.dataset.tm;renderConteudo()});
