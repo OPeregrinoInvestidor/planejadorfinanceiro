@@ -5,30 +5,30 @@
 <script src="i18n.js?v=2"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>O Peregrino Investidor · Planejador financeiro pessoal gratuito</title>
-<link rel="canonical" href="https://operegrinoinvestidor.github.io/planejadorfinanceiro/">
+<title>Peregrino · Planejador financeiro pessoal gratuito</title>
+<link rel="canonical" href="https://planejadorperegrino.com.br/">
 <meta name="google-site-verification" content="E8ZB5xahMwpCwzBCPaH32kVaqzpJxeWbCzVddjFYoGw">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="O Peregrino Investidor">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="O Peregrino Investidor">
-<meta property="og:title" content="O Peregrino Investidor · Planejador financeiro pessoal gratuito">
+<meta property="og:site_name" content="Peregrino">
+<meta property="og:title" content="Peregrino · Planejador financeiro pessoal gratuito">
 <meta property="og:description" content="Orçamento, gastos, dívidas, reserva de emergência, investimentos e metas em um só lugar. Grátis, no celular e no computador.">
-<meta property="og:url" content="https://operegrinoinvestidor.github.io/planejadorfinanceiro/">
-<meta property="og:image" content="https://operegrinoinvestidor.github.io/planejadorfinanceiro/icons/og-image.png">
+<meta property="og:url" content="https://planejadorperegrino.com.br/">
+<meta property="og:image" content="https://planejadorperegrino.com.br/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="O Peregrino Investidor: sua jornada financeira, passo a passo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="O Peregrino Investidor · Planejador financeiro pessoal gratuito">
+<meta name="twitter:title" content="Peregrino · Planejador financeiro pessoal gratuito">
 <meta name="twitter:description" content="Orçamento, gastos, dívidas, reserva de emergência, investimentos e metas em um só lugar. Grátis.">
-<meta name="twitter:image" content="https://operegrinoinvestidor.github.io/planejadorfinanceiro/icons/og-image.png">
+<meta name="twitter:image" content="https://planejadorperegrino.com.br/icons/og-image.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebSite","@id":"https://operegrinoinvestidor.github.io/planejadorfinanceiro/#site","name":"O Peregrino Investidor","alternateName":"Planejador financeiro O Peregrino Investidor","url":"https://operegrinoinvestidor.github.io/planejadorfinanceiro/","inLanguage":"pt-BR"},
-{"@type":"WebApplication","name":"O Peregrino Investidor","url":"https://operegrinoinvestidor.github.io/planejadorfinanceiro/","applicationCategory":"FinanceApplication","operatingSystem":"Web, Android, iOS","inLanguage":"pt-BR","isAccessibleForFree":true,
-"description":"Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.","image":"https://operegrinoinvestidor.github.io/planejadorfinanceiro/icons/og-image.png",
+{"@type":"WebSite","@id":"https://planejadorperegrino.com.br/#site","name":"Peregrino","alternateName":["Planejador Peregrino","Peregrino · Planejador financeiro pessoal","O Peregrino Investidor"],"url":"https://planejadorperegrino.com.br/","inLanguage":"pt-BR"},
+{"@type":"WebApplication","name":"O Peregrino Investidor","url":"https://planejadorperegrino.com.br/","applicationCategory":"FinanceApplication","operatingSystem":"Web, Android, iOS","inLanguage":"pt-BR","isAccessibleForFree":true,
+"description":"Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.","image":"https://planejadorperegrino.com.br/icons/og-image.png",
 "offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},
 "featureList":["Orçamento mensal por categorias","Registro de gastos por chat, texto ou voz","Controle de dívidas","Reserva de emergência","Acompanhamento de investimentos","Metas financeiras"]}
 ]}
@@ -1113,7 +1113,7 @@ function route(){
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
   const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
-  document.title=t?`${T(t)} · O Peregrino Investidor`:T('O Peregrino Investidor · Planejador financeiro pessoal gratuito');
+  document.title=t?`${T(t)} · Peregrino`:T('Peregrino · Planejador financeiro pessoal gratuito');
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
   if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();

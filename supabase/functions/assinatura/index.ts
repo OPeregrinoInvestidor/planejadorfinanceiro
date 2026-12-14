@@ -105,7 +105,7 @@ function fimTeste(criado: string) {
 }
 // Quem cancela até estes dias depois de um pagamento recebe esse pagamento de volta, automaticamente. 0 desliga.
 const DIAS_REEMBOLSO = 7;
-const SITE = Deno.env.get("SITE_URL") ?? "https://operegrinoinvestidor.github.io/planejadorfinanceiro/";
+const SITE = Deno.env.get("SITE_URL") ?? "https://planejadorperegrino.com.br/";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
