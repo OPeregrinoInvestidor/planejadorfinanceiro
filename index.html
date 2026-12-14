@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=4"></script>
+<script src="i18n.js?v=5"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planejador Peregrino · Planejamento financeiro pessoal gratuito</title>
@@ -266,6 +266,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
 .th{display:grid;gap:8px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-weight:600}
 .th.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun);background:var(--bg);color:var(--ink)}
+.nt-ban{background:var(--sun);color:var(--sunink);padding-inline:max(5vw,16px)}.nt-ban .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}.nt-ban p{margin:0;flex:1;font-size:15px;line-height:1.35}.nt-ban .nt-ic{flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--sunink),transparent 88%);display:grid;place-items:center}.nt-ban svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nt-ban .nt-go{flex:none;background:var(--sunink);color:var(--sun);border:0;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:700}.nt-ban .x{flex:none;background:none;border:0;color:inherit;font-size:24px;line-height:1;min-width:44px;min-height:44px;opacity:.7}@media(max-width:640px){.nt-ban .wrap{flex-wrap:wrap;gap:10px 12px;align-items:flex-start}.nt-ban p{flex:1 1 0;min-width:0}.nt-ban .nt-ic{width:34px;height:34px}.nt-ban .x{margin:-8px -10px 0 0}.nt-ban .nt-go{order:5;flex:1 1 100%}}
 .nt-box{margin-top:16px}.nt-ops{display:grid;gap:14px;margin:0 0 16px}.nt-ops .chk{align-items:flex-start}.nt-ops .chk small{color:var(--mut,#6b7a77);font-weight:400;font-size:13.5px}.nt-hora{max-width:260px}.nt-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.nt-bt:not(:has(:not([hidden]))){display:none}.nt-st:empty{display:none}.nt-st{margin:0 0 14px}
 .chk{display:flex!important;align-items:center;gap:10px;font-weight:500;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--pine2);margin:0}
 .top .wrap{flex-wrap:nowrap}.top nav{flex:1 1 0;order:2}.lang-top{order:3}.who{order:4}
@@ -706,6 +707,12 @@ body.locked .lat{display:none!important}
 <main>
 <!-- INÍCIO -->
 <section data-page="inicio">
+  <div class="nt-ban" id="ntBan" hidden><div class="wrap">
+    <span class="nt-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+    <p><b id="ntBanT">Ative os avisos</b><br><span id="ntBanP">Receba um lembrete para anotar os gastos, saber quem te deve e montar o orçamento do mês.</span></p>
+    <button type="button" class="nt-go" id="ntBanGo">Ativar avisos</button>
+    <button type="button" class="x" id="ntBanX" aria-label="Agora não">×</button>
+  </div></div>
   <div class="band hero"><div class="wrap">
     <div>
       <h1>Sua jornada financeira, passo a passo</h1>
@@ -1494,7 +1501,7 @@ $('#addRecDiv').onclick=()=>addRec('div');$('#addRecAv').onclick=()=>addRec('av'
 $('#rcFil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){recF=b.dataset.f;renderRecList()}});
 
 /* ---------- início ---------- */
-function renderHome(){
+function renderHome(){ntBanner();
   const b=budget(),r=reserve();
   $('#kIncL').textContent=tl`Receitas de ${MES[+S.ref.slice(5)-1]}`;$('#kInc').textContent=brl(b.inc);$('#kExp').textContent=brl(b.real);$('#kLeft').textContent=brl(b.left);$('#kRate').textContent=pct(b.saveRate);
   $('#kLeft').style.color=b.left<0?'#ff8a80':'';
@@ -2572,15 +2579,32 @@ async function renderNt(){const box=$('#ntBox');box.hidden=!VAPID_PUB||!SUPA_URL
   $('#ntSt').textContent=T(st);$('#ntPref').hidden=!on;$('#ntLigar').hidden=!lig;$('#ntTeste').hidden=!on;$('#ntDesligar').hidden=!on;
   if(on){document.querySelectorAll('#ntPref [data-nt]').forEach(c=>{c.checked=!!ntPref[c.dataset.nt]});
     const h=$('#ntHora');if(!h.options.length)h.innerHTML=Array.from({length:18},(_,i)=>i+6).map(i=>`<option value="${i}">${ntHoraTxt(i)}</option>`).join('');h.value=String(ntPref.hora)}}
-$('#ntLigar').onclick=async()=>{const b=$('#ntLigar');if(!sb||!user)return;b.disabled=true;ntMsg('Ligando...');
+async function ntLigar(b){if(!sb||!user)return false;b.disabled=true;ntMsg('Ligando...');let ok=false;
   try{const perm=await Notification.requestPermission();
     if(perm!=='granted'){ntMsg(perm==='denied'?'':'Para ligar, toque em Permitir quando o aparelho perguntar.');return}
     const reg=await navigator.serviceWorker.ready;
     const s=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntKey(VAPID_PUB)});
     await ntRegistrar(s);ntReg=true;await ntCarregar();if(!ntPref.existe)await ntSalvar();
-    ntMsg('Pronto! Os avisos estão ligados neste aparelho.')}
+    ntMsg('Pronto! Os avisos estão ligados neste aparelho.');ok=true}
   catch(e){ntMsg('Não foi possível ligar os avisos agora. Verifique a internet e tente de novo.')}
-  finally{b.disabled=false;renderNt()}};
+  finally{b.disabled=false;renderNt()}return ok}
+$('#ntLigar').onclick=()=>ntLigar($('#ntLigar')).then(ntBanner);
+/* Banner na página inicial: aparece sempre que a pessoa entra e os avisos não estão ligados neste aparelho.
+   O × esconde só até fechar o app (sessionStorage). Some sozinho quando os avisos estão ligados ou o navegador não tem avisos. */
+let ntBanAcao=null;
+async function ntBanner(){const ban=$('#ntBan');let fechado=false;try{fechado=sessionStorage.getItem('pi-nt-ban')==='1'}catch(e){}
+  const iosFora=NT_IOS&&!navigator.standalone&&!NT_OK;
+  if(!VAPID_PUB||!SUPA_URL||fechado||(!NT_OK&&!iosFora)){ban.hidden=true;return}
+  let p=T('Receba um lembrete para anotar os gastos, saber quem te deve e montar o orçamento do mês.'),bt='Ativar avisos';
+  if(iosFora){p=T('No iPhone, os avisos chegam pelo app. Coloque o Peregrino na tela de início e ative por lá.');bt='Instalar o app';ntBanAcao=()=>$('#instM').click()}
+  else if(Notification.permission==='denied'){p=T('Os avisos estão bloqueados neste aparelho. Veja como liberar no Perfil.');bt='Ver como liberar';ntBanAcao=()=>{location.hash='#perfil'}}
+  else if(!user){bt='Entrar e ativar';ntBanAcao=()=>{try{localStorage.removeItem('pi-anon')}catch(e){}location.reload()}}
+  else{if(Notification.permission==='granted'&&await ntSub()){ban.hidden=true;return}
+    ntBanAcao=async()=>{const b=$('#ntBanGo');if(await ntLigar(b)){ban.hidden=false;$('#ntBanP').textContent=T('Pronto! Os avisos estão ligados neste aparelho.');b.hidden=true;setTimeout(()=>{ban.hidden=true;b.hidden=false},4000)}else if(Notification.permission!=='default')location.hash='#perfil'}}
+  $('#ntBanP').textContent=p;$('#ntBanGo').textContent=T(bt);ban.hidden=false}
+$('#ntBanGo').onclick=()=>ntBanAcao&&ntBanAcao();
+$('#ntBanX').onclick=()=>{try{sessionStorage.setItem('pi-nt-ban','1')}catch(e){}$('#ntBan').hidden=true};
+addEventListener('load',()=>setTimeout(ntBanner,300));
 $('#ntPref').addEventListener('change',async e=>{if(!ntPref||!user)return;const k=e.target.dataset.nt;
   if(k)ntPref[k]=e.target.checked;else if(e.target.id==='ntHora')ntPref.hora=+e.target.value;else return;
   ntMsg('Salvando...');try{await ntSalvar();ntMsg('Salvo.')}catch(err){ntMsg('Não foi possível salvar agora. Verifique a internet e tente de novo.')}});
@@ -2590,7 +2614,7 @@ $('#ntTeste').onclick=async()=>{const b=$('#ntTeste');b.disabled=true;ntMsg('Env
     if(!r.ok||!j.enviados)throw new Error(j.erro||r.status);ntMsg('Enviado. O aviso chega em alguns segundos.')}
   catch(e){ntMsg('Não foi possível enviar o aviso de teste agora. Tente de novo mais tarde.')}finally{b.disabled=false}};
 $('#ntDesligar').onclick=async()=>{const b=$('#ntDesligar');b.disabled=true;ntMsg('Desligando...');
-  try{await ntSair();ntReg=false;ntMsg('Avisos desligados neste aparelho.')}finally{b.disabled=false;renderNt()}};
+  try{await ntSair();ntReg=false;ntMsg('Avisos desligados neste aparelho.')}finally{b.disabled=false;renderNt();ntBanner()}};
 
 /* Ponte para importar.js (importar extrato do banco). */
 window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
