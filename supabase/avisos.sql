@@ -79,3 +79,19 @@ grant execute on function public.avisos_remover(text) to authenticated;
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.avisos, public.avisos_aparelhos to service_role;
 grant select on public.planos to service_role;
+
+-- As chaves dos avisos podem ficar no cofre do Supabase (Vault) em vez dos segredos da função:
+-- avisos_vapid_publica, avisos_vapid_privada e avisos_segredo. Só o servidor (service_role) consegue ler.
+create or replace function public.avisos_chaves()
+returns table (pub text, priv text, seg text)
+language sql
+security definer
+set search_path = ''
+as $$
+  select
+    (select decrypted_secret from vault.decrypted_secrets where name = 'avisos_vapid_publica'),
+    (select decrypted_secret from vault.decrypted_secrets where name = 'avisos_vapid_privada'),
+    (select decrypted_secret from vault.decrypted_secrets where name = 'avisos_segredo');
+$$;
+revoke execute on function public.avisos_chaves() from public, anon, authenticated;
+grant execute on function public.avisos_chaves() to service_role;

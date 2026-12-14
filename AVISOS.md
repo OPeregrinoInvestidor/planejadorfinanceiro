@@ -24,23 +24,26 @@ Ao sair da conta, o aparelho para de receber os avisos dela.
 - `supabase/functions/avisos/index.ts`: de hora em hora, olha quem escolheu aquela hora, lê os dados da conta e manda os avisos. Não usa serviço pago: o envio passa pelos serviços de push do Google, da Apple, da Mozilla e da Microsoft, de graça.
 - `supabase/avisos-agendamento.sql`: o agendamento (pg_cron) que chama a função de hora em hora.
 
-## Passo a passo para ligar
+## Como está ligado (desde 14/12/2026)
 
-1. **Tabelas:** rode `supabase/avisos.sql` no **SQL Editor** do Supabase.
-2. **Segredos:** em **Edge Functions > Secrets**, crie:
+- Tabelas e funções de `supabase/avisos.sql` criadas no Supabase.
+- Função `avisos` no ar, com **Verify JWT desligado** (a função confere o login sozinha).
+- As chaves ficam no cofre do Supabase (**Vault**), com os nomes `avisos_vapid_publica`, `avisos_vapid_privada` e `avisos_segredo`. Só o servidor consegue ler (função `avisos_chaves`). A chave pública é a mesma de `VAPID_PUB` no `index.html`. A privada é secreta: nunca vai para o site nem para o GitHub.
+- O agendamento de `supabase/avisos-agendamento.sql` roda no minuto 0 de cada hora.
 
-   | Nome | Valor |
-   | --- | --- |
-   | `VAPID_PUBLIC_KEY` | a chave pública (a mesma de `VAPID_PUB` no `index.html`) |
-   | `VAPID_PRIVATE_KEY` | a chave privada que forma par com ela (**secreta**: só aqui, nunca no site nem no GitHub) |
-   | `AVISOS_SEGREDO` | uma senha longa qualquer, só para o agendamento |
+Se preferir usar os segredos da função em vez do Vault, crie em **Edge Functions > Secrets** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `AVISOS_SEGREDO`: eles têm prioridade sobre o Vault.
 
-   Para criar um par de chaves novo, rode no terminal `npx web-push generate-vapid-keys` e troque também `VAPID_PUB` no `index.html`. Trocar as chaves desliga os avisos de todo mundo: cada pessoa precisa ligar de novo no Perfil.
-3. **Função:** em **Edge Functions > Deploy a new function > Via Editor**, nome `avisos`, cole todo o `supabase/functions/avisos/index.ts` e faça o deploy. Em **Details**, **desligue "Verify JWT"** e salve (a função confere o login sozinha).
-4. **Agendamento:** abra `supabase/avisos-agendamento.sql`, troque `COLE_AQUI_O_AVISOS_SEGREDO` pelo mesmo valor do `AVISOS_SEGREDO` e rode no **SQL Editor**.
+**Trocar as chaves** (`npx web-push generate-vapid-keys`): atualize os dois valores no Vault e `VAPID_PUB` no `index.html`. Isso desliga os avisos de todo mundo, e cada pessoa precisa ligar de novo no Perfil.
+
+### Para montar de novo do zero (outro projeto do Supabase)
+
+1. Rode `supabase/avisos.sql` no **SQL Editor**.
+2. Guarde as chaves no Vault: `select vault.create_secret('<valor>', '<nome>');` para cada um dos três nomes acima.
+3. Em **Edge Functions > Deploy a new function > Via Editor**, nome `avisos`, cole `supabase/functions/avisos/index.ts`, faça o deploy e **desligue "Verify JWT"** em Details.
+4. Rode `supabase/avisos-agendamento.sql` (troque `COLE_AQUI_O_AVISOS_SEGREDO` pelo valor do `avisos_segredo`, ou apague o bloco `do $$ ... $$` se ele já estiver no Vault).
 
 ## Conferir e parar
 
-- **Ver o que seria enviado agora, sem enviar:** chame a função com o cabeçalho `x-avisos: <AVISOS_SEGREDO>` e o corpo `{"simular": true}`.
+- **Ver o que seria enviado agora, sem enviar:** chame a função com o cabeçalho `x-avisos: <avisos_segredo>` e o corpo `{"simular": true}`.
 - **Erros de envio:** em **Edge Functions > avisos > Logs**.
 - **Parar os avisos de todo mundo:** rode `select cron.unschedule('avisos-de-hora-em-hora');` no SQL Editor.

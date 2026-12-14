@@ -3,7 +3,7 @@
 //   Ela olha quem escolheu receber naquela hora (no fuso da pessoa) e manda: lembrete de anotar os gastos,
 //   Acertos que vencem hoje ou venceram ontem (e um resumo na segunda) e, no dia 1, o orçamento do mês.
 // - Pelo site, a pessoa logada pode pedir um "aviso de teste" ({ teste: true }).
-// Segredos (Edge Functions > Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e AVISOS_SEGREDO. Passo a passo: AVISOS.md.
+// Chaves: nos segredos da função (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SEGREDO) ou no Vault (veja AVISOS.md).
 // Desligue "Verify JWT" nesta função: quem chama de hora em hora é o agendamento, não um usuário (o login é conferido aqui dentro).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -67,7 +67,15 @@ async function pedidoPush(ap: { endpoint: string; p256dh: string; auth: string }
 }
 // FIM-WEBPUSH
 
+// As chaves vêm dos segredos da função ou, se não estiverem lá, do cofre do Supabase (Vault, função avisos_chaves).
 const VAPID = { pub: Deno.env.get("VAPID_PUBLIC_KEY") ?? "", priv: Deno.env.get("VAPID_PRIVATE_KEY") ?? "", contato: CONTATO };
+let SEGREDO = Deno.env.get("AVISOS_SEGREDO") ?? "";
+async function carregarChaves() {
+  if (VAPID.pub && VAPID.priv && SEGREDO) return;
+  const { data } = await db.rpc("avisos_chaves");
+  const c = Array.isArray(data) ? data[0] : data;
+  if (c) { VAPID.pub ||= c.pub ?? ""; VAPID.priv ||= c.priv ?? ""; SEGREDO ||= c.seg ?? ""; }
+}
 type Aparelho = { endpoint: string; user_id: string; p256dh: string; auth: string };
 type Msg = { tipo: string; title: string; body: string; url: string; tag: string; lang: string };
 
@@ -195,12 +203,12 @@ const resp = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-  if (!VAPID.pub || !VAPID.priv) return resp({ erro: "Faltam os segredos VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY." }, 500);
+  await carregarChaves().catch((e) => console.error("chaves:", String(e)));
+  if (!VAPID.pub || !VAPID.priv) return resp({ erro: "Faltam as chaves VAPID (veja AVISOS.md)." }, 500);
   const corpo = await req.json().catch(() => ({}));
   try {
     // Agendamento (ou o dono, para conferir sem enviar: { "simular": true }).
-    const seg = Deno.env.get("AVISOS_SEGREDO") ?? "";
-    if (seg && req.headers.get("x-avisos") === seg) return resp(await rodada(!!corpo.simular));
+    if (SEGREDO && req.headers.get("x-avisos") === SEGREDO) return resp(await rodada(!!corpo.simular));
 
     // Pessoa logada: aviso de teste nos aparelhos dela.
     const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
