@@ -1564,7 +1564,7 @@ const KW=[['mercado livre','Compras'],['plano de saude','Saúde'],['supermercado
 ['parcela','Dívidas'],['fatura','Dívidas'],['cartao','Dívidas'],['emprestimo','Dívidas'],['financiamento','Dívidas'],['prestacao','Dívidas'],
 ['investi','Investimentos'],['investimento','Investimentos'],['aporte','Investimentos'],['tesouro','Investimentos'],['cdb','Investimentos'],['poupanca','Investimentos']];
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const STOP=new Set('gastei paguei comprei foi deu custou gasto paga pago de do da dos das no na nos nas em com o a os as um uma pra para por hoje ontem anteontem reais real r$ conto contos pila dia e mais'.split(' '));
+const STOP=new Set('gastei paguei comprei foi deu custou gasto paga pago de do da dos das no na nos nas num numa em com o a os as um uma pra para por hoje ontem anteontem reais real r$ conto contos pila dia e mais'.split(' '));
 const KW2=[['uber','Conforto'],['99','Conforto'],['taxi','Conforto'],['academia','Conforto'],['salao','Conforto'],['cabeleireiro','Conforto'],['barbeiro','Conforto'],['barbearia','Conforto'],['manicure','Conforto'],['diarista','Conforto'],['faxina','Conforto'],['lavanderia','Conforto'],['delivery','Conforto'],
 ['viagem','Metas'],['meta','Metas'],['guardei','Metas'],['poupei','Metas'],['separei','Metas'],['intercambio','Metas'],['casamento','Metas'],
 ['acao','Liberdade financeira'],['acoes','Liberdade financeira'],['fii','Liberdade financeira'],['fiis','Liberdade financeira'],['previdencia','Liberdade financeira'],['cripto','Liberdade financeira'],['bitcoin','Liberdade financeira'],['reserva','Liberdade financeira'],['renda fixa','Liberdade financeira'],
@@ -1589,12 +1589,32 @@ function parseDate(t){const n=norm(t),d=new Date();let m;
   else if(m=n.match(/\bdia (\d{1,2})\b/)){const x=new Date(d.getFullYear(),d.getMonth(),+m[1]);if(x>d)x.setMonth(x.getMonth()-1);return iso(x)}
   return iso(d)}
 const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+/* Números falados: o ditado do iPhone escreve muitos valores por extenso ("cinquenta reais", "dois mil e quinhentos")
+   e "3 mil" / "1,5 mil". Tudo vira algarismo antes de ler o gasto. "um"/"uma" sozinhos só contam antes de real, reais ou mil. */
+const NW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezasseis:16,dezessete:17,dezoito:18,dezenove:19,
+  vinte:20,trinta:30,quarenta:40,cinquenta:50,cinqüenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quatrocentas:400,
+  quinhentos:500,quinhentas:500,seiscentos:600,seiscentas:600,setecentos:700,setecentas:700,oitocentos:800,oitocentas:800,novecentos:900,novecentas:900,mil:1000};
+function numFalado(t){
+  t=t.replace(/\b(\d+(?:,\d{1,3})?)\s*mil\b(?:\s+e\s+(\d{1,3})\b(?!\s*centavo))?/gi,(_,a,b)=>String(Math.round(num(a)*1000)+(b?+b:0)));
+  const w=t.split(/(\s+)/),key=x=>norm(x).replace(/[^a-z]/g,''),isN=x=>x!==undefined&&NW[key(x)]!==undefined,out=[];
+  for(let i=0;i<w.length;){if(!/\S/.test(w[i])||!isN(w[i])){out.push(w[i]);i++;continue}
+    const run=[NW[key(w[i])]];let last=i;
+    /* "trinta e dois e cinquenta": o número só continua enquanto as partes descem (30, 2); o "e cinquenta" depois vira centavos */
+    while(true){let k=last+2;if(w[k]&&key(w[k])==='e')k+=2;if(!isN(w[k])||/^(um|uma)$/.test(key(w[k])))break;
+      const v=NW[key(w[k])],prev=run[run.length-1];if(v!==1000&&prev!==1000&&v>=prev)break;run.push(v);last=k}
+    const nx=w[last+2]?key(w[last+2]):'';
+    if(run.length===1&&/^(um|uma)$/.test(key(w[i]))&&!/^(real|reais|mil)$/.test(nx)){out.push(w[i]);i++;continue}
+    let tot=0,cur=0;for(const v of run){if(v===1000){tot+=(cur||1)*1000;cur=0}else cur+=v}
+    out.push(String(tot+cur)+(w[last].match(/[.,;!?]+$/)||[''])[0]);i=last+1}
+  /* "20 e 50 no lanche" = R$ 20,50 (dois gastos precisam de algo entre eles: "20 no lanche e 50 no bar") */
+  return out.join('').replace(/\b(\d+)\s+e\s+(\d{2})\b(?!\s*(?:reais|real|centavo|[.,]\d))/gi,'$1,$2')}
 function parseValue(t){
   if(EN){const s=t.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bon the \d{1,2}(st|nd|rd|th)?\b/gi,' ');
     const all=[...s.matchAll(/(\$\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(\s*(?:dollars?|bucks?|usd)\b)?/gi)];
     if(!all.length)return null;const pick=all.find(x=>x[1]||x[3])||all[all.length-1];return{v:num(pick[2]),raw:pick[0]}}
   let s=t.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bdia \d{1,2}\b/gi,' ');let m;
-  if(m=s.match(/(\d[\d.]*)\s*reais?\s*e\s*(\d{1,2})\s*centavos?/i))return{v:num(m[1])+(+m[2])/100,raw:m[0]};
+  if(m=s.match(/(\d[\d.]*)\s*(?:reais|real)\s*e\s*(\d{1,2})\s*centavos?/i))return{v:num(m[1])+(+m[2])/100,raw:m[0]};
+  if(!/\d\s*(?:reais|real)\b|r\$/i.test(s)&&(m=s.match(/\b(\d{1,2})\s*centavos?\b/i))&&(s.match(/\d+/g)||[]).length===1)return{v:+m[1]/100,raw:m[0]};
   const all=[...s.matchAll(/(r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*(?:reais|real|conto|contos|pila)\b)?/gi)];
   if(!all.length)return null;const pick=all.find(x=>x[1]||x[3])||all[all.length-1];return{v:num(pick[2]),raw:pick[0]}}
 const STOPEN=new Set('spent spend paid pay bought buy cost costs was for on at of the a an in to with today yesterday before dollars dollar bucks usd $ and plus day my some'.split(' '));
@@ -1619,6 +1639,7 @@ function handle(t){
   if(/quanto|total|resumo|how much|summary/.test(n)&&!/\d/.test(n)){const m=S.ref,L=monthLog(m),tot=sum(L),b=budget(),by={};for(const x of L)by[x.c]=(by[x.c]||0)+x.v;
     const top=Object.entries(by).sort((a,c)=>c[1]-a[1]).slice(0,3).map(([c,v])=>`${T(c)} ${brl(v)}`).join(', ');
     say({k:'b',t:L.length?(b.exp?tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)} de ${brl(b.exp)} planejados. Maiores categorias: ${top}.`:tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)}. Maiores categorias: ${top}.`):tl`Ainda não há gastos anotados em ${monthName(S.ref)}.`});return}
+  if(!EN)t=numFalado(t);
   const segs=splitMsg(t);if(!segs.length){say({k:'b',t:'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".'});return}
   for(const sg of segs){const v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg}".`});continue}
     const x={id:nid(),dt:parseDate(sg),d:describe(sg,v.raw),c:guessCat(sg),v:Math.round(v.v*100)/100};S.log.push(x);say({k:'b',id:x.id})}
@@ -1626,13 +1647,32 @@ function handle(t){
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cIn').value;$('#cIn').value='';handle(t);$('#cIn').focus()});
 $('#msgs').addEventListener('change',e=>{const id=e.target.dataset.cat;const x=id&&S.log.find(l=>l.id===id);if(!x)return;x.c=e.target.value;touched();renderLog()});
 $('#msgs').addEventListener('click',e=>{const id=e.target.dataset.undo;if(!id)return;S.log=S.log.filter(l=>l.id!==id);touched();renderLog();renderChat()});
+/* Falar o gasto. O reconhecimento de voz do navegador falha de jeitos diferentes em cada aparelho (sem permissão, sem internet,
+   Brave e alguns navegadores sem o serviço, app instalado no iPhone). Antes, só a falta de permissão avisava algo e o resto
+   ficava em silêncio; agora todo erro vira uma mensagem no chat e a caixa de texto ganha foco, para usar o microfone do teclado. */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){const mic=$('#mic');mic.hidden=false;let rec=null;
-  mic.onclick=()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang=LG;rec.interimResults=true;rec.continuous=false;
-    rec.onresult=e=>{const r=[...e.results].map(x=>x[0].transcript).join(' ');$('#cIn').value=r;if(e.results[e.results.length-1].isFinal){$('#cIn').value='';handle(r)}};
-    rec.onend=()=>{rec=null;mic.classList.remove('rec');mic.setAttribute('aria-label','Falar o gasto')};
-    rec.onerror=ev=>{if(ev.error==='not-allowed')say({k:'b',t:'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.'})};
-    rec.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){rec=null}}}
+if(SR){const mic=$('#mic'),cIn=$('#cIn'),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);mic.hidden=false;let rec=null;
+  const MIC_MSG={
+    perm:IOS?'Não tenho permissão para usar o microfone. No iPhone, ative o Ditado em Ajustes > Geral > Teclado e permita o microfone para o site. Ou toque na caixa de texto e use o microfone do teclado.':'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.',
+    net:'O reconhecimento de voz deste navegador não respondeu (ele precisa de internet, e alguns navegadores não oferecem esse serviço). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador no Chrome.',
+    cap:'Não encontrei um microfone funcionando. Confira se outro app não está usando o microfone e tente de novo.',
+    mudo:'Não ouvi nada. Toque no microfone e fale logo em seguida, por exemplo: "gastei 45 no mercado".',
+    pwa:'No iPhone, o app instalado na tela de início não pode usar o reconhecimento de voz (é um limite da Apple). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador pelo Safari.',
+    x:'O microfone não funcionou neste navegador. Toque na caixa de texto e use o microfone do teclado para ditar o gasto.'};
+  const MIC_ERR={'not-allowed':'perm','service-not-allowed':'perm',network:'net','language-not-supported':'net','audio-capture':'cap','no-speech':'mudo'};
+  const off=()=>{rec=null;mic.classList.remove('rec');mic.setAttribute('aria-label','Falar o gasto')};
+  const fail=k=>{if(IOS&&navigator.standalone&&k!=='mudo'&&k!=='cap')k='pwa';say({k:'b',t:MIC_MSG[k]||MIC_MSG.x});if(k!=='mudo')cIn.focus()};
+  mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){off()}return}
+    let heard='',done=false,erro=false;
+    const send=()=>{if(done||!heard)return;done=true;cIn.value='';handle(heard)};
+    try{const r=rec=new SR();r.lang=LG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+      r.onresult=e=>{if(rec!==r)return;/* o iPhone repete a frase inteira a cada pedaço: usa só o último resultado */
+        heard=String(e.results[e.results.length-1][0].transcript||'').replace(/\s+/g,' ').trim();cIn.value=heard;
+        if(e.results[e.results.length-1].isFinal)send()};
+      r.onerror=ev=>{if(rec!==r)return;erro=true;if(ev.error==='aborted'||heard)return;fail(MIC_ERR[ev.error]||'x')};
+      /* alguns aparelhos (iPhone) encerram sem marcar o resultado como final: manda o que foi ouvido */
+      r.onend=()=>{if(rec!==r)return;off();if(heard)send();else if(!erro)fail('mudo')};
+      r.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){off();fail('x')}}}
 
 /* ---------- investimentos ---------- */
 const BRAPI_TOKEN='49CxxYws1ubxZx4g8wZ7xL';

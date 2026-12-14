@@ -133,6 +133,12 @@ var EN = {
 'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".': 'I could not find the amount. Try something like "spent 30 at the pharmacy".',
 'Não entendi o valor em "{0}".': 'I did not understand the amount in "{0}".',
 'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.': 'I do not have permission to use the microphone. Allow it in your browser settings or type the expense.',
+'Não tenho permissão para usar o microfone. No iPhone, ative o Ditado em Ajustes > Geral > Teclado e permita o microfone para o site. Ou toque na caixa de texto e use o microfone do teclado.': 'I do not have permission to use the microphone. On iPhone, turn on Dictation in Settings > General > Keyboard and allow the microphone for this site. Or tap the text box and use the keyboard microphone.',
+'O reconhecimento de voz deste navegador não respondeu (ele precisa de internet, e alguns navegadores não oferecem esse serviço). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador no Chrome.': 'Speech recognition in this browser did not respond (it needs internet, and some browsers do not offer it). Tap the text box and use the keyboard microphone, or open the planner in Chrome.',
+'Não encontrei um microfone funcionando. Confira se outro app não está usando o microfone e tente de novo.': 'I could not find a working microphone. Check that no other app is using it and try again.',
+'Não ouvi nada. Toque no microfone e fale logo em seguida, por exemplo: "gastei 45 no mercado".': 'I did not hear anything. Tap the microphone and speak right away, for example: "spent 45 at the grocery store".',
+'No iPhone, o app instalado na tela de início não pode usar o reconhecimento de voz (é um limite da Apple). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador pelo Safari.': 'On iPhone, the app installed on the Home Screen cannot use speech recognition (an Apple limitation). Tap the text box and use the keyboard microphone, or open the planner in Safari.',
+'O microfone não funcionou neste navegador. Toque na caixa de texto e use o microfone do teclado para ditar o gasto.': 'The microphone did not work in this browser. Tap the text box and use the keyboard microphone to dictate the expense.',
 
 /* ---------- dívidas ---------- */
 'Liste cada dívida com saldo, juros e parcela. O plano mostra a ordem de quitação e quando você fica livre.': 'List each debt with its balance, interest and monthly payment. The plan shows the payoff order and when you will be debt-free.',
