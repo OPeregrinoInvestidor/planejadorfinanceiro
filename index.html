@@ -1608,13 +1608,30 @@ function handle(t){
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cIn').value;$('#cIn').value='';handle(t);$('#cIn').focus()});
 $('#msgs').addEventListener('change',e=>{const id=e.target.dataset.cat;const x=id&&S.log.find(l=>l.id===id);if(!x)return;x.c=e.target.value;touched();renderLog()});
 $('#msgs').addEventListener('click',e=>{const id=e.target.dataset.undo;if(!id)return;S.log=S.log.filter(l=>l.id!==id);touched();renderLog();renderChat()});
+/* Falar o gasto. O reconhecimento de voz do navegador falha de jeitos diferentes em cada aparelho (sem permissão, sem internet,
+   Brave e alguns navegadores sem o serviço, app instalado no iPhone). Antes, só a falta de permissão avisava algo e o resto
+   ficava em silêncio; agora todo erro vira uma mensagem no chat e a caixa de texto ganha foco, para usar o microfone do teclado. */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){const mic=$('#mic');mic.hidden=false;let rec=null;
-  mic.onclick=()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang=LG;rec.interimResults=true;rec.continuous=false;
-    rec.onresult=e=>{const r=[...e.results].map(x=>x[0].transcript).join(' ');$('#cIn').value=r;if(e.results[e.results.length-1].isFinal){$('#cIn').value='';handle(r)}};
-    rec.onend=()=>{rec=null;mic.classList.remove('rec');mic.setAttribute('aria-label','Falar o gasto')};
-    rec.onerror=ev=>{if(ev.error==='not-allowed')say({k:'b',t:'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.'})};
-    rec.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){rec=null}}}
+if(SR){const mic=$('#mic'),cIn=$('#cIn'),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);mic.hidden=false;let rec=null;
+  const MIC_MSG={
+    perm:IOS?'Não tenho permissão para usar o microfone. No iPhone, ative o Ditado em Ajustes > Geral > Teclado e permita o microfone para o site. Ou toque na caixa de texto e use o microfone do teclado.':'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.',
+    net:'O reconhecimento de voz deste navegador não respondeu (ele precisa de internet, e alguns navegadores não oferecem esse serviço). Toque na caixa de texto e use o microfone do teclado, ou abra o planejador no Chrome.',
+    cap:'Não encontrei um microfone funcionando. Confira se outro app não está usando o microfone e tente de novo.',
+    mudo:'Não ouvi nada. Toque no microfone e fale logo em seguida, por exemplo: "gastei 45 no mercado".',
+    x:'O microfone não funcionou neste navegador. Toque na caixa de texto e use o microfone do teclado para ditar o gasto.'};
+  const MIC_ERR={'not-allowed':'perm','service-not-allowed':'perm',network:'net','language-not-supported':'net','audio-capture':'cap','no-speech':'mudo'};
+  const off=()=>{rec=null;mic.classList.remove('rec');mic.setAttribute('aria-label','Falar o gasto')};
+  const fail=k=>{say({k:'b',t:MIC_MSG[k]||MIC_MSG.x});if(k!=='mudo')cIn.focus()};
+  mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){off()}return}
+    let heard='',done=false,erro=false;
+    const send=()=>{if(done||!heard)return;done=true;cIn.value='';handle(heard)};
+    try{const r=rec=new SR();r.lang=LG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+      r.onresult=e=>{if(rec!==r)return;heard=[...e.results].map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();cIn.value=heard;
+        if(e.results[e.results.length-1].isFinal)send()};
+      r.onerror=ev=>{if(rec!==r)return;erro=true;if(ev.error==='aborted'||heard)return;fail(MIC_ERR[ev.error]||'x')};
+      /* alguns aparelhos (iPhone) encerram sem marcar o resultado como final: manda o que foi ouvido */
+      r.onend=()=>{if(rec!==r)return;off();if(heard)send();else if(!erro)fail('mudo')};
+      r.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){off();fail('x')}}}
 
 /* ---------- investimentos ---------- */
 const BRAPI_TOKEN='49CxxYws1ubxZx4g8wZ7xL';
