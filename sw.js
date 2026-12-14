@@ -2,11 +2,11 @@
    Guarda só os arquivos do próprio site (páginas, bibliotecas e ícones) para o app abrir rápido e funcionar sem internet.
    Nunca guarda respostas de outros endereços (Supabase, cotações, contador de visitas, fontes): essas passam direto pela rede,
    então os dados de uma conta nunca ficam no cache e não aparecem para outra pessoa depois de sair. */
-const VERSAO = 'pi-v24';
+const VERSAO = 'pi-v25';
 const ARQUIVOS = [
   './', 'index.html', 'i18n.js', 'importar.js', 'importar-b3.js', 'feedback.js', 'privacidade.html', 'termos.html', 'manifest.webmanifest',
   'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/badge-96.png'
 ];
 
 self.addEventListener('install', e => {
@@ -55,4 +55,24 @@ self.addEventListener('fetch', e => {
     if (hit) { e.waitUntil(rede.catch(() => {})); return hit; }
     return rede;
   })));
+});
+
+/* Avisos (notificações): a função "avisos" do Supabase manda { title, body, url, tag }. Ao tocar no aviso, abre o app na página certa. */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Planejador Peregrino', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: d.tag || 'peregrino', lang: d.lang || 'pt-BR',
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(c => c.url.startsWith(self.registration.scope));
+    if (c) return c.focus().then(c2 => (c2 || c).navigate ? (c2 || c).navigate(url) : null).catch(() => self.clients.openWindow(url));
+    return self.clients.openWindow(url);
+  }));
 });

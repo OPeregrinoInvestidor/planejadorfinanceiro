@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planejador Peregrino · Planejamento financeiro pessoal gratuito</title>
@@ -266,6 +266,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
 .th{display:grid;gap:8px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-weight:600}
 .th.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun);background:var(--bg);color:var(--ink)}
+.nt-box{margin-top:16px}.nt-ops{display:grid;gap:14px;margin:0 0 16px}.nt-ops .chk{align-items:flex-start}.nt-ops .chk small{color:var(--mut,#6b7a77);font-weight:400;font-size:13.5px}.nt-hora{max-width:260px}.nt-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.nt-bt:not(:has(:not([hidden]))){display:none}.nt-st:empty{display:none}.nt-st{margin:0 0 14px}
 .chk{display:flex!important;align-items:center;gap:10px;font-weight:500;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--pine2);margin:0}
 .top .wrap{flex-wrap:nowrap}.top nav{flex:1 1 0;order:2}.lang-top{order:3}.who{order:4}
 @media(max-width:520px){.top .wrap{flex-wrap:wrap}.top nav{order:3;flex-basis:100%}.who,.lang-top{order:2}#langBtn{padding:0 10px;font-size:13px}.top .brand{font-size:14px;gap:8px}.top .wrap{column-gap:8px}}
@@ -860,6 +861,20 @@ body.locked .lat{display:none!important}
         <div><b>Seus dados</b><div class="seg" style="margin-top:8px"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button></div></div>
       </div>
     </div>
+  </div>
+  <div class="box nt-box" id="ntBox" hidden><h3>Avisos</h3>
+    <p class="note" style="margin:4px 0 14px">Receba um lembrete no celular ou no computador, mesmo com o app fechado.</p>
+    <p class="note nt-st" id="ntSt" role="status"></p>
+    <div id="ntPref" hidden>
+      <div class="nt-ops">
+        <label class="chk"><input type="checkbox" data-nt="gastos"> <span><b>Anotar os gastos</b><br><small>Se você ainda não anotou nada no dia.</small></span></label>
+        <label class="chk"><input type="checkbox" data-nt="acertos"> <span><b>Acertos</b><br><small>Quando alguém tem que te pagar hoje, quando atrasou e, às segundas, quanto falta receber.</small></span></label>
+        <label class="chk"><input type="checkbox" data-nt="mes"> <span><b>Começo do mês</b><br><small>No dia 1, para montar o orçamento.</small></span></label>
+      </div>
+      <label class="nt-hora">Horário dos avisos<select id="ntHora"></select></label>
+    </div>
+    <div class="nt-bt"><button class="pri" id="ntLigar" hidden>Ligar avisos neste aparelho</button><button id="ntTeste" hidden>Enviar um aviso de teste</button><button id="ntDesligar" hidden>Desligar neste aparelho</button></div>
+    <p class="note" id="ntMsg" role="status" style="margin:10px 0 0"></p>
   </div>
   <h3 style="margin:clamp(28px,4vw,44px) 0 6px;font-size:24px">Seu peregrino</h3>
   <p class="note" style="margin:0 0 16px">Escolha quem sobe a montanha com você na página inicial.</p>
@@ -2244,7 +2259,7 @@ $('#eye').onclick=()=>{S.perfil.disc=!S.perfil.disc;touched();applyDisc()};
 function setAv(el){const f=S.perfil?.foto,nm=S.perfil?.nome||'',em=(typeof user!=='undefined'&&user?.email)||'';if(f){el.style.backgroundImage=`url("${f}")`;el.textContent=''}else{el.style.backgroundImage='';el.textContent=(nm||em||'?').trim()[0]||'?'}}
 $('#logout').onclick=async()=>{
   if(!user){try{localStorage.removeItem('pi-anon')}catch(e){}location.reload();return}
-  clearTimeout(pushT);await push();try{localStorage.removeItem(LKcur)}catch(e){}
+  clearTimeout(pushT);await push();await ntSair();try{localStorage.removeItem(LKcur)}catch(e){}
   await sb.auth.signOut();location.reload()};
 function push(){if(!sb||!user||!ready)return Promise.resolve();const row={user_id:user.id,dados:clone(S),atualizado:new Date().toISOString()};
   pushing=pushing.then(()=>sb.from('planos').upsert(row)).then(r=>{if(r&&r.error)throw r.error;$('#saveSt').textContent='Salvo na sua conta.'}).catch(()=>{$('#saveSt').textContent='Sem conexão: salvo neste aparelho, envio quando voltar.'});return pushing}
@@ -2489,7 +2504,7 @@ function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const 
   $('#pInicio').value=P.inicio||'inicio';$('#pDisc').checked=!!P.disc;
   const t=P.tema||{m:'claro'};
   $('#themes').innerHTML=PRESETS.map(([k,n,d,c])=>{const cc=k==='custom'?(t.c||{p:'#12453f',b:'#ffffff',a:'#ffb000'}):c;return `<button class="th${t.m===k?' on':''}" data-th="${k}" aria-pressed="${t.m===k}">${mock(cc,c&&c.half)}<span>${n}<br><small>${d}</small></span></button>`}).join('');
-  $('#custom').hidden=t.m!=='custom';
+  renderNt();$('#custom').hidden=t.m!=='custom';
   if(t.m==='custom'){const c=t.c||{p:'#12453f',b:'#ffffff',a:'#ffb000'};document.querySelectorAll('#custom .sw').forEach(sw=>{const k=sw.dataset.k;
     sw.innerHTML=SWP[k].map(v=>`<button data-c="${v}" style="background:${v}" class="${c[k]===v?'on':''}" aria-label="Cor ${v}"></button>`).join('')+`<input type="color" value="${c[k]}" aria-label="Outra cor">`})}}
 $('#themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const m=b.dataset.th,P=S.perfil;P.tema={m,c:P.tema?.c||(m==='custom'?{...(PRESETS.find(x=>x[0]===(P.tema?.m))?.[3]||PRESETS[0][3])}:undefined)};if(m==='custom'&&P.tema.c)delete P.tema.c.half;applyTheme(P.tema);touched();renderPerfil()};
@@ -2516,8 +2531,66 @@ $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
   b.disabled=true;$('#pDelMsg').textContent='Excluindo...';
   const r=await sb.rpc('excluir_conta');
   if(r.error){b.disabled=false;$('#pDelMsg').textContent='Não foi possível excluir agora. Tente de novo mais tarde.';return}
+  try{const s=await ntSub();if(s)await s.unsubscribe()}catch(e){}
   try{localStorage.removeItem(LKcur);localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   clearTimeout(pushT);ready=false;await sb.auth.signOut({scope:'local'});location.reload()};
+
+/* ---------- Avisos (notificações no celular e no computador) ----------
+   Só com conta. Cada aparelho liga os avisos (o navegador cria uma inscrição de push, guardada em avisos_aparelhos pela função avisos_registrar)
+   e a conta guarda o que receber e o horário (tabela avisos). Quem envia, de hora em hora, é a função "avisos" do Supabase.
+   No iPhone e no iPad só funciona com o app na tela de início (iOS 16.4 ou mais novo). Como ligar tudo: AVISOS.md.
+   Com VAPID_PUB vazio, a caixa Avisos não aparece no Perfil. */
+const VAPID_PUB='BM58bz_Sc3jH5z-4SlMvv3-gqVgqSf8olmitL9HoMgipRyiYkC6XHTCmg3GPXABj41QhW8sbJ5BoLmpNR4yPXgA';
+const NT_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
+  NT_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ntPref=null,ntReg=false;
+const ntFuso=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo'}catch(e){return 'America/Sao_Paulo'}};
+const ntHoraTxt=h=>EN?`${h%12||12} ${h<12?'AM':'PM'}`:`${h}h`;
+const ntKey=s=>{const b=atob((s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function ntSub(){if(!NT_OK)return null;try{const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function ntRegistrar(s){const j=s.toJSON(),r=await sb.rpc('avisos_registrar',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
+async function ntCarregar(){if(ntPref&&ntPref.uid===user.id)return ntPref;
+  const r=await sb.from('avisos').select('gastos,acertos,mes,hora,fuso').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;
+  ntPref={uid:user.id,existe:!!r.data,...(r.data||{gastos:true,acertos:true,mes:true,hora:20,fuso:ntFuso()})};return ntPref}
+async function ntSalvar(){const p=ntPref;p.fuso=ntFuso();
+  const r=await sb.from('avisos').upsert({user_id:user.id,gastos:!!p.gastos,acertos:!!p.acertos,mes:!!p.mes,hora:+p.hora,fuso:p.fuso,atualizado:new Date().toISOString()});
+  if(r.error)throw r.error;p.existe=true}
+/* Ao sair da conta: este aparelho para de receber os avisos dela. */
+async function ntSair(){const s=await ntSub();if(!s)return;try{if(sb&&user)await sb.rpc('avisos_remover',{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}
+const ntMsg=t=>{$('#ntMsg').textContent=t?T(t):''};
+async function renderNt(){const box=$('#ntBox');box.hidden=!VAPID_PUB||!SUPA_URL;if(box.hidden)return;
+  let st='',on=false,lig=false;
+  if(!NT_OK)st=NT_IOS&&!navigator.standalone?'No iPhone e no iPad, os avisos só funcionam com o app na tela de início. No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Abra o app pelo ícone, entre na sua conta e volte aqui no Perfil.'
+    :'Este navegador não recebe avisos. Use o Chrome, o Edge, o Firefox ou o Safari atualizado.';
+  else if(!user)st='Entre na sua conta para receber avisos: eles olham os dados salvos na sua conta.';
+  else if(Notification.permission==='denied')st=NT_IOS?'Os avisos estão bloqueados para este app. Para liberar, abra os Ajustes do iPhone, toque em Notificações, escolha Peregrino e ligue Permitir Notificações.'
+    :'Os avisos estão bloqueados neste navegador. Para liberar, toque no cadeado (ou no ícone de ajustes) ao lado do endereço do site, permita as Notificações e recarregue a página.';
+  else{const s=await ntSub();on=!!s;lig=!s;
+    if(on){if(!ntReg){ntReg=true;ntRegistrar(s).catch(()=>{ntReg=false})}
+      try{await ntCarregar();if(!ntPref.existe||ntPref.fuso!==ntFuso())ntSalvar().catch(()=>{})}catch(e){on=false;st='Não foi possível carregar seus avisos agora. Verifique a internet.'}}
+    if(!st)st=on?'Avisos ligados neste aparelho. Escolha o que quer receber:':'Os avisos estão desligados neste aparelho.'}
+  $('#ntSt').textContent=T(st);$('#ntPref').hidden=!on;$('#ntLigar').hidden=!lig;$('#ntTeste').hidden=!on;$('#ntDesligar').hidden=!on;
+  if(on){document.querySelectorAll('#ntPref [data-nt]').forEach(c=>{c.checked=!!ntPref[c.dataset.nt]});
+    const h=$('#ntHora');if(!h.options.length)h.innerHTML=Array.from({length:18},(_,i)=>i+6).map(i=>`<option value="${i}">${ntHoraTxt(i)}</option>`).join('');h.value=String(ntPref.hora)}}
+$('#ntLigar').onclick=async()=>{const b=$('#ntLigar');if(!sb||!user)return;b.disabled=true;ntMsg('Ligando...');
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){ntMsg(perm==='denied'?'':'Para ligar, toque em Permitir quando o aparelho perguntar.');return}
+    const reg=await navigator.serviceWorker.ready;
+    const s=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntKey(VAPID_PUB)});
+    await ntRegistrar(s);ntReg=true;await ntCarregar();if(!ntPref.existe)await ntSalvar();
+    ntMsg('Pronto! Os avisos estão ligados neste aparelho.')}
+  catch(e){ntMsg('Não foi possível ligar os avisos agora. Verifique a internet e tente de novo.')}
+  finally{b.disabled=false;renderNt()}};
+$('#ntPref').addEventListener('change',async e=>{if(!ntPref||!user)return;const k=e.target.dataset.nt;
+  if(k)ntPref[k]=e.target.checked;else if(e.target.id==='ntHora')ntPref.hora=+e.target.value;else return;
+  ntMsg('Salvando...');try{await ntSalvar();ntMsg('Salvo.')}catch(err){ntMsg('Não foi possível salvar agora. Verifique a internet e tente de novo.')}});
+$('#ntTeste').onclick=async()=>{const b=$('#ntTeste');b.disabled=true;ntMsg('Enviando...');
+  try{const{data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)throw new Error('sem sessão');
+    const r=await fetch(SUPA_URL+'/functions/v1/avisos',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({teste:true,lang:EN?'en':'pt'})}),j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.enviados)throw new Error(j.erro||r.status);ntMsg('Enviado. O aviso chega em alguns segundos.')}
+  catch(e){ntMsg('Não foi possível enviar o aviso de teste agora. Tente de novo mais tarde.')}finally{b.disabled=false}};
+$('#ntDesligar').onclick=async()=>{const b=$('#ntDesligar');b.disabled=true;ntMsg('Desligando...');
+  try{await ntSair();ntReg=false;ntMsg('Avisos desligados neste aparelho.')}finally{b.disabled=false;renderNt()}};
 
 /* Ponte para importar.js (importar extrato do banco). */
 window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
