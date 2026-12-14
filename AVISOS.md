@@ -10,6 +10,8 @@ Ela escolhe no **Perfil > Avisos**, em cada aparelho, e escolhe um horário (das
 - **Acertos:** quem tem que pagar hoje (parcela do valor a receber ou prazo da conta dividida), quem não pagou ontem e, às segundas, quanto falta receber dos atrasados.
 - **Começo do mês:** no dia 1, para montar o orçamento (não manda se o orçamento do mês já tem valores).
 
+**Banner na página inicial:** enquanto os avisos não estão ligados naquele aparelho, o Início mostra um convite com o botão **Ativar avisos** (que já pede a permissão e liga). O × esconde até a pessoa fechar o app; na próxima vez ele volta. Sem conta, o botão leva para entrar; no iPhone fora da tela de início, mostra como instalar o app; com os avisos bloqueados, leva às instruções do Perfil.
+
 Cada aviso vai no máximo uma vez por dia. Ao tocar no aviso, o app abre na página certa. O botão **Enviar um aviso de teste** confere se está tudo funcionando.
 
 **iPhone e iPad:** só funciona com o app na tela de início (Safari > Compartilhar > Adicionar à Tela de Início), no iOS 16.4 ou mais novo. O Perfil explica isso para quem abre pelo Safari.
