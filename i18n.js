@@ -21,7 +21,9 @@ if (!p) {
   var temDados = false;
   try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('peregrino-investidor-v1') === 0) { temDados = true; break; } } } catch (e) {}
   var nl = (navigator.languages && navigator.languages[0]) || navigator.language || 'pt-BR';
-  p = (!temDados && !/^pt/i.test(nl)) ? 'US' : 'BR';
+  /* Robôs de busca (Google, Bing...) abrem com o navegador em inglês: para eles o site fica sempre em português. */
+  var robo = /bot|crawl|spider|slurp|google-inspectiontool|googleother|lighthouse|facebookexternalhit|whatsapp|telegram/i.test(navigator.userAgent || '');
+  p = (!temDados && !robo && !/^pt/i.test(nl)) ? 'US' : 'BR';
 }
 var LOC = { explicit: explicit };
 for (var c in PAISES[p]) LOC[c] = PAISES[p][c];
