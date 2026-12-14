@@ -1472,13 +1472,17 @@ function syncPais(){const P=S.perfil,L=window.PI_PAISES||{};if(!donoDados())retu
 async function dolarHoje(){try{const r=await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL'),j=await r.json(),v=+(j&&j.USDBRL&&j.USDBRL.bid);if(v)return v}catch(e){}
   try{const f=JSON.parse(localStorage.getItem('pi-fx')||'{}');if(+f.v)return +f.v}catch(e){}return +S.fx||0}
 function temValores(){return Object.values(S.months).some(m=>(m.inc||[]).length||(m.debts||[]).length)||S.log.length||S.goals.length||(S.lanc||[]).length||+S.res.guard||+S.res.apo||+S.res.custo||+S.dExtra}
-function converter(k){const c=v=>Math.round((+v||0)*k*100)/100;
-  for(const m of Object.values(S.months)){for(const x of m.inc||[])x.v=c(x.v);for(const x of m.exp||[])x.v=c(x.v);for(const d of m.debts||[]){d.s=c(d.s);d.p=c(d.p)}}
-  for(const x of S.log)x.v=c(x.v);for(const g of S.goals){g.alvo=c(g.alvo);g.guard=c(g.guard)}
-  S.dExtra=c(S.dExtra);S.res.guard=c(S.res.guard);S.res.apo=c(S.res.apo);if(S.res.custo!=null)S.res.custo=c(S.res.custo);
-  for(const l of S.lanc||[]){if(l.t==='rf')l.v=c(l.v);else if(!isUS(l))l.p=c(l.p)}}
+/* Converte os valores de moeda. Cada valor guarda em _cv [moeda de antes, valor de antes, valor convertido]: se a pessoa volta
+   para a moeda de antes sem ter mexido no valor, ele volta exato. Antes, ida e volta (real > dólar > real) arredondava em centavos
+   de dólar e R$ 50 voltava como R$ 49,98. */
+function converter(k,de,para){const c=v=>Math.round((+v||0)*k*100)/100;
+  const cv=(o,f)=>{if(!o)return;const v=+o[f]||0,m=o._cv&&o._cv[f];o[f]=(m&&m[0]===para&&m[2]===v)?m[1]:c(v);if(de&&para){o._cv=o._cv||{};o._cv[f]=[de,v,o[f]]}};
+  for(const m of Object.values(S.months)){for(const x of m.inc||[])cv(x,'v');for(const x of m.exp||[])cv(x,'v');for(const d of m.debts||[]){cv(d,'s');cv(d,'p')}}
+  for(const x of S.log)cv(x,'v');for(const g of S.goals){cv(g,'alvo');cv(g,'guard')}
+  cv(S,'dExtra');cv(S.res,'guard');cv(S.res,'apo');if(S.res.custo!=null)cv(S.res,'custo');
+  for(const l of S.lanc||[]){if(l.t==='rf')cv(l,'v');else if(!isUS(l))cv(l,'p')}}
 async function adotarPais(de){const L=window.PI_PAISES,a=L[de].cur,b=LOC.cur;
-  if(a!==b&&temValores()){const r=await dolarHoje();if(!r){try{localStorage.setItem('pi-pais',de)}catch(e){}location.reload();return}converter(a==='BRL'?1/r:r);S.fx=r;
+  if(a!==b&&temValores()){const r=await dolarHoje();if(!r){try{localStorage.setItem('pi-pais',de)}catch(e){}location.reload();return}converter(a==='BRL'?1/r:r,a,b);S.fx=r;
     try{sessionStorage.setItem('pi-conv',JSON.stringify({para:b,r}))}catch(e){}}
   S.perfil.pais=LOC.pais;save();renderAll();mostraConv()}
 let trocando=false;
@@ -1486,7 +1490,7 @@ async function setPais(c){const L=window.PI_PAISES||{};if(!L[c]||c===LOC.pais||t
   if(donoDados()){const de=L[LOC.pais].cur,para=L[c].cur;
     if(de!==para&&temValores()){const r=await dolarHoje();
       if(!r){trocando=false;$('#tMsg').textContent=T('Não consegui buscar o dólar de hoje para converter os valores. Verifique a internet e tente de novo.');$('#undo').hidden=true;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;$('#undo').hidden=false},6000);return}
-      const k=de==='BRL'&&para==='USD'?1/r:de==='USD'&&para==='BRL'?r:1;converter(k);S.fx=r;
+      const k=de==='BRL'&&para==='USD'?1/r:de==='USD'&&para==='BRL'?r:1;converter(k,de,para);S.fx=r;
       try{sessionStorage.setItem('pi-conv',JSON.stringify({para,r}))}catch(e){}}
     S.perfil.pais=c;save();if(user){clearTimeout(pushT);await push()}}
   else try{sessionStorage.setItem('pi-pais-escolha',c)}catch(e){}
