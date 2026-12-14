@@ -520,6 +520,19 @@ body.locked .lat{display:none!important}
 .tourBtn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:none;color:var(--on);border:1px solid color-mix(in srgb,var(--on),transparent 55%);border-radius:99px;padding:8px 16px 8px 12px;min-height:44px;font-weight:600}
 .tourBtn:hover{background:color-mix(in srgb,var(--pine),#fff 12%)}
 .tourBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.tourBtns{display:flex;align-items:center;gap:10px;margin-top:16px}.tourBtns .tourBtn{margin:0}
+.tourQ{position:relative;justify-content:center;width:44px;padding:0!important;font-size:20px;font-weight:800;line-height:1}
+.tourQ::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-4px);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;white-space:nowrap;padding:6px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:3}
+.tourQ:hover::after,.tourQ:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.vid{position:fixed;inset:0;z-index:45;background:rgba(5,15,14,.86);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.vid[hidden]{display:none}
+.vid-box{position:relative;display:grid;gap:8px;justify-items:center;max-width:100%}
+.vid video{display:block;background:#000;border-radius:14px;max-width:min(1100px,100%);max-height:calc(100dvh - 110px);width:auto;height:auto}
+.vid.pc video{width:min(1100px,calc(100vw - 24px))}
+.vid-n{color:#e6efee;font-size:14px;margin:0;text-align:center}
+.vid-x{justify-self:end;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:99px;min-height:40px;padding:6px 14px;font-weight:700}
+.vid-x:hover{background:rgba(255,255,255,.12)}
+@media print{.vid{display:none!important}}
 .tour{position:fixed;inset:0;z-index:40}
 .tour[hidden]{display:none}
 .tour-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 3px var(--sun),0 0 0 200vmax rgba(5,15,14,.62);transition:all .25s ease;pointer-events:none}
@@ -529,7 +542,7 @@ body.locked .lat{display:none!important}
 .tour-card h2{font-size:21px;line-height:1.2}
 .tour-card p{line-height:1.45}
 .tour-dots{display:flex;gap:6px}.tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tour-dots i.on{background:var(--sun)}
-.tour-act{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tour-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.tour-act .tour-dots{flex-basis:100%;margin-bottom:2px}
 .tour-act .sp{flex:1}
 .tour-act button{white-space:nowrap;min-height:44px;padding:8px 16px;border-radius:99px;font-weight:700}
 .tour-skip{background:none;border:0;color:var(--mut);padding-inline:8px!important;text-decoration:underline}
@@ -602,7 +615,8 @@ body.locked .lat{display:none!important}
       <div class="mh"><b id="mName"></b><small id="whoEmail"></small></div>
       <a href="#perfil" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
       <a href="#planos" role="menuitem" class="plan-only" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>Planos</a>
-      <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ver o tutorial</button>
+      <button role="menuitem" id="vidM"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="14" height="14" rx="3"/><path d="M16.5 10.2 21.5 7v10l-5-3.2"/></svg>Ver o tutorial</button>
+      <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Conhecer o app</button>
       <button role="menuitem" id="instM" class="inst-only"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar app no celular</button>
       <button role="menuitem" id="logout"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span id="logoutT">Sair</span></button>
     </div>
@@ -642,7 +656,7 @@ body.locked .lat{display:none!important}
     <div>
       <h1>Sua jornada financeira, passo a passo</h1>
       <p class="lead" id="lead"></p>
-      <button type="button" class="tourBtn" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>Ver o tutorial</button>
+      <div class="tourBtns"><button type="button" class="tourBtn" data-video><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="14" height="14" rx="3"/><path d="M16.5 10.2 21.5 7v10l-5-3.2"/></svg>Ver o tutorial</button><button type="button" class="tourBtn tourQ" data-tour aria-label="Conhecer o app" data-tip="Conhecer o app"><span aria-hidden="true">?</span></button></div>
       <div class="kpis">
         <div class="kpi"><span id="kIncL">Receitas do mês</span><b id="kInc">R$ 0</b></div>
         <div class="kpi"><span>Gastos do mês</span><b id="kExp">R$ 0</b></div>
@@ -943,8 +957,12 @@ body.locked .lat{display:none!important}
 
 <footer class="band"><div class="wrap">
   <span><span id="saveSt">Seus dados ficam salvos só neste navegador, neste aparelho.</span> <span class="br-only">· <a href="#conteudo" style="color:#fff">Conteúdo do Peregrino Investidor</a></span> <span class="plan-only" hidden>· <a href="#planos" style="color:#fff">Planos</a> </span>· <a href="termos.html" style="color:#fff">Termos de uso</a> · <a href="privacidade.html" style="color:#fff">Privacidade</a></span>
-  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-tour>Ver o tutorial</button><button id="instF" class="inst-only">Instalar app</button><button data-rst="all">Restaurar do zero</button></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="exp" data-x="xlsx">Baixar em Excel</button><button class="exp" data-x="pdf">Baixar em PDF</button><button data-video>Ver o tutorial</button><button data-tour>Conhecer o app</button><button id="instF" class="inst-only">Instalar app</button><button data-rst="all">Restaurar do zero</button></span>
 </div></footer>
+<div class="vid" id="vid" hidden role="dialog" aria-modal="true" aria-label="Vídeo tutorial"><div class="vid-box">
+  <button type="button" class="vid-x" id="vidX">Fechar ✕</button>
+  <video id="vidV" controls playsinline preload="none"></video>
+  <p class="vid-n" id="vidN">O vídeo não tem som: as explicações aparecem escritas na tela.</p></div></div>
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-spot" id="tourSpot"></div>
   <div class="tour-card" id="tourCard"><span class="k" id="tourK"></span><h2 id="tourT"></h2><p id="tourP"></p>
   <div class="tour-act"><div class="tour-dots" id="tourDots"></div><span class="sp"></span><button type="button" class="tour-skip" id="tourSkip">Pular</button><button type="button" id="tourBack">Voltar</button><button type="button" class="pri" id="tourNext">Próximo</button></div></div></div>
@@ -2211,14 +2229,28 @@ $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
 
 /* Ponte para importar.js (importar extrato do banco). */
 window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
-/* ---------- tour de boas-vindas (só no primeiro acesso; dá para rever pelo menu do perfil) ---------- */
-const TOUR=[
-  {k:'Boas-vindas',t:'Comece pelo Orçamento',p:'Aqui você lança quanto ganha no mês e vê quanto pode ir para cada parte: contas fixas, metas, prazeres e as outras.',el:()=>$('.top nav a[href="#orcamento"]')},
+/* ---------- "Conhecer o app": passo a passo em bolhas (abre sozinho no primeiro acesso; dá para rever pelo "?" do Início e pelo menu do perfil) ----------
+   Cada passo: t título, p texto (ou função), pg página que abre, el o que fica em destaque, se condição para aparecer, on ação ao entrar no passo. */
+const aba=h=>()=>$(`.top nav a[href="#${h}"]`);
+const PASSOS=[
+  {k:'Boas-vindas',t:'Este é o Início',p:'Aqui fica o resumo do mês: quanto entrou, quanto saiu, quanto sobrou e a trilha até as suas metas. Vamos passar por cada aba.',pg:'inicio',el:aba('inicio')},
+  {t:'Comece pelo Orçamento',p:'Aqui você lança quanto ganha no mês e vê quanto pode ir para cada parte: contas fixas, metas, prazeres e as outras.',pg:'orcamento',el:aba('orcamento')},
   {t:'Anote os gastos conversando',p:'Na aba Gastos, escreva o que gastou como numa mensagem, por exemplo “mercado 80” ou “uber 23,50 ontem”. O app entende e anota na hora.',pg:'gastos',el:()=>$('.chat')},
-  {t:'Monte sua reserva de emergência',p:'Diga quanto custa seu mês essencial e quanto já tem guardado. O app mostra a meta e em quanto tempo você chega lá.',el:()=>$('.top nav a[href="#reserva"]')},
-  {t:'Mande sugestões e problemas',p:'Achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.',el:()=>{const b=$('.fb-btn');return b&&!b.classList.contains('fb-hide')?b:null}},
-  {t:'Pronto, é só começar',p:'Para ver este tutorial de novo, use o botão “Ver o tutorial” no Início ou toque na sua foto aqui em cima.',el:()=>$('#avBtn')}
+  {t:'Monte sua reserva de emergência',p:'Diga quanto custa seu mês essencial e quanto já tem guardado. O app mostra a meta e em quanto tempo você chega lá.',pg:'reserva',el:aba('reserva')},
+  {t:'Acompanhe seus investimentos',p:'Lance suas compras de ações, fundos, Tesouro e CDB. O app monta a carteira, calcula o preço médio e mostra quanto ela rendeu.',pg:'investimentos',el:aba('investimentos')},
+  {t:'Defina suas metas',p:'Viagem, carro, casa: diga quanto quer juntar e até quando. O app calcula quanto guardar por mês, e cada meta vira uma bandeira na trilha do Início.',pg:'metas',el:aba('metas')},
+  {t:'Saia das dívidas com um plano',p:'Liste cada dívida com saldo, juros e parcela. O app mostra a ordem para quitar e quando você fica livre de cada uma.',pg:'dividas',el:aba('dividas')},
+  {t:'Aprenda com o Peregrino Investidor',p:'Artigos e vídeos curtos sobre orçamento, dívidas, reserva e investimentos, do canal O Peregrino Investidor.',pg:'conteudo',el:aba('conteudo'),se:()=>BR},
+  {t:'Ajuda e sugestões',p:'Ficou com dúvida, achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.',el:()=>{const b=$('.fb-btn');return b&&!b.classList.contains('fb-hide')?b:null},se:()=>!!$('.fb-btn')},
+  {t:'Seu menu',p:()=>user?'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Sair.':'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Entrar ou criar conta.',on:()=>setMenu(true),el:()=>$('#menu')},
+  {t:()=>user?'Sua conta':'Entre ou crie sua conta',p:()=>user?'No Perfil você troca a foto, o nome e a senha e vê o seu plano. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.':'Você está usando sem conta, então os dados ficam só neste aparelho. Crie uma conta grátis para guardar tudo com segurança e usar no celular e no computador. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.',pg:'perfil',el:()=>$('[data-page=perfil] .box')},
+  {t:'Planos e mês grátis',p:()=>{const d=diasDeTeste();if(assinante())return 'Você assina o Peregrino+. Aqui você vê o seu plano, a próxima cobrança e pode cancelar quando quiser.';
+      if(d>0)return tl`Você está no mês grátis do Peregrino+, com todos os módulos liberados. Faltam ${d} dias. No fim, a conta volta sozinha para o Grátis, sem cobrança nenhuma.`;
+      return 'O Grátis tem orçamento e registro de gastos. O Peregrino+ libera todos os módulos, e no primeiro acesso você ganha 30 dias grátis, sem cartão de crédito.'},
+    pg:'planos',el:()=>{const a=$('#plAtivo');return a&&!a.hidden?a:$('#plPlus')},se:()=>cobrando()},
+  {t:'Pronto, é só começar',p:'Para rever, toque em “Ver o tutorial” no Início para assistir ao vídeo, ou no “?” ao lado dele para fazer este passo a passo de novo.',el:()=>$('#avBtn')}
 ];
+let TOUR=PASSOS;
 let tourI=0,tourHash='',tourFoco=null;
 const tourBox=$('#tour'),tourSpot=$('#tourSpot'),tourCard=$('#tourCard');
 function tourPos(){if(tourBox.hidden)return;const st=TOUR[tourI],el=st.el(),vw=innerWidth,vh=innerHeight,cw=tourCard.offsetWidth,ch=tourCard.offsetHeight,m=12;
@@ -2230,19 +2262,19 @@ function tourPos(){if(tourBox.hidden)return;const st=TOUR[tourI],el=st.el(),vw=i
   if(below>=ch+m)top=r.bottom+pad+m;else if(above>=ch+m)top=r.top-pad-m-ch;else top=vh-ch-m;
   let left=r.left+r.width/2-cw/2;left=Math.min(Math.max(m,left),vw-cw-m);
   tourCard.style.left=left+'px';tourCard.style.top=Math.max(m,top)+'px'}
-function tourShow(i){tourI=i;const st=TOUR[i];
+function tourShow(i){tourI=i;const st=TOUR[i],v=x=>typeof x==='function'?x():x;setMenu(false);
   if(st.pg&&location.hash!=='#'+st.pg)location.hash=st.pg;else if(!st.pg&&location.hash.slice(1)!==tourHash&&TOUR.some(x=>x.pg&&location.hash==='#'+x.pg))location.hash=tourHash||'inicio';
   $('#tourK').textContent=st.k||tl`Passo ${i+1} de ${TOUR.length}`;$('#tourK').hidden=false;
-  $('#tourT').textContent=st.t;$('#tourP').textContent=st.p;
+  $('#tourT').textContent=v(st.t);$('#tourP').textContent=v(st.p);
   $('#tourDots').innerHTML=TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
   $('#tourBack').hidden=i===0;$('#tourSkip').hidden=i===TOUR.length-1;$('#tourNext').textContent=i===TOUR.length-1?'Começar a usar':'Próximo';
-  setTimeout(()=>{const el=st.el();if(el){if(el.closest('.top nav'))el.scrollIntoView({block:'nearest',inline:'center'});else if(!el.closest('.top')&&getComputedStyle(el).position!=='fixed')el.scrollIntoView({block:'center'})}
-    tourPos();setTimeout(tourPos,300);$('#tourNext').focus()},st.pg?60:0)}
+  setTimeout(()=>{if(st.on)st.on();const el=st.el();if(el){if(el.closest('.top nav'))el.scrollIntoView({block:'nearest',inline:'center'});else if(!el.closest('.top')&&getComputedStyle(el).position!=='fixed')el.scrollIntoView({block:el.offsetHeight>innerHeight*.6?'start':'center'})}
+    tourPos();setTimeout(tourPos,300);$('#tourNext').focus()},st.pg||st.on?80:0)}
 function startTour(){if(document.body.classList.contains('locked'))return;
   if(!S.perfil.tour){S.perfil.tour=Date.now();touched()}
   tourHash=location.hash.slice(1);tourFoco=document.activeElement;const p=$('#fbP');if(p&&!p.hidden)$('.fb-btn').click();
-  tourBox.hidden=false;tourShow(0)}
-function endTour(){tourBox.hidden=true;if(TOUR.some(x=>x.pg&&location.hash==='#'+x.pg))location.hash=tourHash||'inicio';if(tourFoco&&tourFoco.focus)tourFoco.focus()}
+  TOUR=PASSOS.filter(x=>!x.se||x.se());tourBox.hidden=false;tourShow(0)}
+function endTour(){tourBox.hidden=true;setMenu(false);if(TOUR.some(x=>x.pg&&location.hash==='#'+x.pg))location.hash=tourHash||'inicio';if(tourFoco&&tourFoco.focus)tourFoco.focus()}
 $('#tourNext').onclick=()=>tourI<TOUR.length-1?tourShow(tourI+1):endTour();
 $('#tourBack').onclick=()=>tourI>0&&tourShow(tourI-1);
 $('#tourSkip').onclick=endTour;
@@ -2251,6 +2283,21 @@ tourBox.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e
 addEventListener('resize',tourPos);addEventListener('scroll',tourPos,true);
 $('#tourM').onclick=()=>{setMenu(false);startTour()};
 document.querySelectorAll('[data-tour]').forEach(b=>b.onclick=()=>startTour());
+
+/* ---------- vídeo tutorial (sem som, com legendas na tela): versão deitada no computador e em pé no celular ---------- */
+const vidBox=$('#vid'),vidV=$('#vidV');let vidFoco=null;
+function abrirVideo(){const cel=matchMedia('(max-aspect-ratio: 1/1)').matches,src=cel?'midia/tutorial-celular.mp4':'midia/tutorial-computador.mp4';
+  vidFoco=document.activeElement;vidBox.classList.toggle('pc',!cel);
+  if(!vidV.src.endsWith(src)){vidV.poster=src.replace('.mp4','.jpg');vidV.src=src}
+  $('#vidN').textContent=EN?'The video has no sound and is in Portuguese: the explanations appear as text on screen.':'O vídeo não tem som: as explicações aparecem escritas na tela.';
+  vidBox.hidden=false;$('#vidX').focus();const pl=vidV.play();if(pl&&pl.catch)pl.catch(()=>{})}
+function fecharVideo(){vidV.pause();vidBox.hidden=true;if(vidFoco&&vidFoco.focus)vidFoco.focus()}
+$('#vidX').onclick=fecharVideo;
+vidBox.addEventListener('click',e=>{if(e.target===vidBox)fecharVideo()});
+vidBox.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();fecharVideo()}
+  else if(e.key==='Tab'){const f=[$('#vidX'),vidV],a=f.indexOf(document.activeElement);e.preventDefault();f[(a+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+$('#vidM').onclick=()=>{setMenu(false);abrirVideo()};
+document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>abrirVideo());
 function maybeTour(){clearTimeout(maybeTour.t);maybeTour.t=setTimeout(()=>{if(!S.perfil?.tour&&tourBox.hidden&&!document.body.classList.contains('locked'))startTour()},700)}
 
 /* ---------- dica curta no topo de cada aba enquanto ela está vazia ---------- */
