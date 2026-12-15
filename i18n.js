@@ -67,7 +67,7 @@ var EN = {
 'Sem conexão: salvo neste aparelho, envio quando voltar.': 'Offline: saved on this device, will sync when you are back online.',
 'Seus dados ficam salvos na sua conta.': 'Your data is saved to your account.',
 'Seus dados ficam salvos só neste navegador, neste aparelho.': 'Your data is saved only in this browser, on this device.',
-'Planejador Peregrino · Planejamento financeiro pessoal gratuito': 'Planejador Peregrino · Free personal finance planner',
+'Planejador Peregrino · Organização e planejamento financeiro': 'Planejador Peregrino · Money organization and financial planning',
 
 /* ---------- barra do mês ---------- */
 'Mês de referência': 'Month', 'Mês anterior': 'Previous month', 'Próximo mês': 'Next month', 'Ocultar valores': 'Hide amounts', 'Mostrar valores': 'Show amounts',
