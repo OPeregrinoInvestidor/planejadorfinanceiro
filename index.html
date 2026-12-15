@@ -654,7 +654,7 @@ body.locked .lat{display:none!important}
 <script>try{const t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t)window.__th=t;if(t&&(t.m==='escuro'))document.documentElement.dataset.theme='dark';else if(t&&t.m!=='auto')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <script src="feedback.js?v=1" defer></script>
 <!-- Contador de visitas (GoatCounter): sem cookies e sem dados pessoais -->
-<script data-goatcounter="https://operegrinoinvestidor.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://operegrinoinvestidor.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -1211,6 +1211,23 @@ function renderHist(){
 }
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setRef(b.dataset.m)});
 
+/* ---------- contador de visitas (GoatCounter, sem cookies) ----------
+   Conta cada tela do app como uma página (/app/orcamento...), e alguns marcos como eventos.
+   Nunca envia o que a pessoa digita: só o nome da tela ou do evento. */
+const gcFila=[];let gcEspera=0;
+function gc(o){gcFila.push(o);gcEnvia()}
+function gcEnvia(){const g=window.goatcounter;
+  if(g&&g.count){while(gcFila.length){try{g.count(gcFila.shift())}catch(e){}}return}
+  if(!gcEspera&&gcFila.length<50){gcEspera=setTimeout(()=>{gcEspera=0;gcEnvia()},800)}}
+const gcEvento=n=>gc({path:n,title:n,event:true});
+/* Quem tem conta e está logado conta como /conta/<tela>; visitante sem conta como /app/<tela>; tela de entrar como /entrar.
+   Só começa a contar depois de saber se a pessoa está logada (gcAuth). */
+let gcAuth=false,gcUlt='';
+function gcTela(pg,t){if(!gcAuth)return;const lk=document.body.classList.contains('locked'),
+  p=lk?'/entrar':(user?'/conta/':'/app/')+pg;if(p===gcUlt)return;gcUlt=p;
+  gc({path:p,title:lk?'Entrar':(user?'Conta · ':'Visitante · ')+(t||'Início')})}
+function gcLiberado(){if(gcAuth)return;gcAuth=true;const h=location.hash.slice(1);gcTela(PAGES.includes(h)?h:'inicio')}
+
 /* ---------- roteamento ---------- */
 const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','conteudo','perfil','planos'].filter(p=>BR||p!=='conteudo');
 function route(){
@@ -1222,6 +1239,7 @@ function route(){
   if(route.done)window.scrollTo(0,0);route.done=true;
   const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
   document.title=t?`${T(t)} · Planejador Peregrino`:T('Planejador Peregrino · Planejamento financeiro pessoal gratuito');
+  gcTela(pg,t);
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
   if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();if(pg==='receber')renderRecList();
@@ -2199,7 +2217,7 @@ function authMode(m){am=m;amsg('');
 }
 $('#authTabs').onclick=e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)};
 $('#aForgot').onclick=()=>authMode(am==='esqueci'?'entrar':'esqueci');
-$('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}if(!(window.PI_PAISES||{})[S.perfil.pais]&&!temValores()){S.perfil.pais=LOC.pais;save()}lock(false);showWho();maybeTour()};
+$('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}if(!(window.PI_PAISES||{})[S.perfil.pais]&&!temValores()){S.perfil.pais=LOC.pais;save()}lock(false);gcTela((location.hash.slice(1)&&PAGES.includes(location.hash.slice(1)))?location.hash.slice(1):'inicio');showWho();maybeTour()};
 $('#aEye').onclick=()=>{const i=$('#aPass'),s=i.type==='password';i.type=s?'text':'password';$('#aEye').textContent=s?'Ocultar':'Mostrar';$('#aEye').setAttribute('aria-label',s?'Ocultar senha':'Mostrar senha')};
 /* ---------- avatar do peregrino ---------- */
 const AVK=[['homem','Homem'],['mulher','Mulher'],['tigre','Tigre'],['urso','Urso'],['raposa','Raposa'],['coruja','Coruja'],['cachorro','Cachorro'],['gato','Gato'],['leao','Leão']];
@@ -2246,7 +2264,7 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)ret
   btn.disabled=true;amsg('Aguarde...');let r;
   try{
     if(am==='entrar'){r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error}
-    else if(am==='criar'){r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:back()}});if(r.error)throw r.error;
+    else if(am==='criar'){r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:back()}});if(r.error)throw r.error;gcEvento('conta-criada');
       if(!r.data.session){authMode('entrar');amsg(tl`Enviamos um link de confirmação para ${email}. Depois de confirmar, entre aqui.`)}}
     else if(am==='esqueci'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back()});if(r.error)throw r.error;amsg(tl`Se existir uma conta com ${email}, enviamos um link para criar uma nova senha.`)}
     else if(am==='nova'){r=await sb.auth.updateUser({password:pass});if(r.error)throw r.error;amsg('Senha alterada.');const{data}=await sb.auth.getUser();if(data.user)onLogin(data.user,true)}
@@ -2295,15 +2313,15 @@ async function onLogin(u,force){if(user&&user.id===u.id&&!force)return;user=u;re
   try{localStorage.setItem(LKcur,JSON.stringify(S));if(first)localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   ready=true;if(first||(cache&&(cache.upd||0)>=(S.upd||0)))push();
   history.replaceState(null,'',location.pathname+(location.hash.startsWith('#access_token')||location.hash.includes('type=')?'':location.hash));
-  lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent='Seus dados ficam salvos na sua conta.';maybeTour()}
+  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent='Seus dados ficam salvos na sua conta.';maybeTour()}
 async function initAuth(){
-  if(!SUPA_URL)return;const rec=/type=recovery/.test(location.hash);
+  if(!SUPA_URL){gcLiberado();return}const rec=/type=recovery/.test(location.hash);
   let anon=false;try{anon=localStorage.getItem('pi-anon')==='1'}catch(e){}
-  if(!rec&&anon){showWho();loadSb();maybeTour();return}
+  if(!rec&&anon){showWho();loadSb();maybeTour();gcLiberado();return}
   lock(true);authMode('entrar');amsg('Carregando...');
-  if(!await loadSb()){amsg('Não foi possível conectar. Verifique a internet e recarregue a página.',true);return}
+  if(!await loadSb()){amsg('Não foi possível conectar. Verifique a internet e recarregue a página.',true);gcLiberado();return}
   const{data}=await sb.auth.getSession();
-  if(rec){authMode('nova');amsg('Digite sua nova senha.')}else if(data.session)onLogin(data.session.user);else amsg('');
+  if(rec){authMode('nova');amsg('Digite sua nova senha.')}else if(data.session)onLogin(data.session.user);else{amsg('');gcLiberado()}
 }
 async function loadSb(){try{await load('vendor/supabase.js');sb=supabase.createClient(SUPA_URL,SUPA_KEY);
   sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
@@ -2445,7 +2463,7 @@ $('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
   if(!user){try{localStorage.removeItem('pi-anon')}catch(e){}location.reload();return}
   $('#plAssinar').disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
   try{const em=$('#plMpEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plAssinar').disabled=false;$('#plMpEmail').focus();return}
-  const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;location.href=j.link}
+  const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;gcEvento('assinatura-iniciada-'+plPer);location.href=j.link}
   catch(e){$('#plAssinar').disabled=false;
     /* Já assina este período: atualiza o plano na tela em vez de mostrar erro. */
     if(e&&e.message==='Você já assina este plano.'){m.textContent=T('Você já assina este plano. Atualizando...');
