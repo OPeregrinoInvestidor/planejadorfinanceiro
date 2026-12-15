@@ -474,6 +474,11 @@ body.locked.intro #auth{display:none}
 .in-plan p{margin:0;color:var(--on2)}.in-plan b{color:#fff}
 .in-plan .in-teste{color:var(--sun);font-weight:700}
 .in-plan .in-go{justify-self:start;margin-top:6px}
+.in-cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;background:var(--card);border-radius:22px;padding:clamp(22px,3vw,36px)}
+.in-cs img{width:clamp(96px,14vw,148px);height:clamp(96px,14vw,148px);border-radius:50%;object-fit:cover;border:4px solid var(--sun);display:block}
+.in-cs h2{margin:0}.in-cs p{margin:8px 0 0;color:var(--mut);max-width:62ch}.in-cs .in-go{margin-top:16px}
+.in-cs .in-tag{display:inline-block;background:var(--sun);color:var(--sunink);font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px;margin-bottom:10px}
+@media(max-width:600px){.in-cs{grid-template-columns:minmax(0,1fr);justify-items:start}}
 .in-foot{border-top:1px solid var(--line);padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
 .in-foot .wrap{display:grid;gap:10px;justify-items:center;text-align:center}
 .in-foot p{margin:0;color:var(--mut);font-size:14px}.in-foot a{color:var(--pine2);font-weight:600}
@@ -510,7 +515,7 @@ footer button{background:none;color:var(--on);border-color:color-mix(in srgb,var
 /* celular: menu com dica de rolagem, barra do mês mais compacta e bolha de sugestões sem cobrir o chat */
 @media(max-width:520px){.top nav{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}
   .refbar span.l{display:none}.refbar select{flex:1 1 0;font-size:15px;padding-inline:8px}#eye{padding:0 12px!important;margin-left:0}#eye #eyeT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.refbar #rInfo{flex-basis:100%;order:9}}
-@media(max-width:600px){body:has([data-page=gastos].show) .fb-btn{display:none}}
+@media(max-width:600px){body:has([data-page=gastos].show) .fb-btn,body:has([data-page=gastos].show) .cs-btn,body:has([data-page=gastos].show) .cs-dica{display:none}}
 /* ---------- conteúdo dentro do app ---------- */
 [data-page=conteudo] .wrap{max-width:980px}
 .ct-hero{max-width:780px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,32px);align-items:center;border-radius:20px;background:light-dark(#eceeef,#1a2321);padding:clamp(16px,3vw,28px);position:relative;overflow:hidden}
@@ -717,6 +722,7 @@ body.locked .lat{display:none!important}
 </style>
 <script>try{const t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t)window.__th=t;if(t&&(t.m==='escuro'))document.documentElement.dataset.theme='dark';else if(t&&t.m!=='auto')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <script src="feedback.js?v=1" defer></script>
+<script src="consultoria.js?v=1" defer></script>
 <!-- Contador de visitas (GoatCounter): sem cookies e sem dados pessoais -->
 <script data-goatcounter="https://operegrinoinvestidor.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -734,6 +740,7 @@ body.locked .lat{display:none!important}
       <div class="mh"><b id="mName"></b><small id="whoEmail"></small></div>
       <a href="#perfil" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
       <a href="#planos" role="menuitem" class="plan-only" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>Planos</a>
+      <button role="menuitem" class="br-only" data-consultoria><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M16 4.5h5.5v5H19l-3 2.3z"/></svg>Consultoria financeira</button>
       <button role="menuitem" id="vidM"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="14" height="14" rx="3"/><path d="M16.5 10.2 21.5 7v10l-5-3.2"/></svg>Ver o tutorial</button>
       <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Conhecer o app</button>
       <button role="menuitem" id="instM" class="inst-only"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar app no celular</button>
@@ -797,6 +804,18 @@ body.locked .lat{display:none!important}
       <p><b>Peregrino+:</b> todos os módulos<span id="inPreco"></span>.</p>
       <p class="in-teste">O primeiro mês do Peregrino+ é por nossa conta.</p>
       <button type="button" class="in-go" data-ir="criar">Criar minha conta</button>
+    </div>
+  </div></div>
+
+  <div class="in-band br-only"><div class="wrap">
+    <div class="in-cs">
+      <img src="midia/ramon.jpg" alt="Foto do Ramon" width="148" height="148" loading="lazy">
+      <div>
+        <span class="in-tag">Consultoria</span>
+        <h2>Quer ajuda de perto no seu planejamento?</h2>
+        <p>Eu sou o Ramon, d'O Peregrino Investidor. Na consultoria de planejamento financeiro, eu olho a sua situação junto com você e a gente monta um plano para organizar o orçamento, sair das dívidas, formar a reserva e começar a investir.</p>
+        <button type="button" class="in-go" data-consultoria>Quero conhecer a consultoria</button>
+      </div>
     </div>
   </div></div>
 
@@ -2484,7 +2503,7 @@ const setMenu=o=>{menu.hidden=!o;avB.setAttribute('aria-expanded',o)};
 avB.onclick=e=>{e.stopPropagation();setMenu(menu.hidden)};
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#menu'))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);avB.focus()}});
-menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+menu.addEventListener('click',e=>{if(e.target.closest('a,[data-consultoria]'))setMenu(false)});
 const EYE_ON='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',EYE_OFF='<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
 $('#eye').onclick=()=>{S.perfil.disc=!S.perfil.disc;touched();applyDisc()};
 function setAv(el){const f=S.perfil?.foto,nm=S.perfil?.nome||'',em=(typeof user!=='undefined'&&user?.email)||'';if(f){el.style.backgroundImage=`url("${f}")`;el.textContent=''}else{el.style.backgroundImage='';el.textContent=(nm||em||'?').trim()[0]||'?'}}
