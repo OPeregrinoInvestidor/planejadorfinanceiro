@@ -1,7 +1,7 @@
 // Planejador Peregrino: envia os avisos (notificações) para o celular e o computador.
 // - De hora em hora, o agendamento do Supabase (supabase/avisos-agendamento.sql) chama esta função com o cabeçalho x-avisos.
 //   Ela olha quem escolheu receber naquela hora (no fuso da pessoa) e manda: lembrete de anotar os gastos,
-//   Acertos que vencem hoje ou venceram ontem (e um resumo na segunda) e, no dia 1, o orçamento do mês.
+//   Acertos que vencem hoje ou venceram ontem (e um resumo na segunda), fatura de cartão (3 dias antes e no dia) e, no dia 1, o orçamento do mês.
 // - Pelo site, a pessoa logada pode pedir um "aviso de teste" ({ teste: true }).
 // Chaves: nos segredos da função (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SEGREDO) ou no Vault (veja AVISOS.md).
 // Desligue "Verify JWT" nesta função: quem chama de hora em hora é o agendamento, não um usuário (o login é conferido aqui dentro).
@@ -112,6 +112,10 @@ const addMD = (d: string, i: number) => {
   const [y, m, dd] = d.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + i, 1)), fim = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
   return `${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}-${p2(Math.min(dd, fim))}`;
 };
+const diaEm = (y: number, m0: number, d: number) => {
+  const t = new Date(Date.UTC(y, m0, 1)), fim = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}-${p2(Math.min(Math.max(1, d | 0), fim))}`;
+};
 const partes = (tot: number, n: number) => { const c = Math.round((+tot || 0) * 100), N = Math.max(1, n | 0), q = Math.floor(c / N), r = c % N; return (i: number) => (q + (i < r ? 1 : 0)) / 100; };
 // deno-lint-ignore no-explicit-any
 type Rec = any;
@@ -158,6 +162,28 @@ function mensagens(dados: any, pref: any, t: ReturnType<typeof agoraNoFuso>, for
         en ? (atr.length === 1 ? "1 payment is late. " : `${atr.length} payments are late. `) + lista(atr) + "."
           : (atr.length === 1 ? "1 pagamento atrasado. " : `${atr.length} pagamentos atrasados. `) + lista(atr) + ".", "./#receber");
     }
+  }
+
+  // Cartões (opcional): 3 dias antes e no dia do vencimento de cada cartão com "avisar" marcado. Cálculo da fatura igual ao ctFatura do site.
+  {
+    const cs = (dados?.cartoes || []).filter((c: Rec) => c.av !== false && +c.venc >= 1);
+    const hojeD = new Date(t.hoje + "T12:00:00Z"), y = hojeD.getUTCFullYear(), m0 = hojeD.getUTCMonth();
+    const vence: string[] = [], logo: string[] = [];
+    for (const c of cs) {
+      const V = +c.venc, F = +c.fech || (V > 7 ? V - 7 : V + 21), nome = String(c.n || "").trim() || (en ? "card" : "cartão");
+      for (const k of [0, 1]) {
+        const dia = diaEm(y, m0 + k, V), fm = F < V ? m0 + k : m0 + k - 1, fim = diaEm(y, fm, F), ini = diaEm(y, fm - 1, F);
+        const tot = (dados?.log || []).filter((x: Rec) => x.ct === c.id && x.dt > ini && x.dt <= fim).reduce((s: number, x: Rec) => s + (+x.v || 0), 0);
+        const txt = tot > 0 ? `${nome} (${moeda(tot)})` : nome;
+        const em3 = new Date(dia + "T12:00:00Z"); em3.setUTCDate(em3.getUTCDate() - 3);
+        if (dia === t.hoje) vence.push(txt); else if (em3.toISOString().slice(0, 10) === t.hoje || (forcar && k === 0 && dia > t.hoje)) logo.push(txt);
+      }
+    }
+    const jun = (xs: string[]) => xs.length > 1 ? xs.slice(0, -1).join(", ") + (en ? " and " : " e ") + xs[xs.length - 1] : xs[0];
+    if (vence.length) m("cartao", en ? "Card bill due today" : "Hoje vence a fatura",
+      (en ? (vence.length > 1 ? "Bills due today: " : "Bill due today: ") : (vence.length > 1 ? "Vencem hoje as faturas: " : "Vence hoje a fatura do ")) + jun(vence) + ".", "./#gastos");
+    else if (logo.length) m("cartao", en ? "Card bill due soon" : "Fatura vence em 3 dias",
+      (en ? "Coming up: " : "Prepare o pagamento: ") + jun(logo) + ".", "./#gastos");
   }
 
   if (pref.gastos) {

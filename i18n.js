@@ -124,8 +124,20 @@ var EN = {
 '{0} gastos de {1} planejados': '{0} spent of {1} planned', '{0} gastos em {1}': '{0} spent in {1}',
 '<p class="note">Nenhum gasto anotado em {0}. Escreva no chat acima a cada compra.</p>': '<p class="note">No spending logged in {0}. Use the chat above after each purchase.</p>',
 'Passou {0}': '{0} over', 'Restam {0}': '{0} left',
-'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Pode mandar vários de uma vez.</div>':
-  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". You can send several at once.</div>',
+'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Pode mandar vários de uma vez.</div>':
+  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". Installments too: "fridge 1200 in 12x" logs one payment in each month. You can send several at once.</div>',
+'Compra parcelada anotada: <b>{0}x de {1}</b> (total {2})': 'Installment purchase logged: <b>{0} payments of {1}</b> ({2} total)',
+'Uma parcela em cada mês, de {0} a {1}.': 'One payment each month, from {0} to {1}.',
+'parcela {0} de {1}': 'payment {0} of {1}', 'Compra parcelada removida.': 'Installment purchase removed.',
+'Remover compra parcelada (todas as parcelas)': 'Remove installment purchase (all payments)',
+'Cartões de crédito': 'Credit cards', 'opcional': 'optional', '+ Cartão': '+ Card', 'Cartão': 'Card', 'Sem cartão': 'No card',
+'Cadastre seus cartões para ver a fatura de cada mês, já com as parcelas. Para ligar um gasto ao cartão, escreva o nome dele no chat (“geladeira 1200 em 12x no nubank”) ou escolha o cartão na resposta do chat. Com os avisos ligados no Perfil, você recebe um lembrete 3 dias antes e no dia do vencimento.':
+  'Add your cards to see each month’s bill, installments included. To link an expense to a card, type its name in the chat (“fridge 1200 in 12x on chase”) or pick the card in the chat reply. With notifications on in your Profile, you get a reminder 3 days before and on the due date.',
+'Nome do cartão (ex.: Nubank)': 'Card name (e.g. Chase)', 'Nome do cartão': 'Card name', 'Remover cartão': 'Remove card',
+'Dia que fecha': 'Closing day', 'Dia que vence': 'Due day', 'Avisar 3 dias antes e no dia do vencimento': 'Remind me 3 days before and on the due date',
+'Informe o dia do vencimento para ver a fatura.': 'Enter the due day to see the bill.', 'Fatura de {0}': '{0} bill', 'Fecha {0} · vence {1}': 'Closes {0} · due {1}',
+'Próximas': 'Next', 'Ver 1 compra': 'See 1 purchase', 'Ver {0} compras': 'See {0} purchases',
+'Cartão removido. Os gastos continuam anotados.': 'Card removed. The expenses are still logged.',
 'Anotado: <b>{0}</b>': 'Logged: <b>{0}</b>', ' em <span translate="no">{0}</span>': ' for <span translate="no">{0}</span>', ' (fica no histórico de {0})': ' (saved in the {0} history)',
 'Lançamento removido.': 'Entry removed.', 'Desfazer': 'Undo',
 'Pronto, apaguei o último lançamento.': 'Done, I deleted the last entry.', 'Não há lançamento para desfazer.': 'There is nothing to undo.',

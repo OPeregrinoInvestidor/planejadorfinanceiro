@@ -6,6 +6,10 @@ O planejador tem orçamento do mês, registro de gastos, controle de dívidas, r
 
 A aba **Acertos** (`#receber`) guarda o que as pessoas te devem, em `S.rec`: contas divididas (um churrasco com os itens gastos, dividido por N pessoas, com você entrando ou não na divisão) e valores avulsos (uma venda, um empréstimo ou parcelas que alguém te paga). Cada pessoa ou parcela tem um check de pago com a data, o histórico fica guardado e o botão **Copiar cobrança** monta um texto para mandar no WhatsApp. Dá para combinar um valor diferente para uma pessoa (`p.v`, o resto é dividido entre os outros), cobrar cada pessoa no WhatsApp pelo ícone ao lado dela e guardar a chave Pix (`S.recPix`, só no Brasil), que vai junto nas mensagens. Em **Colar texto**, a pessoa cola a lista de gastos do WhatsApp ou escreve corrido ("carne 480, refri 60, carvão 35") e `lerItens` separa os itens e valores, confere com a linha de total e mostra a lista antes de adicionar.
 
+Na aba **Gastos**, o chat entende **compras parceladas**: "geladeira 1200 em 12x" (valor total) ou "12x de 150 no celular" (valor de cada parcela) viram uma parcela por mês a partir da data da compra, cada uma com `pc:{g,i,n}` em `S.log`. Remover, desfazer ou trocar a categoria de uma parcela vale para a compra inteira.
+
+**Cartões de crédito** (opcional, em `S.cartoes`: nome, dia que fecha, dia que vence, avisar): um gasto ligado a um cartão tem `ct`. Liga escrevendo o nome do cartão no chat ("... no nubank", "no cartão do itaú"; "no cartão" sem nome vale quando só há um) ou escolhendo o cartão na resposta do chat. Cada cartão mostra a fatura que vem (gastos depois do fechamento anterior até o fechamento dela; sem dia de fechamento, 7 dias antes do vencimento) e as próximas, já com as parcelas.
+
 O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as bibliotecas em `vendor/`.
 
 ## Onde ficam os dados
