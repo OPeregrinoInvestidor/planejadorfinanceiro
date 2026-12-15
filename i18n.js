@@ -124,8 +124,12 @@ var EN = {
 '{0} gastos de {1} planejados': '{0} spent of {1} planned', '{0} gastos em {1}': '{0} spent in {1}',
 '<p class="note">Nenhum gasto anotado em {0}. Escreva no chat acima a cada compra.</p>': '<p class="note">No spending logged in {0}. Use the chat above after each purchase.</p>',
 'Passou {0}': '{0} over', 'Restam {0}': '{0} left',
-'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Pode mandar vários de uma vez.</div>':
-  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". You can send several at once.</div>',
+'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Pode mandar vários de uma vez.</div>':
+  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". Installments too: "fridge 1200 in 12x" logs one payment in each month. You can send several at once.</div>',
+'Compra parcelada anotada: <b>{0}x de {1}</b> (total {2})': 'Installment purchase logged: <b>{0} payments of {1}</b> ({2} total)',
+'Uma parcela em cada mês, de {0} a {1}.': 'One payment each month, from {0} to {1}.',
+'parcela {0} de {1}': 'payment {0} of {1}', 'Compra parcelada removida.': 'Installment purchase removed.',
+'Remover compra parcelada (todas as parcelas)': 'Remove installment purchase (all payments)',
 'Anotado: <b>{0}</b>': 'Logged: <b>{0}</b>', ' em <span translate="no">{0}</span>': ' for <span translate="no">{0}</span>', ' (fica no histórico de {0})': ' (saved in the {0} history)',
 'Lançamento removido.': 'Entry removed.', 'Desfazer': 'Undo',
 'Pronto, apaguei o último lançamento.': 'Done, I deleted the last entry.', 'Não há lançamento para desfazer.': 'There is nothing to undo.',
