@@ -5,7 +5,7 @@
 <script src="i18n.js?v=5"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planejador Peregrino · Planejamento financeiro pessoal gratuito</title>
+<title>Planejador Peregrino · Organização e planejamento financeiro</title>
 <link rel="canonical" href="https://planejadorperegrino.com.br/">
 <meta name="google-site-verification" content="E8ZB5xahMwpCwzBCPaH32kVaqzpJxeWbCzVddjFYoGw">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Planejador Peregrino">
-<meta property="og:title" content="Planejador Peregrino · Planejamento financeiro pessoal gratuito">
+<meta property="og:title" content="Planejador Peregrino · Organização e planejamento financeiro">
 <meta property="og:description" content="Orçamento, gastos, dívidas, reserva de emergência, investimentos e metas em um só lugar. Grátis, no celular e no computador.">
 <meta property="og:url" content="https://planejadorperegrino.com.br/">
 <meta property="og:image" content="https://planejadorperegrino.com.br/icons/og-image.png">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Planejador Peregrino: sua jornada financeira, passo a passo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Planejador Peregrino · Planejamento financeiro pessoal gratuito">
+<meta name="twitter:title" content="Planejador Peregrino · Organização e planejamento financeiro">
 <meta name="twitter:description" content="Orçamento, gastos, dívidas, reserva de emergência, investimentos e metas em um só lugar. Grátis.">
 <meta name="twitter:image" content="https://planejadorperegrino.com.br/icons/og-image.png">
 <script type="application/ld+json">
@@ -35,7 +35,8 @@
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12453f">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/icons/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1388,7 +1389,7 @@ function route(){
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
   const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
-  document.title=t?`${T(t)} · Planejador Peregrino`:T('Planejador Peregrino · Planejamento financeiro pessoal gratuito');
+  document.title=t?`${T(t)} · Planejador Peregrino`:T('Planejador Peregrino · Organização e planejamento financeiro');
   gcTela(pg,t);
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
