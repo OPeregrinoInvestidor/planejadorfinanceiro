@@ -54,7 +54,7 @@ set search_path = ''
 as $$
 begin
   if (select auth.uid()) is null then raise exception 'sem login'; end if;
-  if p_endpoint !~ '^https://' or length(p_endpoint) > 1000 or length(p_p256dh) > 200 or length(p_auth) > 100 then raise exception 'aparelho inválido'; end if;
+  if p_endpoint !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)/' or length(p_endpoint) > 1000 or length(p_p256dh) > 200 or length(p_auth) > 100 then raise exception 'aparelho inválido'; end if;
   insert into public.avisos_aparelhos (endpoint, user_id, p256dh, auth) values (p_endpoint, (select auth.uid()), p_p256dh, p_auth)
   on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, criado = now();
 end;

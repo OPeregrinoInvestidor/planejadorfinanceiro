@@ -2534,10 +2534,11 @@ $('#pSenha').onclick=async()=>{if(!sb||!user)return;const b=$('#pSenha');b.disab
 
 $('#pDelNo').onclick=()=>{$('#pDel').textContent='Excluir minha conta';$('#pDel').dataset.ok='';$('#pDelNo').hidden=true;$('#pDelMsg').textContent=''};
 $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
-  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sim, excluir tudo';$('#pDelNo').hidden=false;$('#pDelMsg').textContent='Tem certeza? Sua conta e todos os seus dados serão apagados.';return}
+  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sim, excluir tudo';$('#pDelNo').hidden=false;$('#pDelMsg').textContent=(assinante()?'Tem certeza? Sua assinatura do Peregrino+ será cancelada e sua conta e todos os seus dados serão apagados.':'Tem certeza? Sua conta e todos os seus dados serão apagados.');return}
   b.disabled=true;$('#pDelMsg').textContent='Excluindo...';
-  const r=await sb.rpc('excluir_conta');
-  if(r.error){b.disabled=false;$('#pDelMsg').textContent='Não foi possível excluir agora. Tente de novo mais tarde.';return}
+  /* A exclusão passa pela função "assinatura": ela cancela o Peregrino+ no Mercado Pago antes de apagar a conta. */
+  let j=null;try{j=await chamarAssinatura({acao:'excluir'})}catch(e){b.disabled=false;$('#pDelMsg').textContent='Não foi possível excluir agora. Tente de novo mais tarde.';return}
+  if(j&&j.devolvido)try{alert(tl`Conta excluída e assinatura cancelada. Como foi em até 7 dias da primeira assinatura, devolvemos ${precoFmt(j.devolvido.valor)} no seu cartão.`)}catch(e){}
   try{const s=await ntSub();if(s)await s.unsubscribe()}catch(e){}
   try{localStorage.removeItem(LKcur);localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   clearTimeout(pushT);ready=false;await sb.auth.signOut({scope:'local'});location.reload()};

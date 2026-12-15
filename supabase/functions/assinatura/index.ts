@@ -1,4 +1,4 @@
-// Planejador Peregrino: o site chama esta função para assinar, cancelar ou conferir o Peregrino+.
+// Planejador Peregrino: o site chama esta função para assinar, cancelar ou conferir o Peregrino+, e para excluir a conta.
 // Só aceita pessoas logadas (o Supabase confere o login antes).
 // ---------- Mercado Pago e tabela "assinaturas" (igual nas duas funções) ----------
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -76,6 +76,8 @@ async function sincronizar(preapprovalId: string) {
   };
   let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
   if (error) ({ error } = await db.from("assinaturas").upsert(linha));
+  // Conta já excluída (a assinatura foi cancelada na exclusão): não há linha para gravar.
+  if (error && error.code === "23503") return null;
   if (error) throw error;
   // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa (troca de plano).
   if (a.status === "authorized") {
@@ -103,7 +105,7 @@ function fimTeste(criado: string) {
   if (c > ini) ini = c;
   return new Date(ini.getTime() + TESTE_DIAS * 864e5);
 }
-// Quem cancela até estes dias depois de um pagamento recebe esse pagamento de volta, automaticamente. 0 desliga.
+// Quem cancela a primeira assinatura até estes dias depois do primeiro pagamento recebe esse pagamento de volta, automaticamente. 0 desliga.
 const DIAS_REEMBOLSO = 7;
 const SITE = Deno.env.get("SITE_URL") ?? "https://planejadorperegrino.com.br/";
 
@@ -114,6 +116,33 @@ const cors = {
 };
 const resp = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Todos os pagamentos já cobrados desta pessoa, em todas as assinaturas dela (aprovados, devolvidos ou contestados).
+async function pagamentosDaPessoa(lista: { id: string }[]) {
+  let n = 0;
+  for (const a of lista) {
+    const r = await mp(`/authorized_payments/search?preapproval_id=${encodeURIComponent(a.id)}&limit=50`).catch(() => ({ results: [] }));
+    n += (r.results ?? []).filter((x: { payment?: { id?: number; status?: string } }) =>
+      x.payment?.id && ["approved", "refunded", "charged_back"].includes(String(x.payment.status))).length;
+  }
+  return n;
+}
+
+// Cancela uma assinatura. Direito de desistência (CDC art. 49, veja termos.html): se for o PRIMEIRO pagamento da pessoa
+// e ela cancelar em até 7 dias, esse pagamento volta inteiro. Renovações e quem já assinou antes não têm devolução automática,
+// para ninguém assinar, cancelar e receber de volta várias vezes.
+async function cancelar(id: string, lista: { id: string }[]) {
+  await mp(`/preapproval/${id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
+  const ult = await ultimoPagamento(id);
+  if (!ult || ult.status !== "approved" || Date.now() - new Date(ult.data).getTime() > DIAS_REEMBOLSO * 864e5) return null;
+  if ((await pagamentosDaPessoa(lista)) !== 1) {
+    console.log(`Pagamento ${ult.id} não devolvido: não é o primeiro pagamento da pessoa.`);
+    return null;
+  }
+  await mp(`/v1/payments/${ult.id}/refunds`, { method: "POST", body: "{}", headers: { "X-Idempotency-Key": `reembolso-${ult.id}` } });
+  console.log(`Pagamento ${ult.id} devolvido porque a primeira assinatura foi cancelada em até ${DIAS_REEMBOLSO} dias.`);
+  return { valor: ult.valor, data: ult.data };
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -154,22 +183,26 @@ Deno.serve(async (req) => {
       });
       return resp({ link: a.init_point });
     }
-    // As duas ações abaixo procuram a assinatura mais recente desta pessoa no Mercado Pago.
-    const busca = await mp(`/preapproval/search?external_reference=${user.id}&sort=date_created:desc&limit=10`);
+    // As ações abaixo procuram as assinaturas desta pessoa no Mercado Pago.
+    const busca = await mp(`/preapproval/search?external_reference=${user.id}&sort=date_created:desc&limit=20`);
     const lista: { id: string; status: string }[] = busca.results ?? [];
     if (acao === "cancelar") {
       const ativa = lista.find((a) => a.status === "authorized" || a.status === "paused");
       if (!ativa) return resp({ erro: "Nenhuma assinatura ativa." }, 404);
-      await mp(`/preapproval/${ativa.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
-      // Direito de desistência (CDC art. 49, veja termos.html): cancelou até 7 dias depois de um pagamento, devolve esse pagamento inteiro.
-      let devolvido: { valor: number; data: string } | null = null;
-      const ult = await ultimoPagamento(ativa.id);
-      if (ult && ult.status === "approved" && Date.now() - new Date(ult.data).getTime() <= DIAS_REEMBOLSO * 864e5) {
-        await mp(`/v1/payments/${ult.id}/refunds`, { method: "POST", body: "{}", headers: { "X-Idempotency-Key": `reembolso-${ult.id}` } });
-        devolvido = { valor: ult.valor, data: ult.data };
-        console.log(`Pagamento ${ult.id} devolvido porque a assinatura foi cancelada em até ${DIAS_REEMBOLSO} dias.`);
-      }
+      const devolvido = await cancelar(ativa.id, lista);
       return resp({ ok: true, devolvido, assinatura: await sincronizar(ativa.id) });
+    }
+    if (acao === "excluir") {
+      // Excluir a conta: primeiro cancela no Mercado Pago tudo que ainda cobra (senão a pessoa seguiria sendo cobrada sem conta),
+      // depois apaga a conta. Os dados (planos, assinaturas, avisos) saem junto, pela ligação com a conta.
+      let devolvido: { valor: number; data: string } | null = null;
+      for (const a of lista) {
+        if (a.status === "authorized" || a.status === "paused" || a.status === "pending") devolvido = (await cancelar(a.id, lista)) ?? devolvido;
+      }
+      const { error } = await db.auth.admin.deleteUser(user.id);
+      if (error) throw error;
+      console.log(`Conta ${user.id} excluída pela própria pessoa.`);
+      return resp({ ok: true, devolvido });
     }
     if (acao === "conferir") {
       const a = lista.find((x) => x.status === "authorized") ?? lista[0];
