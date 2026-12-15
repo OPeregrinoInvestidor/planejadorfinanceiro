@@ -2,7 +2,7 @@
    - Bolha com a foto do Ramon no canto inferior esquerdo (a de "Sugestões e bugs" fica no direito).
    - Na primeira visita, depois de alguns segundos, aparece um balãozinho "Quer ajuda...?" uma única vez.
    - A bolha abre um painel que apresenta a consultoria com dois caminhos:
-     "Montar minha mensagem": um chat guiado (sem IA) pergunta nome, o que a pessoa quer resolver, a situação de hoje e o melhor horário,
+     "Novo chat": um chat guiado (sem IA) pergunta nome, o que a pessoa quer resolver, a situação de hoje e o melhor horário,
      monta a mensagem e abre o WhatsApp do Ramon com ela; ou "Ir direto para o WhatsApp", com uma mensagem curta pronta.
      O valor não é fixo: depende do tema e do tempo, e é combinado no WhatsApp. Nada é guardado nem enviado a servidor.
    - Só aparece no Brasil (html[data-pais=BR]); em inglês fica escondida.
@@ -53,6 +53,10 @@
 '.cs-mut{color:var(--mut,#566765);font-size:13px;font-weight:400}'+
 '.cs-acts{position:sticky;bottom:0;display:grid;gap:4px;background:var(--bg,#fff);margin:0 -18px -18px;padding:12px 18px 14px;box-shadow:0 -10px 18px -8px var(--bg,#fff)}'+
 '.cs-acts .cs-go{background:var(--sun,#ffb000);color:var(--sunink,#2a1d00)}'+
+'.cs-seta{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;color:var(--mut,#566765);margin:0 0 4px!important}'+
+'.cs-seta svg{width:18px;height:18px;color:var(--sun,#ffb000);animation:csDesce 1.4s ease-in-out infinite}'+
+'@keyframes csDesce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}'+
+'@media(prefers-reduced-motion:reduce){.cs-seta svg{animation:none}}'+
 '.cs-lnk{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--pine2,#1d5c54);font-weight:700;font-size:15px;text-decoration:underline}'+
 '.cs-lnk svg{width:18px;height:18px}'+
 '.cs-chat[hidden],.cs-bd[hidden]{display:none}'+
@@ -95,7 +99,8 @@
   '<p>O app te dá o caminho. Na consultoria, eu olho a sua vida financeira junto com você e a gente monta um plano feito para você.</p>'+
   '<ul><li>Organizar o orçamento e entender para onde vai o dinheiro</li><li>Montar um plano para sair das dívidas</li><li>Reserva de emergência e metas com prazo e valor</li><li>Começar a investir com segurança</li></ul>'+
   '<ol class="cs-pass"><li>Você me chama no WhatsApp</li><li>A gente combina o tema, o tempo e o valor</li><li>Montamos o seu plano juntos</li></ol>'+
-  '<div class="cs-acts"><button type="button" class="cs-go cs-ini">Montar minha mensagem</button>'+
+  '<div class="cs-acts"><p class="cs-seta">Inicie sua consultoria no chat abaixo<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></p>'+
+  '<button type="button" class="cs-go cs-ini"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>Novo chat</button>'+
   '<a class="cs-lnk cs-wa" target="_blank" rel="noopener">'+WA+'Ir direto para o WhatsApp</a></div>'+
 '</div>'+
 '<div class="cs-chat" hidden><div class="cs-log" role="log" aria-live="polite"></div><div class="cs-ent"></div></div>';
