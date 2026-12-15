@@ -16,6 +16,12 @@ O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as b
 
 Quem abre o site sem estar logado vê primeiro a apresentação (`#intro` em `index.html`): o que o Peregrino é, os módulos, como funciona, privacidade e planos. "Começar grátis" abre a tela de entrar em Criar conta, "Entrar" e "Já tenho conta" em Entrar, e o voltar do navegador (ou "Conheça o Peregrino") volta para a apresentação. Vai direto para a tela de entrar quem já entrou neste aparelho, quem acabou de sair e quem abriu o link de nova senha. No contador de visitas ela aparece como `/apresentacao`. Os textos em inglês ficam em `i18n.js`.
 
+## Consultoria financeira
+
+`consultoria.js` coloca uma bolha com a foto do Ramon no canto inferior esquerdo (a de sugestões fica no direito), na apresentação, na tela de entrar, dentro do app e nas páginas de Conteúdo. Ela abre um painel que apresenta a consultoria de planejamento financeiro, com um formulário curto (nome, WhatsApp ou e-mail, o que a pessoa quer resolver). Na primeira visita aparece uma vez um balãozinho "Quer ajuda com o seu planejamento?". A apresentação tem uma seção própria e o menu do perfil tem o item "Consultoria financeira"; qualquer elemento com `data-consultoria` abre o painel. Só aparece no Brasil, e some no celular na aba Gastos para não cobrir o chat.
+
+Os pedidos vão para a tabela `feedback` com tipo `consultoria` (rode `supabase/consultoria.sql`); antes disso entram como `ideia` com "[Consultoria]" no começo da mensagem.
+
 ## Onde ficam os dados
 
 - **Sem conta:** os dados ficam só no navegador do visitante (localStorage).
