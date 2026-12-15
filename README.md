@@ -12,6 +12,10 @@ Na aba **Gastos**, o chat entende **compras parceladas**: "geladeira 1200 em 12x
 
 O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as bibliotecas em `vendor/`.
 
+## Apresentação (antes de entrar)
+
+Quem abre o site sem estar logado vê primeiro a apresentação (`#intro` em `index.html`): o que o Peregrino é, os módulos, como funciona, privacidade e planos. "Começar grátis" abre a tela de entrar em Criar conta, "Entrar" e "Já tenho conta" em Entrar, e o voltar do navegador (ou "Conheça o Peregrino") volta para a apresentação. Vai direto para a tela de entrar quem já entrou neste aparelho, quem acabou de sair e quem abriu o link de nova senha. No contador de visitas ela aparece como `/apresentacao`. Os textos em inglês ficam em `i18n.js`.
+
 ## Onde ficam os dados
 
 - **Sem conta:** os dados ficam só no navegador do visitante (localStorage).
