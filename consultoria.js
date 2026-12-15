@@ -1,14 +1,13 @@
 /* Consultoria de planejamento financeiro com o Ramon.
    - Bolha com a foto do Ramon no canto inferior esquerdo (a de "Sugestões e bugs" fica no direito).
    - Na primeira visita, depois de alguns segundos, aparece um balãozinho "Quer ajuda...?" uma única vez.
-   - A bolha abre um painel que apresenta a consultoria e tem um formulário curto (nome, contato e o que a pessoa quer resolver).
-   - O pedido vai para a mesma tabela "feedback" do Supabase, com tipo 'consultoria' (veja supabase/consultoria.sql).
-     Enquanto esse SQL não foi rodado, o pedido vai como tipo 'ideia' com "[Consultoria]" no começo da mensagem.
+   - A bolha abre um painel que apresenta a consultoria e leva direto para o WhatsApp do Ramon, com uma mensagem pronta.
+     O valor não é fixo: depende do tema e do tempo, e é combinado no WhatsApp.
    - Só aparece no Brasil (html[data-pais=BR]); em inglês fica escondida.
    - Outros pontos da página abrem o mesmo painel com window.PIConsultoria.abrir() ou com qualquer elemento [data-consultoria]. */
 (function(){
   if(window.PIConsultoria)return;
-  var URL_='https://scninmlzjckxxxqnoexh.supabase.co/rest/v1/feedback',KEY='sb_publishable_qK40kBRCi107TTQsalO2lw_R7MLKZE1';
+  var WHATS='5511961411648',TEXTO='Olá, Ramon! Vim pelo Peregrino e quero saber mais sobre a consultoria de planejamento financeiro.';
   var base=(document.querySelector('script[src*="consultoria.js"]')||{}).src||location.href;
   var FOTO=new URL('midia/ramon.jpg',base).href;
   var L='max(16px,env(safe-area-inset-left,0px))',B='max(16px,env(safe-area-inset-bottom,0px))';
@@ -49,16 +48,10 @@
 '.cs-pass li{display:grid!important;gap:4px;background:var(--card,#f3f7f6);border-radius:12px;padding:10px;font-size:13px;line-height:1.3;counter-increment:p}'+
 '.cs-pass li::before{content:counter(p)!important;width:22px!important;height:22px!important;margin:0!important;background:var(--pine,#12453f)!important;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}'+
 '.cs-mut{color:var(--mut,#566765);font-size:13px;font-weight:400}'+
-'.cs-f{display:grid;gap:10px;margin:0;border-top:1px solid var(--line,#dbe4e2);padding-top:14px}.cs-f[hidden],.cs-ok[hidden]{display:none}'+
-'.cs-f h3{margin:0;font-size:16px;font-weight:800}'+
-'.cs-f label{display:grid;gap:4px;font-weight:600;font-size:14px}'+
-'.cs-f textarea,.cs-f input[type=text]{font:inherit;font-weight:400;color:inherit;background:var(--card,#f3f7f6);border:1px solid var(--line,#dbe4e2);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}'+
-'.cs-f textarea{min-height:76px;resize:vertical}'+
-'.cs-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}'+
-'.cs-go{background:var(--sun,#ffb000);color:var(--sunink,#2a1d00);border:0;border-radius:99px;font:inherit;font-weight:800;padding:10px 20px;min-height:46px;cursor:pointer}'+
-'.cs-go:hover{filter:brightness(1.05)}.cs-go:disabled{opacity:.6;cursor:default}'+
-'.cs-msg{font-size:14px;font-weight:600}.cs-msg:empty{display:none}.cs-msg.err{color:var(--red,#b3261e)}'+
-'.cs-ok{text-align:center;display:grid;gap:8px;padding:8px 0}.cs-ok b{font-size:19px}';
+'.cs-preco{background:color-mix(in srgb,var(--sun,#ffb000),var(--bg,#fff) 84%);border-radius:12px;padding:10px 12px;font-size:14px}'+
+'.cs-go{display:flex;align-items:center;justify-content:center;gap:10px;background:#25d366;color:#0b3d1f;border:0;border-radius:99px;font:inherit;font-weight:800;padding:10px 20px;min-height:50px;cursor:pointer;text-decoration:none}'+
+'.cs-wa{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--bg,#fff),0 -8px 24px 12px var(--bg,#fff)}'+
+'.cs-go svg{width:24px;height:24px}.cs-go:hover{filter:brightness(1.05)}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   var b=document.createElement('button');b.type='button';b.className='cs-btn';b.setAttribute('translate','no');
@@ -75,23 +68,14 @@
 '<div class="cs-bd">'+
   '<p>O app te dá o caminho. Na consultoria, eu olho a sua vida financeira junto com você e a gente monta um plano feito para você.</p>'+
   '<ul><li>Organizar o orçamento e entender para onde vai o dinheiro</li><li>Montar um plano para sair das dívidas</li><li>Reserva de emergência e metas com prazo e valor</li><li>Começar a investir com segurança</li></ul>'+
-  '<ol class="cs-pass"><li>Você me conta sua situação aqui embaixo</li><li>Eu te chamo para combinar como vai ser</li><li>A gente monta o seu plano juntos</li></ol>'+
-  '<form class="cs-f" novalidate>'+
-    '<h3>Quero conversar sobre a consultoria</h3>'+
-    '<label>Seu nome<input type="text" name="nome" maxlength="80" autocomplete="name" required></label>'+
-    '<label>WhatsApp ou e-mail<input type="text" name="contato" maxlength="200" autocomplete="email" required placeholder="(11) 99999-9999 ou voce@email.com"></label>'+
-    '<label>O que você quer resolver? <span class="cs-mut">(opcional)</span><textarea name="msg" maxlength="1500" placeholder="Ex.: tenho dívidas no cartão e quero começar a guardar dinheiro"></textarea></label>'+
-    '<label class="cs-hp" aria-hidden="true">Não preencha<input type="text" name="site" tabindex="-1" autocomplete="off"></label>'+
-    '<p class="cs-msg" role="status" aria-live="polite"></p>'+
-    '<button type="submit" class="cs-go">Quero conversar</button>'+
-    '<p class="cs-mut">Sem compromisso. Uso seu contato só para responder sobre a consultoria. Veja a <a href="#" class="cs-priv">política de privacidade</a>.</p>'+
-  '</form>'+
-  '<div class="cs-ok" hidden><b>Recebi, obrigado!</b><p>Vou te chamar em breve para a gente conversar.</p><button type="button" class="cs-go" style="justify-self:center">Fechar</button></div>'+
+  '<ol class="cs-pass"><li>Você me chama no WhatsApp</li><li>A gente combina o tema, o tempo e o valor</li><li>Montamos o seu plano juntos</li></ol>'+
+  '<p class="cs-preco"><b>Quanto custa?</b> O valor depende do tema e do tempo de cada encontro. A gente conversa e combina tudo pelo WhatsApp, sem compromisso.</p>'+
+  '<a class="cs-go cs-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Falar no WhatsApp</a>'+
 '</div>';
 
   function q(s){return p.querySelector(s)}
-  var f=q('.cs-f'),nm=f.nome,ct=f.contato,ta=f.msg,msg=q('.cs-msg'),go=q('.cs-go'),ok=q('.cs-ok');
-  q('.cs-priv').href=new URL('privacidade.html',base).href;
+  var wa=q('.cs-wa');wa.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(TEXTO);
+  wa.addEventListener('click',function(){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'/consultoria/whatsapp',title:'Consultoria: WhatsApp',event:true})}catch(_){}});
 
   var DK='pi-cs-dica';
   function visto(){try{localStorage.setItem(DK,'1')}catch(_){}}
@@ -100,8 +84,7 @@
   function abrir(){
     esconderDica();
     var fb=document.getElementById('fbP');if(fb&&!fb.hidden){var x=fb.querySelector('.fb-x');x&&x.click()}
-    p.hidden=false;b.setAttribute('aria-expanded','true');f.hidden=false;ok.hidden=true;msg.textContent='';msg.className='cs-msg';
-    if(!ct.value){var w=document.getElementById('whoEmail');var em=w&&!document.getElementById('who').hidden&&w.textContent.trim();if(em&&em.indexOf('@')>0)ct.value=em}
+    p.hidden=false;b.setAttribute('aria-expanded','true');
     try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'/consultoria/aberta',title:'Consultoria aberta',event:true})}catch(_){}
     setTimeout(function(){q('.cs-x').focus()},30);
   }
@@ -109,41 +92,13 @@
   b.onclick=function(){p.hidden?abrir():fechar(false)};
   d.onclick=function(e){if(e.target.closest('button'))esconderDica();else abrir()};
   q('.cs-x').onclick=function(){fechar(true)};
-  ok.querySelector('button').onclick=function(){fechar(true)};
   document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-consultoria]');if(t){e.preventDefault();abrir()}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)fechar(true)});
-  document.addEventListener('pointerdown',function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-consultoria]'))&&!nm.value.trim()&&!ta.value.trim())fechar(false)});
+  document.addEventListener('pointerdown',function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-consultoria]')))fechar(false)});
 
   /* Some enquanto a pessoa digita em outro campo (teclado aberto no celular), igual à bolha de sugestões. */
   document.addEventListener('focusin',function(e){var t=e.target;if(!p.contains(t)&&t.matches&&t.matches('input,textarea,select,[contenteditable]')){b.classList.add('cs-hide');d.classList.add('cs-hide')}});
   document.addEventListener('focusout',function(){setTimeout(function(){var t=document.activeElement;if(!t||p.contains(t)||!t.matches('input,textarea,select,[contenteditable]')){b.classList.remove('cs-hide');d.classList.remove('cs-hide')}},50)});
-
-  function enviar(corpo){
-    return fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(corpo)})
-      .then(function(r){
-        if(r.ok)return;
-        /* Ainda sem o supabase/consultoria.sql: o banco só aceita sugestao/ideia/bug. */
-        if(r.status===400&&corpo.tipo==='consultoria'){var c2={};for(var k in corpo)c2[k]=corpo[k];c2.tipo='ideia';c2.mensagem=('[Consultoria] '+corpo.mensagem).slice(0,2000);return enviar(c2)}
-        throw r;
-      });
-  }
-  f.onsubmit=function(e){
-    e.preventDefault();msg.className='cs-msg';
-    if(f.site.value){fechar(false);return}
-    var n=nm.value.trim(),c=ct.value.trim(),tx=ta.value.trim();
-    if(n.length<2){msg.className='cs-msg err';msg.textContent='Escreva seu nome.';nm.focus();return}
-    if(c.length<6){msg.className='cs-msg err';msg.textContent='Deixe um WhatsApp ou e-mail para eu te responder.';ct.focus();return}
-    var agora=Date.now(),h=[];try{h=JSON.parse(localStorage.getItem('pi-cs')||'[]').filter(function(t){return agora-t<864e5})}catch(_){}
-    if(h.length>=3){msg.className='cs-msg err';msg.textContent='Já recebi seu pedido hoje. Vou te chamar em breve.';return}
-    var corpo={tipo:'consultoria',mensagem:('Nome: '+n+(tx?'\n\n'+tx:'')).slice(0,2000),contato:c.slice(0,200),pagina:(location.pathname+location.hash).slice(0,300),aparelho:(navigator.userAgent||'').slice(0,400)};
-    go.disabled=true;msg.textContent='Enviando…';
-    enviar(corpo)
-      .then(function(){h.push(agora);try{localStorage.setItem('pi-cs',JSON.stringify(h))}catch(_){}
-        try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'/consultoria/pedido',title:'Pedido de consultoria',event:true})}catch(_){}
-        ta.value='';msg.textContent='';f.hidden=true;ok.hidden=false;ok.querySelector('button').focus()})
-      .catch(function(){msg.className='cs-msg err';msg.textContent=navigator.onLine===false?'Sem internet agora. Tente de novo quando conectar.':'Não foi possível enviar. Tente de novo em instantes.'})
-      .then(function(){go.disabled=false});
-  };
 
   /* Balãozinho: uma vez só, 8 segundos depois de abrir, e não enquanto um tour, vídeo ou outro painel estiver aberto. */
   function talvezDica(){

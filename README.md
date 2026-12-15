@@ -18,9 +18,8 @@ Quem abre o site sem estar logado vê primeiro a apresentação (`#intro` em `in
 
 ## Consultoria financeira
 
-`consultoria.js` coloca uma bolha com a foto do Ramon no canto inferior esquerdo (a de sugestões fica no direito), na apresentação, na tela de entrar, dentro do app e nas páginas de Conteúdo. Ela abre um painel que apresenta a consultoria de planejamento financeiro, com um formulário curto (nome, WhatsApp ou e-mail, o que a pessoa quer resolver). Na primeira visita aparece uma vez um balãozinho "Quer ajuda com o seu planejamento?". A apresentação tem uma seção própria e o menu do perfil tem o item "Consultoria financeira"; qualquer elemento com `data-consultoria` abre o painel. Só aparece no Brasil, e some no celular na aba Gastos para não cobrir o chat.
+`consultoria.js` coloca uma bolha com a foto do Ramon no canto inferior esquerdo (a de sugestões fica no direito), na apresentação, na tela de entrar, dentro do app e nas páginas de Conteúdo. Ela abre um painel que apresenta a consultoria de planejamento financeiro e leva para o WhatsApp do Ramon com uma mensagem pronta (número e texto em `WHATS` e `TEXTO`, no começo do arquivo). O valor não é fixo: depende do tema e do tempo, e é combinado no WhatsApp. Na primeira visita aparece uma vez um balãozinho "Quer ajuda com o seu planejamento?". A apresentação tem uma seção própria e o menu do perfil tem o item "Consultoria financeira"; qualquer elemento com `data-consultoria` abre o painel. Só aparece no Brasil, e some no celular na aba Gastos para não cobrir o chat.
 
-Os pedidos vão para a tabela `feedback` com tipo `consultoria` (rode `supabase/consultoria.sql`); antes disso entram como `ideia` com "[Consultoria]" no começo da mensagem.
 
 ## Onde ficam os dados
 
