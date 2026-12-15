@@ -79,6 +79,8 @@ async function sincronizar(preapprovalId: string) {
   };
   let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
   if (error) ({ error } = await db.from("assinaturas").upsert(linha));
+  // Conta já excluída (a assinatura foi cancelada na exclusão): não há linha para gravar.
+  if (error && error.code === "23503") return null;
   if (error) throw error;
   // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa (troca de plano).
   if (a.status === "authorized") {
