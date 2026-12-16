@@ -36,20 +36,19 @@ No mesmo planejamento da conta (tabela `planos`, coluna `dados`), em `S.emp = {i
 
 ## Preço e teste grátis
 
-- `PRECO` em `empresas.js`: hoje R$ 29,90 por mês ou R$ 249 por ano (sugestão, a confirmar).
+- `PRECO` em `empresas.js`: R$ 29,90 por mês ou R$ 249 por ano (escolhido pelo Ramon em 16/12/2026).
 - `TESTE`: 30 dias grátis a partir do cadastro da primeira empresa, sem cartão.
 - Com a cobrança desligada (`COBRANCA_ATIVA=false`), tudo fica liberado.
-- **O pagamento ainda não está ligado.** Quando o teste acaba, a pessoa vê a tela de assinatura e o botão "Quero assinar o Peregrino Empresas", que grava o pedido na tabela `feedback` com a mensagem começando por `[Peregrino Empresas]` e o e-mail da conta. Os dados continuam guardados.
-- Para ver a tela de fim de teste: abra com `?empresas=fim`. Para simular um assinante: `?empresas=pago`. `?empresas=off` volta ao normal.
+- **Pagamento:** Mercado Pago, assinatura mensal ou anual no cartão, igual ao Peregrino+. Quem assina durante o teste só paga quando o teste acaba. A assinatura aparece para a pessoa como "Peregrino Empresas mensal" ou "Peregrino Empresas anual". Assinar, ver o plano e cancelar ficam na aba **Empresa** (e na tela de fim do teste). Cancelamento com os mesmos 7 dias de devolução do Peregrino+.
+- No Mercado Pago, a assinatura do Empresas tem `external_reference` igual a `emp:<id da pessoa>` e fica na tabela `assinaturas_empresas`. Assim a do Peregrino+ e a do Empresas convivem: uma nunca cancela a outra. Excluir a conta cancela as duas.
+- Para ver a tela de fim de teste: abra com `?empresas=fim`. Para simular um assinante: `?empresas=pago`. `?empresas=off` volta ao normal. Na simulação o botão de assinar não abre o pagamento.
 
-### Próximo passo: ligar o pagamento
+### Para ligar (uma vez)
 
-Precisa ser feito antes de os primeiros testes acabarem (30 dias depois da publicação):
+1. No Supabase, em **SQL Editor**, rode `supabase/assinaturas-empresas.sql`.
+2. Publique de novo as duas funções, colando o código novo: `supabase/functions/assinatura/index.ts` em `assinatura` e `supabase/functions/pagamento-webhook/index.ts` em `pagamento-webhook` (como em `COBRANCA.md`, passo 4; o "Verify JWT" do webhook continua desligado).
+3. Nada muda no Mercado Pago: a mesma aplicação, o mesmo webhook e os mesmos segredos servem para os dois produtos.
 
-1. Criar a tabela `assinaturas_empresas` (igual à `assinaturas`, com uma linha por pessoa).
-2. Na função `assinatura`, aceitar `produto: 'empresas'`, com o preço do Peregrino Empresas e `external_reference` com prefixo (por exemplo `emp:<id da pessoa>`), para não cancelar a assinatura do Peregrino+ quando a do Empresas ficar ativa.
-3. No `pagamento-webhook`, gravar em `assinaturas_empresas` quando o prefixo for `emp:`.
-4. Em `empresas.js`, trocar `assinante()` para ler a tabela nova e o botão "Quero assinar" para abrir o Mercado Pago.
-5. Na exclusão de conta, cancelar também a assinatura do Empresas.
+Se mudar o preço, mude em `PRECO` (`empresas.js`) e em `PRECOS_EMPRESAS` (`supabase/functions/assinatura/index.ts`).
 
-Hoje o começo do teste fica nos dados da própria conta (`S.emp.inicio`). Com o pagamento ligado, vale guardar esse começo no servidor também.
+O começo do teste fica nos dados da própria conta (`S.emp.inicio`). A função `assinatura` lê essa data para marcar a primeira cobrança, sem passar de 30 dias a partir do dia em que a pessoa assina.

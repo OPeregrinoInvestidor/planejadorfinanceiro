@@ -2964,7 +2964,7 @@ $('#ntDesligar').onclick=async()=>{const b=$('#ntDesligar');b.disabled=true;ntMs
 /* Ponte para importar.js (importar extrato do banco). */
 window.PI={get S(){return S},usd2,fxNow,CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin,
   /* usados por empresas.js */
-  get user(){return user},brl,pct,num,fmtD,fmtDM,mLbl,shiftM,today,thisMonth,barChart,lineChart,donut,kcard,ringSVG,chVazio,aviso,fmtAll,cobrando,route,SUPA_URL,SUPA_KEY,gcEvento};
+  get user(){return user},get sb(){return sb},get cobra(){return COBRA},chamarAssinatura,brl,pct,num,fmtD,fmtDM,mLbl,shiftM,today,thisMonth,barChart,lineChart,donut,kcard,ringSVG,chVazio,aviso,fmtAll,cobrando,route,SUPA_URL,SUPA_KEY,gcEvento};
 /* ---------- "Conhecer o app": passo a passo em bolhas (abre sozinho no primeiro acesso; dá para rever pelo "?" do Início e pelo menu do perfil) ----------
    Cada passo: t título, p texto (ou função), pg página que abre, el o que fica em destaque, se condição para aparecer, on ação ao entrar no passo. */
 const aba=h=>()=>$(`.top nav a[href="#${h}"]`);

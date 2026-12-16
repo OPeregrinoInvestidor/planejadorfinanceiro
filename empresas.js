@@ -6,8 +6,8 @@
      (#empresas/painel, /lancamentos, /caixa, /resultado, /orcamento, /impostos, /empresa). "Peregrino PF" volta para o pessoal.
    - Cadastro: a pessoa digita só o CNPJ; os dados vêm da Receita Federal pela BrasilAPI (ou pela CNPJ.ws, se a primeira falhar).
      Precisa estar logada: o cadastro fica no e-mail dela.
-   - Preço e teste grátis: PRECO e TESTE abaixo. O pagamento ainda não está ligado: quando o teste acaba, a pessoa vê o preço
-     e deixa o pedido de assinatura (tabela feedback, mensagem começando por [Peregrino Empresas]). Veja EMPRESAS.md. */
+   - Preço e teste grátis: PRECO e TESTE abaixo (e na função assinatura do Supabase). A assinatura é pelo Mercado Pago, como a do
+     Peregrino+, mas com external_reference "emp:<id>" e a tabela assinaturas_empresas. Veja EMPRESAS.md. */
 (()=>{'use strict';
 const PI=window.PI;if(!PI)return;
 const LOC=window.PI_LOC||{pais:'BR'};if(LOC.pais!=='BR')return;
@@ -104,7 +104,36 @@ function impostoMes(e,m){const r=e.regime;if(r==='mei')return{v:dasMEI(e),t:'DAS
 /* ---------- plano: teste grátis e acesso ---------- */
 let SIM=null;try{const q=new URLSearchParams(location.search).get('empresas');if(q==='off')localStorage.removeItem('pi-emp-sim');else if(q==='fim'||q==='pago')localStorage.setItem('pi-emp-sim',q);SIM=localStorage.getItem('pi-emp-sim')}catch(e){}
 function diasTeste(){if(SIM==='fim')return 0;const e=ST();if(!e.inicio)return TESTE;return Math.max(0,Math.ceil((new Date(e.inicio).getTime()+TESTE*864e5-Date.now())/864e5))}
-const assinante=()=>SIM==='pago'; /* quando o pagamento for ligado: ler a assinatura do Peregrino Empresas aqui */
+/* Assinatura do Peregrino Empresas: tabela assinaturas_empresas (supabase/assinaturas-empresas.sql), escrita só pelo servidor.
+   Vale até o fim do período pago, mesmo depois de cancelar. */
+let ASSE={uid:null};const VOLTOU=/[?&]assinatura=ok/.test(location.search);let perAss='ano';
+const assinante=()=>SIM==='pago'||(!!PI.user&&ASSE.uid===PI.user.id&&ASSE.plano==='empresas');
+async function carregaAss(forca){const u=PI.user,sb=PI.sb;if(!u||!sb||(!forca&&ASSE.uid===u.id))return;ASSE={uid:u.id,carregando:1};
+  try{if(VOLTOU&&!carregaAss.conf){carregaAss.conf=1;await PI.chamarAssinatura({acao:'conferir',produto:'empresas'}).catch(()=>{});
+      try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(x){}}
+    const{data,error}=await sb.from('assinaturas_empresas').select('plano,status,periodo,valido_ate,valor,ultimo_pagamento,proxima_cobranca').eq('user_id',u.id).maybeSingle();if(error)throw error;
+    const ok=data&&data.plano==='empresas'&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
+    ASSE={uid:u.id,plano:ok?'empresas':'gratis',status:data&&data.status,periodo:data&&data.periodo,valido:data&&data.valido_ate,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca}}
+  catch(x){ASSE={uid:u.id,plano:'gratis'}}
+  if(location.hash.startsWith('#empresas'))render()}
+const dataLonga=v=>v?new Date(v).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'';
+const fimTesteData=()=>{const e=ST();return new Date((e.inicio?new Date(e.inicio).getTime():Date.now())+TESTE*864e5)};
+function assinarHTML(escuro){const u=PI.user,dt=diasTeste(),pago=ASSE.status==='cancelled'&&ASSE.valido&&new Date(ASSE.valido)>new Date();
+  return `<div class="pj-ass${escuro?' esc':''}"><div class="seg" role="group" aria-label="Período">${[['mes','Mensal'],['ano','Anual']].map(([k,n])=>`<button type="button" data-pj="per-ass" data-p="${k}" class="${perAss===k?'on':''}">${n}</button>`).join('')}</div>
+    <div class="v">${perAss==='ano'?`${esc(brl(PRECO.ano))}<small> por ano · dá ${esc(brl2(Math.floor(PRECO.ano/12*100)/100))} por mês, ${Math.round((1-PRECO.ano/(PRECO.mes*12))*100)}% de economia</small>`:`${esc(brl2(PRECO.mes))}<small> por mês · cancele quando quiser</small>`}</div>
+    <label>Seu e-mail para o pagamento<input type="email" id="pjMpEmail" autocomplete="email" value="${esc(u&&u.email||'')}"><small style="font-weight:400">Pague com cartão de crédito numa tela segura do Mercado Pago. Se você tem conta lá, use o mesmo e-mail.</small></label>
+    ${dt>0||pago?`<p class="nt">Assine agora e só pague a partir de ${esc(dataLonga(pago?new Date(new Date(ASSE.valido).getTime()-3*864e5):fimTesteData()))}${pago?', quando acaba o período que você já pagou':', quando acaba o seu teste grátis'}. Se cancelar antes, nada é cobrado.</p>`:''}
+    <button type="button" class="pj-go" data-pj="assinar" style="justify-self:start">${ASSE.status==='cancelled'||ASSE.status==='refunded'?'Assinar de novo':'Assinar o Peregrino Empresas'}</button>
+    <p class="nt" id="pjAssMsg" role="status"></p>
+    <small class="nt">Ao assinar, você concorda com os <a href="termos.html">termos de uso</a> (renovação, cancelamento e os 7 dias para desistir com o dinheiro de volta).</small></div>`}
+function planoHTML(){const ativo=ASSE.plano==='empresas'&&ASSE.status==='authorized';
+  if(SIM==='pago')return '<p style="margin:0">Simulação: Peregrino Empresas ativo.</p>';
+  if(assinante())return `<div class="pj-dados" style="background:var(--bg)"><div><span>Plano</span><b>Peregrino Empresas ${ASSE.periodo==='ano'?'Anual':'Mensal'}</b></div><div><span>Situação</span><b>${ativo?'Ativo':'Cancelado'}</b></div>
+    ${ASSE.valor?`<div><span>Valor</span><b>${esc(brl2(ASSE.valor))} ${ASSE.periodo==='ano'?'por ano':'por mês'}</b></div>`:''}${ativo&&ASSE.proxima?`<div><span>${ASSE.ultimo?'Próxima cobrança':'Primeira cobrança'}</span><b>${esc(dataLonga(ASSE.proxima))}</b></div>`:''}
+    ${!ativo&&ASSE.valido?`<div><span>Acesso até</span><b>${esc(dataLonga(ASSE.valido))}</b></div>`:''}</div>
+    ${ativo?`<div style="margin-top:10px"><button type="button" class="dng" data-pj="cancelar-ass">Cancelar assinatura</button></div>`:''}<p class="note" id="pjCancMsg" role="status"></p>`;
+  if(!PI.cobrando())return '<p style="margin:0">Liberado para todos por enquanto.</p>';
+  return `<p style="margin:0 0 10px">${diasTeste()>0?`Teste grátis: ${diasTeste()===1?'último dia':`faltam ${diasTeste()} dias`}.`:'O teste grátis acabou.'}${ASSE.status==='refunded'?' A última assinatura foi cancelada e o pagamento devolvido.':''}</p>${assinarHTML()}`}
 const acesso=()=>!PI.cobrando()||assinante()||diasTeste()>0;
 const precoTxt=()=>`${brl2(PRECO.mes)} por mês ou ${brl(PRECO.ano)} por ano`;
 
@@ -238,6 +267,9 @@ button.pj-r{background:var(--up);border-color:var(--up);color:#fff}button.pj-d{b
 .pj-emps{display:grid;gap:8px}
 .pj-emp{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .pj-emp.on{border-color:var(--pine2);box-shadow:inset 0 0 0 1px var(--pine2)}.pj-emp div{flex:1;display:grid;min-width:0}.pj-emp small{color:var(--mut)}
+.pj-ass{display:grid;gap:10px}.pj-ass .seg{justify-self:start}.pj-ass .v{font-size:28px;font-weight:800;line-height:1.1}.pj-ass .v small{font-size:14px;font-weight:600;color:var(--mut)}
+.pj-ass .nt{font-size:14px;color:var(--mut);margin:0}.pj-ass.esc .v{color:#fff}.pj-ass.esc .v small,.pj-ass.esc .nt,.pj-ass.esc label{color:var(--on2)}.pj-ass.esc .nt a{color:#fff}
+.pj-ass.esc .seg{background:transparent;border-color:color-mix(in srgb,var(--on) 30%,transparent)}.pj-ass.esc .seg button{color:var(--on2)}.pj-ass.esc .seg button.on{background:var(--sun);color:var(--sunink)}
 .pj-blq{max-width:640px;margin:clamp(20px,4vw,48px) auto;text-align:center;display:grid;gap:14px;justify-items:center}
 .pj-blq .pj-preco{text-align:left;width:100%}
 .pj-rapido{display:grid;gap:8px}.pj-rapido .rw{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:10px;align-items:center}
@@ -370,7 +402,7 @@ function cabEmpresa(e,tab){const S=ST(),dt=diasTeste(),mostraTeste=PI.cobrando()
     <p>CNPJ ${esc(fmtCNPJ(e.cnpj))} · ${esc(REGIMES[e.regime]||'')}${e.mun?' · '+esc(e.mun)+(e.uf?'/'+esc(e.uf):''):''}</p></div>
     <div class="pj-acts">${S.lista.length>1?`<select id="pjTroca" aria-label="Trocar de empresa" style="width:auto">${S.lista.map(x=>`<option value="${esc(x.id)}"${x.id===e.id?' selected':''} translate="no">${esc(nomeEmp(x))}</option>`).join('')}</select>`:''}
     <button type="button" class="pj-r" data-pj="novo" data-t="r">${ic('mais')}Receita</button><button type="button" class="pj-d" data-pj="novo" data-t="d">${ic('mais')}Despesa</button></div></div>
-  ${mostraTeste?`<div class="pj-teste">${ic('cal')}<span>Teste grátis do Peregrino Empresas: ${dt===1?'último dia':`faltam ${dt} dias`}. Depois, ${esc(precoTxt())}.</span></div>`:''}`}
+  ${mostraTeste?`<div class="pj-teste">${ic('cal')}<span>Teste grátis do Peregrino Empresas: ${dt===1?'último dia':`faltam ${dt} dias`}. Depois, ${esc(precoTxt())}. <a href="#empresas/empresa">Assinar</a></span></div>`:''}`}
 const mesNav=()=>`<div class="pj-mes" role="group" aria-label="Mês"><button type="button" data-pj="mes" data-n="-1" aria-label="Mês anterior">‹</button><b>${esc(monthName(ref))}</b><button type="button" data-pj="mes" data-n="1" aria-label="Próximo mês">›</button></div>`;
 function linha(l){const at=atrasado(l),g=grp(l);
   return `<div class="pj-l${l.pago?'':' pend'}${at?' atr':''}" data-id="${esc(l.id)}" role="button" tabindex="0" aria-label="Editar ${esc(l.d||l.c)}">
@@ -583,14 +615,13 @@ function empresaAba(e){const S=ST();
         <button type="button" class="pri" data-pj="salva-saldo" style="margin-top:10px">Salvar saldo</button></div>
       <div class="box"><h3>Suas empresas</h3><div class="pj-emps">${S.lista.map(x=>`<div class="pj-emp${x.id===e.id?' on':''}"><div><b translate="no">${esc(nomeEmp(x))}</b><small>${esc(fmtCNPJ(x.cnpj))} · ${esc(REGIMES[x.regime]||'')}</small></div>${x.id===e.id?'<small>Aberta</small>':`<button type="button" data-pj="abrir" data-id="${esc(x.id)}">Abrir</button>`}</div>`).join('')}</div>
         <a href="#empresas/nova" style="display:inline-block;margin-top:12px;font-weight:700">+ Cadastrar outra empresa</a></div>
-      <div class="box"><h3>Plano</h3><p style="margin:0">${assinante()?'Peregrino Empresas ativo.':PI.cobrando()?(diasTeste()>0?`Teste grátis: ${diasTeste()===1?'último dia':`faltam ${diasTeste()} dias`}. Depois, ${esc(precoTxt())}.`:`O teste grátis acabou. ${esc(precoTxt())}.`):'Liberado.'}</p></div>
+      <div class="box" id="pjPlano"><h3>Seu plano do Peregrino Empresas</h3>${planoHTML()}</div>
       <div class="box"><h3>Excluir empresa</h3><p class="note" style="margin:0 0 10px">Apaga esta empresa e todos os lançamentos dela. O seu planejamento pessoal não muda.</p><button type="button" class="dng" data-pj="excluir">Excluir ${esc(nomeEmp(e))}</button></div>
     </div></div>`}
 
 function bloqueio(e){return `<div class="pj-blq"><span class="pj-kick" style="color:var(--pine2)">${ic('emp')}Peregrino Empresas</span><h2>O seu teste grátis acabou</h2>
   <p style="color:var(--mut)">Os dados de <b translate="no">${esc(nomeEmp(e))}</b> continuam guardados e voltam assim que você assinar. Enquanto isso, o seu planejamento pessoal segue normal.</p>
-  <div class="pj-preco"><div class="v">${esc(brl2(PRECO.mes))}<small> por mês</small></div><span style="color:var(--on2)">ou ${esc(brl(PRECO.ano))} por ano, à parte do Peregrino+.</span>
-    <button type="button" class="pj-go" data-pj="quero" style="justify-self:start">Quero assinar o Peregrino Empresas</button><p class="note" id="pjQueroMsg" role="status" style="margin:0;color:var(--on2)"></p></div>
+  <div class="pj-preco">${assinarHTML(true)}</div>
   <a href="#inicio">Voltar para o Peregrino PF</a></div>`}
 
 /* ---------- janela de lançamento ---------- */
@@ -658,6 +689,7 @@ function render(){const root=$('#pj');if(!root)return;cabecalho();
     if(sub==='nova'||sub==='cadastro'){const c=$('#pjCadBand');if(c)setTimeout(()=>c.scrollIntoView({block:'start'}),30)}
     const i=$('#pjCnpj');if(i)i.addEventListener('input',()=>{const c=soDig(i.value).slice(0,14);let f=c;if(c.length>2)f=c.slice(0,2)+'.'+c.slice(2);if(c.length>5)f=f.slice(0,6)+'.'+c.slice(5);if(c.length>8)f=f.slice(0,10)+'/'+c.slice(8);if(c.length>12)f=f.slice(0,15)+'-'+c.slice(12);i.value=f});
     return}
+  carregaAss();
   const tab=TABS.some(t=>t[0]===sub)?sub:'painel';document.body.classList.add('pj');
   $$('.pj-nav a').forEach(a=>{if(a.dataset.pjt===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=$('.pj-nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
@@ -700,10 +732,19 @@ document.addEventListener('click',async ev=>{const root=$('#pj');const b=ev.targ
     if(!e.fantasia&&d.fantasia)e.fantasia=titulo(d.fantasia);salvar();render();const m2=$('#pjAtuMsg');if(m2)m2.textContent='Dados atualizados.'}
   else if(a==='excluir'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';return}
     PI.snapshotUndo('Empresa excluída.');const S=ST();S.lista=S.lista.filter(x=>x.id!==e.id);S.atual=S.lista[0]?S.lista[0].id:null;PI.touched();location.hash=S.lista.length?'#empresas/painel':'#empresas';render()}
-  else if(a==='quero'){const m=$('#pjQueroMsg'),u=PI.user;b.disabled=true;m.textContent='Enviando...';
-    try{const r=await fetch(PI.SUPA_URL+'/rest/v1/feedback',{method:'POST',headers:{apikey:PI.SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({tipo:'ideia',mensagem:`[Peregrino Empresas] Quero assinar. Empresa: ${nomeEmp(e)} (${fmtCNPJ(e.cnpj)}).`.slice(0,1000),contato:(u&&u.email||'').slice(0,200),pagina:'#empresas · BR',aparelho:navigator.userAgent.slice(0,400)})});
-      if(!r.ok)throw 0;m.textContent='Pedido recebido! Avisamos no seu e-mail assim que a assinatura abrir.'}catch(x){m.textContent='Não deu para enviar agora. Tente de novo em instantes.';b.disabled=false}}
+  else if(a==='per-ass'){perAss=b.dataset.p;const box=b.closest('.pj-ass'),esc_=box.classList.contains('esc'),em=$('#pjMpEmail').value;box.outerHTML=assinarHTML(esc_);$('#pjMpEmail').value=em}
+  else if(a==='assinar'){const m=$('#pjAssMsg'),em=$('#pjMpEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='Digite um e-mail válido.';$('#pjMpEmail').focus();return}
+    if(SIM){m.textContent='Simulação: o pagamento não é aberto.';return}
+    b.disabled=true;m.textContent='Abrindo o Mercado Pago...';
+    try{const j=await PI.chamarAssinatura({acao:'assinar',produto:'empresas',periodo:perAss,email:em});if(!j.link)throw 0;try{PI.gcEvento('empresas/assinatura-iniciada-'+perAss)}catch(x){}location.href=j.link}
+    catch(x){b.disabled=false;if(x&&x.message==='Você já assina este plano.'){m.textContent='Você já assina este plano. Atualizando...';await PI.chamarAssinatura({acao:'conferir',produto:'empresas'}).catch(()=>{});carregaAss(true);return}
+      m.textContent='Não deu para abrir o pagamento agora. Tente de novo em instantes.'}}
+  else if(a==='cancelar-ass'){const m=$('#pjCancMsg');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';return}
+    b.disabled=true;m.textContent='Cancelando...';
+    try{const j=await PI.chamarAssinatura({acao:'cancelar',produto:'empresas'});await carregaAss(true);const m2=$('#pjCancMsg');
+      if(m2)m2.textContent=j&&j.devolvido?`Assinatura cancelada. Como foi em até 7 dias, devolvemos ${brl2(j.devolvido.valor)}. Não haverá novas cobranças.`:'Assinatura cancelada. Não haverá novas cobranças.'}
+    catch(x){b.disabled=false;m.textContent='Não deu para cancelar agora. Tente de novo em instantes.'}}
 });
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const row=ev.target.closest&&ev.target.closest('#pj .pj-l');if(row&&ev.target===row){ev.preventDefault();const e=EMP(),l=e&&LS(e).find(x=>x.id===row.dataset.id);if(l)abreDlg(l.t,l)}});
 document.addEventListener('submit',ev=>{if(ev.target.id==='pjCadF'){ev.preventDefault();buscar()}});
