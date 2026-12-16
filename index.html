@@ -1443,6 +1443,31 @@ function gcTela(pg,t){if(!gcAuth)return;const lk=document.body.classList.contain
   gc({path:p,title:ap?'Apresentação':lk?'Entrar':(user?'Conta · ':'Visitante · ')+(t||'Início')})}
 function gcLiberado(){if(gcAuth)return;gcAuth=true;const h=location.hash.slice(1);gcTela(PAGES.includes(h)?h:'inicio')}
 
+/* ---------- origem da visita (de qual anúncio ou site a pessoa veio) ----------
+   Lê utm_source, utm_campaign e utm_content do link do anúncio e guarda a PRIMEIRA origem neste aparelho (pi-origem).
+   Ao criar a conta, a origem vai junto no cadastro (user_metadata.origem), para o relatório de cadastros por anúncio.
+   Sem utm, guarda só o site de onde veio (ex.: instagram.com). Depois tira os utm_ do endereço, para não serem copiados adiante. */
+const ORIGEM=(()=>{try{
+  const q=new URLSearchParams(location.search),lim=v=>String(v||'').trim().toLowerCase().replace(/[^\w.\-]+/g,'-').slice(0,60),o={};
+  for(const k of ['source','medium','campaign','content','term'])if(q.get('utm_'+k))o[k]=lim(q.get('utm_'+k));
+  if(q.get('fbclid'))o.fb=1;
+  let s=null;try{s=JSON.parse(localStorage.getItem('pi-origem')||'null')}catch(e){}
+  const dia=new Date().toISOString().slice(0,10);
+  if(o.source||o.campaign){
+    if(!s||!s.campaign){s={...o,dia};localStorage.setItem('pi-origem',JSON.stringify(s))}
+    gcEvento('anuncio/'+(o.campaign||o.source)+(o.content?'/'+o.content:''));
+  }else if(!s&&document.referrer){
+    let h='';try{h=new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\./,'')}catch(e){}
+    if(h&&h!==location.hostname){s={source:lim(h),medium:'site',dia};localStorage.setItem('pi-origem',JSON.stringify(s))}
+  }
+  if([...q.keys()].some(k=>/^utm_|^fbclid$/.test(k))){
+    for(const k of [...q.keys()])if(/^utm_|^fbclid$/.test(k))q.delete(k);
+    const r=q.toString();history.replaceState(history.state,'',location.pathname+(r?'?'+r:'')+location.hash);
+  }
+  return s;
+}catch(e){return null}})();
+const origemRotulo=()=>ORIGEM?(ORIGEM.campaign||ORIGEM.source||'')+(ORIGEM.content?'/'+ORIGEM.content:''):'';
+
 /* ---------- roteamento ---------- */
 const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','conteudo','perfil','planos'].filter(p=>BR||p!=='conteudo');
 function route(){
@@ -2554,7 +2579,7 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)ret
   btn.disabled=true;amsg('Aguarde...');let r;
   try{
     if(am==='entrar'){r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error}
-    else if(am==='criar'){r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:back()}});if(r.error)throw r.error;gcEvento('conta-criada');
+    else if(am==='criar'){r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:back(),...(ORIGEM?{data:{origem:ORIGEM}}:{})}});if(r.error)throw r.error;gcEvento('conta-criada');if(ORIGEM&&ORIGEM.campaign)gcEvento('conta-criada/'+origemRotulo());
       if(!r.data.session){authMode('entrar');amsg(tl`Enviamos um link de confirmação para ${email}. Depois de confirmar, entre aqui.`)}}
     else if(am==='esqueci'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back()});if(r.error)throw r.error;amsg(tl`Se existir uma conta com ${email}, enviamos um link para criar uma nova senha.`)}
     else if(am==='nova'){r=await sb.auth.updateUser({password:pass});if(r.error)throw r.error;amsg('Senha alterada.');const{data}=await sb.auth.getUser();if(data.user)onLogin(data.user,true)}
