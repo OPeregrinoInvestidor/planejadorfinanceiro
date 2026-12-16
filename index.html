@@ -751,7 +751,7 @@ body.locked .lat{display:none!important}
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#conteudo" class="br-only">Conteúdo</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#empresas" class="br-only nav-emp">Empresas</a><a href="#conteudo" class="br-only">Conteúdo</a>
   </nav>
   <div class="lang-top" id="langTop"><button id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma e moeda"></button>
     <div class="menu" id="langMenu" role="menu" hidden></div></div>
@@ -797,6 +797,7 @@ body.locked .lat{display:none!important}
       <div class="in-mod" style="--c:#c792ea"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M13 14.8c1-.2 2.3-.3 3.5-.3 2.5 0 4.2 1.5 5 4.5"/></svg></i><h3>Acertos</h3><p>Dividiu a conta do churrasco ou emprestou dinheiro? Anote quem te deve e cobre pelo WhatsApp com um toque.</p></div>
       <div class="in-mod br-only" style="--c:#4dd0e1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg></i><h3>Importar extrato do banco</h3><p>Traga os gastos do extrato do Nubank, Inter, Itaú e outros bancos, sem digitar um por um.</p></div>
       <div class="in-mod br-only" style="--c:#f48fb1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></i><h3>Conteúdo do Peregrino Investidor</h3><p>Artigos e vídeos sobre orçamento, dívidas, reserva e primeiros investimentos, numa trilha passo a passo.</p></div>
+      <div class="in-mod br-only" style="--c:#ffb000"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9.5 10h1M13.5 10h1M9.5 14h1M13.5 14h1M10.5 21v-3h3v3"/></svg></i><h3>Peregrino Empresas</h3><p>Novo, à parte: o planejador do seu CNPJ, com fluxo de caixa, DRE, contas a pagar e a receber e impostos do MEI e do Simples.</p></div>
     </div>
   </div></div>
 
@@ -1190,6 +1191,9 @@ body.locked .lat{display:none!important}
   <div class="rstb"><button type="button" class="dng" data-rst="met">Restaurar do zero: Metas</button></div>
 </div></section>
 <!-- A RECEBER: contas divididas (churrasco, viagem) e valores avulsos (venda, empréstimo, parcelas que alguém te paga) -->
+<!-- PEREGRINO EMPRESAS: apresentação, cadastro pelo CNPJ e o planejador da empresa. Tudo é montado por empresas.js. -->
+<section data-page="empresas" id="pj"></section>
+
 <section data-page="receber" class="band"><div class="wrap">
   <div class="sec-head"><div><h2 id="hRec">Acertos</h2><p>O que as pessoas te devem: contas divididas, vendas e parcelas. Marque quem já pagou e guarde o histórico.</p></div>
     <div class="rc-add"><button class="pri" id="addRecDiv">+ Dividir uma conta</button><button id="addRecAv">+ Valor a receber</button></div></div>
@@ -1469,20 +1473,22 @@ const ORIGEM=(()=>{try{
 const origemRotulo=()=>ORIGEM?(ORIGEM.campaign||ORIGEM.source||'')+(ORIGEM.content?'/'+ORIGEM.content:''):'';
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','conteudo','perfil','planos'].filter(p=>BR||p!=='conteudo');
+const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','empresas','conteudo','perfil','planos'].filter(p=>BR||(p!=='conteudo'&&p!=='empresas'));
 function route(){
-  const h=location.hash.slice(1),pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
+  /* #empresas/painel, #empresas/lancamentos...: a parte depois da barra é a aba dentro do Peregrino Empresas (empresas.js). */
+  const h=location.hash.slice(1).split('/')[0],pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
   const blq=!temRecurso(pg);marcarModulos();
   document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===(blq?'bloqueado':pg)));
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
-  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
+  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',empresas:'Peregrino Empresas',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
   document.title=t?`${T(t)} · Planejador Peregrino`:T('Planejador Peregrino · Organização e planejamento financeiro');
   gcTela(pg,t);
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
   if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();if(pg==='receber')renderRecList();
+  if(pg==='empresas'&&window.PJ)PJ.render();else document.body.classList.remove('pj');
 }
 addEventListener('hashchange',route);
 
@@ -1928,7 +1934,7 @@ const meterH=(parts,base)=>`<div class="meter" style="display:flex;gap:2px">${pa
 /* Cartão de resumo: k (ícone), cor, título, valor, linhas extras. */
 const kcard=(k,col,t,v,extra,cls)=>`<div class="ic${cls?' '+cls:''}"><div class="h">${icoC(k,col)}<span>${esc(T(t))}</span></div><div class="v">${v}</div>${extra||''}</div>`;
 let chRz;window.addEventListener('resize',()=>{clearTimeout(chRz);chRz=setTimeout(()=>{const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg)renderCharts(pg.page)},150)});
-function renderCharts(pg){if(pg==='investimentos'&&typeof renderEvo==='function')renderEvo();if(pg==='orcamento')renderBudCharts(budget());if(pg==='gastos')renderLogCharts();if(pg==='reserva')renderResCharts();if(pg==='metas')renderGoalCharts(budget());if(pg==='dividas')renderDebtCharts()}
+function renderCharts(pg){if(pg==='investimentos'&&typeof renderEvo==='function')renderEvo();if(pg==='orcamento')renderBudCharts(budget());if(pg==='gastos')renderLogCharts();if(pg==='reserva')renderResCharts();if(pg==='metas')renderGoalCharts(budget());if(pg==='dividas')renderDebtCharts();if(pg==='empresas'&&window.PJ)PJ.charts()}
 /* ---------- Orçamento: cartões, receitas x gastos por mês e rosca das categorias ---------- */
 const ICOL={'Salário':'var(--c1)','Renda extra':'var(--c3)','Aluguéis':'var(--c7)','Pró-labore':'var(--c4)','Outros':'var(--cx)'};
 function renderBudCharts(b){const h=$('#bHero');if(!h)return;const mo=cm(),srcs={};for(const x of mo.inc)srcs[x.c]=(srcs[x.c]||0)+(+x.v||0);
@@ -2629,7 +2635,7 @@ async function onLogin(u,force){if(user&&user.id===u.id&&!force)return;user=u;re
   try{localStorage.setItem(LKcur,JSON.stringify(S));if(first)localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   ready=true;if(first||(cache&&(cache.upd||0)>=(S.upd||0)))push();
   history.replaceState(null,'',location.pathname+(location.hash.startsWith('#access_token')||location.hash.includes('type=')?'':location.hash));
-  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent='Seus dados ficam salvos na sua conta.';maybeTour()}
+  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent='Seus dados ficam salvos na sua conta.';maybeTour();dispatchEvent(new Event('pi-login'))}
 async function initAuth(){
   if(!SUPA_URL){gcLiberado();return}const rec=/type=recovery/.test(location.hash);
   let anon=false;try{anon=localStorage.getItem('pi-anon')==='1'}catch(e){}
@@ -2956,7 +2962,9 @@ $('#ntDesligar').onclick=async()=>{const b=$('#ntDesligar');b.disabled=true;ntMs
   try{await ntSair();ntReg=false;ntMsg('Avisos desligados neste aparelho.')}finally{b.disabled=false;renderNt();ntBanner()}};
 
 /* Ponte para importar.js (importar extrato do banco). */
-window.PI={get S(){return S},usd2,fxNow,CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
+window.PI={get S(){return S},usd2,fxNow,CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin,
+  /* usados por empresas.js */
+  get user(){return user},brl,pct,num,fmtD,fmtDM,mLbl,shiftM,today,thisMonth,barChart,lineChart,donut,kcard,ringSVG,chVazio,aviso,fmtAll,cobrando,route,SUPA_URL,SUPA_KEY,gcEvento};
 /* ---------- "Conhecer o app": passo a passo em bolhas (abre sozinho no primeiro acesso; dá para rever pelo "?" do Início e pelo menu do perfil) ----------
    Cada passo: t título, p texto (ou função), pg página que abre, el o que fica em destaque, se condição para aparecer, on ação ao entrar no passo. */
 const aba=h=>()=>$(`.top nav a[href="#${h}"]`);
@@ -3130,5 +3138,6 @@ initAuth();
 <script src="importar.js" defer></script>
 <script src="importar-b3.js" defer></script>
 <script src="lancar-lote.js" defer></script>
+<script src="empresas.js" defer></script>
 </body>
 </html>
