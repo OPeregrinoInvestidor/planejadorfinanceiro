@@ -346,6 +346,12 @@ var EN = {
 'Instalar': 'Install', 'No computador (Chrome ou Edge)': 'On a computer (Chrome or Edge)', 'Clique no ícone de instalar na barra de endereço, à direita.': 'Click the install icon on the right side of the address bar.',
 'Seus dados continuam guardados na sua conta: o que você lança no app aparece no site, e o contrário também.': 'Your data stays in your account: what you add in the app shows up on the site, and the other way around.',
 'Entendi': 'Got it',
+'Instale o Peregrino': 'Install Peregrino', 'É grátis, leve e usa a mesma conta do site.': 'It is free, light and uses the same account as the site.',
+'Abre direto pelo ícone na tela inicial, em tela cheia.': 'Opens straight from the icon on your home screen, full screen.',
+'Registrar um gasto fica a um toque de distância.': 'Logging an expense is one tap away.',
+'Recebe os avisos de contas e faturas.': 'Get reminders for bills and card statements.',
+'Para instalar no iPhone ou iPad': 'To install on iPhone or iPad', 'Para instalar': 'To install',
+'Toque nos três pontinhos ou no menu do navegador.': 'Tap the three dots or the browser menu.',
 
 /* ---------- tour e dicas ---------- */
 'Pular': 'Skip', 'Voltar': 'Back', 'Próximo': 'Next', 'Começar a usar': 'Get started', 'Boas-vindas': 'Welcome', 'Passo {0} de {1}': 'Step {0} of {1}',
