@@ -548,7 +548,7 @@ var EN = {
 /* ---------- lançar várias compras de uma vez (lancar-lote.js) ---------- */
 'Lançar várias de uma vez': 'Add many at once', 'Lançar várias compras de uma vez': 'Add many trades at once',
 'Tem muitas compras?': 'Lots of trades?', 'Lance várias de uma vez': 'Add many at once', ', colando da sua planilha.': ', pasting from your spreadsheet.',
-'Cole a sua lista ou escreva uma compra por linha: código, quantidade, preço pago e data. Pode copiar direto da sua planilha (Excel ou Google Planilhas), com ou sem a linha de títulos.': 'Paste your list or type one trade per line: ticker, quantity, price paid and date. You can copy straight from your spreadsheet (Excel or Google Sheets), with or without the header row.',
+'Cole a sua lista ou escreva uma compra por linha: código, quantidade, preço pago e data, na ordem que quiser. Pode copiar direto da sua planilha (Excel ou Google Planilhas), com ou sem a linha de títulos.': 'Paste your list or type one trade per line: ticker, quantity, price paid and date, in any order. You can copy straight from your spreadsheet (Excel or Google Sheets), with or without the header row.',
 'Exemplo:': 'Example:', 'para venda, comece com': 'for a sale, start with', 'Lista de compras e vendas': 'List of buys and sells',
 'O valor de cada linha é:': 'The amount on each line is:', 'O valor de cada linha é': 'The amount on each line is', 'Preço por ação': 'Price per share', 'Total pago': 'Total paid',
 'Escolher planilha (Excel ou CSV)': 'Choose a spreadsheet (Excel or CSV)', 'Baixar modelo de planilha': 'Download a template',
@@ -561,6 +561,7 @@ var EN = {
 'Linha {0}': 'Line {0}', 'e mais {0}...': 'and {0} more...',
 'Não achei o código da ação.': 'Couldn’t find the ticker.', 'Falta a quantidade.': 'The quantity is missing.', 'Falta o preço pago.': 'The price paid is missing.',
 'Falta a quantidade ou o preço pago (escreva os dois em números).': 'The quantity or the price paid is missing (write both as numbers).',
+'Confira: entendi {0} {1} a {2} cada. Se for o contrário, escreva "ações" depois da quantidade.': 'Check: I read {0} {1} at {2} each. If it’s the other way around, write "shares" after the quantity.',
 'Não entendi a data.': 'Couldn’t read the date.', 'A data está no futuro.': 'The date is in the future.', 'Sem data: entra com a data de hoje.': 'No date: it goes in with today’s date.',
 'Parece já lançado (mesmo ativo, data, quantidade e preço). Marque se for outra compra.': 'Looks like it’s already logged (same holding, date, quantity and price). Check it if it’s another trade.',
 'Arquivo grande demais.': 'File too large.', 'Lendo a planilha...': 'Reading the spreadsheet...',

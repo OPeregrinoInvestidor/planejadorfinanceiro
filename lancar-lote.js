@@ -142,8 +142,6 @@ function finish(r, n, vTotal, tot) {
   if (q != null && q < 0) { q = -q; r.op = r.op || 'v'; }
   if (p != null && p < 0) p = -p;
   if (tot != null && tot < 0) tot = -tot;
-  // No Brasil a quantidade é inteira: "PETR4 32,50 100" vira 100 ações a R$ 32,50.
-  if (BR && !r.us && q != null && p != null && tot == null && q % 1 && !(p % 1) && !r.hdr) [q, p] = [p, q];
   if (!(q > 0)) return { err: T('Falta a quantidade.') };
   if (p == null && tot != null) p = tot / q;
   if (!(p > 0)) return { err: r.hdr ? T('Falta o preço pago.') : T('Falta a quantidade ou o preço pago (escreva os dois em números).') };
@@ -152,28 +150,85 @@ function finish(r, n, vTotal, tot) {
   else if (r.dt > todayISO()) return { err: T('A data está no futuro.') };
   return r;
 }
+/* Texto livre, em qualquer ordem: "PETR4 100 32,50 15/03/2024", "15/03/2024 PETR4 R$ 32,50 100 ações", "32,50 PETR4 100"...
+   O código, a data e "compra/venda" são achados onde estiverem. Os números ganham papel pelas palavras ao redor:
+   "100 ações", "qtd 100", "100 x 32,50" (quantidade); "R$ 32,50", "a 32,50", "por 32,50", "pm 32,50" (valor); "total 3250" (total).
+   Sem palavras, no Brasil a quantidade é o número inteiro; se os dois forem inteiros, vale a ordem (quantidade e depois o preço). */
+const W_Q_DEPOIS = /^(acoes|acao|cotas|cota|shares|share|un|und|unid|unidades|papeis|qtd)$/;
+const W_Q_ANTES = /^(qtd|qtde|quantidade|qty|quantity|comprei|vendi)$/;
+const W_V_ANTES = /^(a|por|preco|pm|at|@|valor|cada|r\$|us\$|\$|pago|paguei|custou|price|paid|medio)$/;
 function fromFree(cells, vTotal) {
   const r = { tk: '', us: false, dt: null, op: '' }, n = [];
-  let tot = null, nextTot = false;
-  const toks = cells.flatMap(c => { const s = String(c).trim(); return /^(r\$|us\$|\$)\s/i.test(s) ? [s] : s.split(/\s+/); }).filter(Boolean);
+  const toks = cells.flatMap(c => String(c).trim().split(/\s+/)).map(x => x.replace(/[,:;]$/, '')).filter(Boolean);
+  const nz = toks.map(norm);
   for (let i = 0; i < toks.length; i++) {
-    let s = toks[i].replace(/[,:;]$/, '');
-    if (/^(r\$|us\$|\$)$/i.test(s)) continue;
-    const d = pDate(s);
+    const s = toks[i];
+    if (/^(r\$|us\$|\$|@)$/i.test(s)) continue;
+    let d = pDate(s);
+    if (!d && /^\d{1,2}\/\d{1,2}$/.test(s)) { // 15/03 sem o ano: este ano (ou o passado, se ainda não chegou)
+      const [x, y] = s.split('/').map(Number), [dd, mm] = EN ? [y, x] : [x, y], ano = new Date().getFullYear();
+      d = ymd(ano, mm, dd); if (d && d > todayISO()) d = ymd(ano - 1, mm, dd);
+      if (!d) return { err: T('Não entendi a data.') };
+    }
     if (d) { r.dt = r.dt || d; continue; }
-    if (/^(total|tot)$/i.test(norm(s))) { nextTot = true; continue; }
     if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(s)) return { err: T('Não entendi a data.') };
+    if (/^(total|tot)$/.test(nz[i])) continue;
     const op = opOf(s, BR);
     if (op && !r.op) { r.op = op; continue; }
-    if (isNum(s) && /\d/.test(s)) { const v = pNum(s); if (!isNaN(v)) { if (nextTot) { tot = v; nextTot = false; } else n.push(v); continue; } }
-    if (!r.tk) {
-      const b = tickerBR(s);
-      if (b) { r.tk = b; r.us = false; continue; }
+    if (isNum(s)) {
+      const v = pNum(s);
+      if (isNaN(v)) continue;
+      const antes = nz[i - 1] || '', depois = nz[i + 1] || '';
+      let tag = '';
+      if (/^(total|tot)$/.test(antes)) tag = 't';
+      else if (/^(r\$|us\$|\$)/i.test(s)) tag = 'v';
+      else if (W_Q_DEPOIS.test(depois) || depois === 'x' || W_Q_ANTES.test(antes)) tag = 'q';
+      else if (W_V_ANTES.test(antes) || antes === 'x') tag = 'v';
+      n.push({ v, tag });
+      continue;
+    }
+    if (!r.tk) { const b = tickerBR(s); if (b) { r.tk = b; r.us = false; continue; } }
+  }
+  if (!r.tk) for (const s of toks) { if (pDate(s) || isNum(s) || opOf(s, BR)) continue; const u = tickerUS(s); if (u) { r.tk = u; r.us = true; break; } }
+  if (!BR && r.tk) r.us = true;
+  if (!r.tk) return { err: T('Não achei o código da ação.') };
+  // dá papel aos números
+  const pega = t => { const i = n.findIndex(x => x.tag === t); return i < 0 ? null : n.splice(i, 1)[0].v; };
+  let q = pega('q'), tot = pega('t'), v = pega('v'), v2 = pega('v');
+  if (v2 != null && tot == null) { // dois valores com R$: o maior é o total
+    if (v2 > v) tot = v2; else { tot = v; v = v2; }
+  }
+  const livres = n.map(x => x.v);
+  let p0 = null;
+  let duvida = false;
+  // Três números sem palavras: o que é o produto dos outros dois é o total (ex.: 3250 32,50 100).
+  if (q == null && tot == null && v == null && livres.length >= 3) {
+    const L = livres;
+    achou: for (let k = 0; k < L.length; k++) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      if (k === i || k === j || Math.abs(L[i] * L[j] - L[k]) > Math.max(0.05, L[k] * 0.01)) continue;
+      let [a, b] = [L[i], L[j]];
+      if (BR && !r.us && a % 1 && !(b % 1)) [a, b] = [b, a];
+      q = a; p0 = b; tot = L[k];
+      livres.length = 0;
+      break achou;
     }
   }
-  if (!r.tk) for (const s of toks) { if (pDate(s) || isNum(s) || opOf(s, BR)) continue; const u = tickerUS(s.replace(/[,:;]$/, '')); if (u) { r.tk = u; r.us = true; break; } }
-  if (!BR && r.tk) r.us = true;
-  return finish(r, n, vTotal, tot);
+  if (q == null && livres.length) {
+    if (BR && !r.us && livres.length >= 2 && livres[0] % 1 && !(livres[1] % 1)) q = livres.splice(1, 1)[0]; // a quantidade é o inteiro
+    else if (BR && !r.us && v != null && livres.length === 1) q = livres.shift();
+    else { if (livres.length >= 2 && !(livres[0] % 1) && !(livres[1] % 1) && v == null && tot == null) duvida = true; q = livres.shift(); }
+  }
+  let p = p0;
+  if (v != null) { if (vTotal && tot == null) tot = v; else p = v; }
+  if (p == null && tot == null && livres.length) {
+    if (livres.length >= 2 && q && Math.abs(q * livres[0] - livres[1]) <= Math.max(0.05, livres[1] * 0.01)) { p = livres[0]; duvida = false; }
+    else if (livres.length >= 2 && q && Math.abs(q * livres[1] - livres[0]) <= Math.max(0.05, livres[0] * 0.01)) { p = livres[1]; duvida = false; }
+    else if (vTotal) tot = livres.shift(); else p = livres.shift();
+  } else if (p == null && tot != null && livres.length && !vTotal) p = livres.shift();
+  r.q = q; r.p = p;
+  const out = finish(r, [], vTotal, tot);
+  if (!out.err && duvida) out.why = (out.why ? out.why + ' ' : '') + tl`Confira: entendi ${fin(out.q)} ${un(out.tk, out.q, out.us)} a ${(out.us && BR ? usd2 : brl2)(out.p)} cada. Se for o contrário, escreva "ações" depois da quantidade.`;
+  return out;
 }
 function fromHeader(c, h, vTotal) {
   const at = k => h[k] != null ? c[h[k]] : undefined;
@@ -253,7 +308,7 @@ const dlg = document.createElement('dialog');
 dlg.id = 'ltD'; dlg.setAttribute('aria-labelledby', 'ltT');
 dlg.innerHTML = `<div class="dh"><h3 id="ltT">Lançar várias compras de uma vez</h3><button type="button" class="x" id="ltX" aria-label="Fechar">×</button></div>
 <div class="ib">
-  <p class="note" style="margin:0">Cole a sua lista ou escreva uma compra por linha: código, quantidade, preço pago e data. Pode copiar direto da sua planilha (Excel ou Google Planilhas), com ou sem a linha de títulos.</p>
+  <p class="note" style="margin:0">Cole a sua lista ou escreva uma compra por linha: código, quantidade, preço pago e data, na ordem que quiser. Pode copiar direto da sua planilha (Excel ou Google Planilhas), com ou sem a linha de títulos.</p>
   <p class="ex"><span>Exemplo:</span> <code translate="no">${esc(ex1)}</code> · <span>para venda, comece com</span> <code translate="no">${BR ? 'venda' : 'sell'}</code></p>
   <textarea id="ltTx" spellcheck="false" autocomplete="off" aria-label="Lista de compras e vendas" placeholder="${esc(EXEMPLO)}"></textarea>
   <div class="modo" role="radiogroup" aria-label="O valor de cada linha é"><span>O valor de cada linha é:</span>
