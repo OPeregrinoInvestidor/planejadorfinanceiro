@@ -1121,7 +1121,7 @@ body.locked .lat{display:none!important}
     <div class="box"><h3>Renda variável <small id="cAcT"></small></h3><div class="ctab" id="cAc"></div></div>
     <div class="box"><h3>Renda fixa <small id="cRfT"></small></h3><div class="ctab" id="cRf"></div></div>
   </div>
-  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p><div id="impB3"></div></div>
+  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p><div class="iacts"><div id="impB3"></div><div id="loteInv"></div></div></div>
   <div class="grid2 inv2">
     <div class="box nl"><h3>Novo lançamento</h3>
       <div class="chips" id="nlTipo" role="group" aria-label="Tipo de lançamento"><button data-v="acao" class="on br-only" aria-pressed="true">Ações</button><button data-v="fii" class="br-only" aria-pressed="false">FIIs</button><button data-v="etf" class="br-only" aria-pressed="false">ETFs</button><button data-v="bdr" class="br-only" aria-pressed="false">BDR</button><button data-v="tes" class="br-only" aria-pressed="false">Tesouro Direto</button><button data-v="rf" aria-pressed="false"><span class="br-only">CDB</span><span class="us-only">CDB e porquinho · renda fixa</span></button><button data-v="us" aria-pressed="false">Ações EUA · stocks, ETFs e REITs</button></div>
@@ -1134,6 +1134,7 @@ body.locked .lat{display:none!important}
           <label><span id="nPL">Preço unitário (R$)</span><input id="nP" data-m class="val" inputmode="decimal" placeholder="0,00"></label>
           <div class="cot tt"><span>Total da compra</span><b id="nTot">R$ 0,00</b></div>
           <p class="note" id="nHint" style="grid-column:1/-1;margin:0"></p>
+          <p class="note" style="grid-column:1/-1;margin:0">Tem muitas compras? <button type="button" class="lnk-lote" data-lote>Lance várias de uma vez</button>, colando da sua planilha.</p>
         </div>
         <div data-for="rf tes" class="nlg" hidden>
           <label style="grid-column:1/-1">Nome<input id="nN" placeholder="Ex.: CDB Banco X, porquinho do Nubank" autocomplete="off"></label>
@@ -2867,7 +2868,7 @@ $('#ntDesligar').onclick=async()=>{const b=$('#ntDesligar');b.disabled=true;ntMs
   try{await ntSair();ntReg=false;ntMsg('Avisos desligados neste aparelho.')}finally{b.disabled=false;renderNt();ntBanner()}};
 
 /* Ponte para importar.js (importar extrato do banco). */
-window.PI={get S(){return S},CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
+window.PI={get S(){return S},usd2,fxNow,CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin};
 /* ---------- "Conhecer o app": passo a passo em bolhas (abre sozinho no primeiro acesso; dá para rever pelo "?" do Início e pelo menu do perfil) ----------
    Cada passo: t título, p texto (ou função), pg página que abre, el o que fica em destaque, se condição para aparecer, on ação ao entrar no passo. */
 const aba=h=>()=>$(`.top nav a[href="#${h}"]`);
@@ -3040,5 +3041,6 @@ initAuth();
 </script>
 <script src="importar.js" defer></script>
 <script src="importar-b3.js" defer></script>
+<script src="lancar-lote.js" defer></script>
 </body>
 </html>

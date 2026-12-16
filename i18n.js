@@ -544,7 +544,29 @@ var EN = {
 'O primeiro mês do Peregrino+ é por nossa conta.': 'Your first month of Peregrino+ is on us.',
 'Criar minha conta': 'Create my account',
 'Política de privacidade': 'Privacy policy',
-'Artigos do Peregrino Investidor': 'Peregrino Investidor articles'
+'Artigos do Peregrino Investidor': 'Peregrino Investidor articles',
+/* ---------- lançar várias compras de uma vez (lancar-lote.js) ---------- */
+'Lançar várias de uma vez': 'Add many at once', 'Lançar várias compras de uma vez': 'Add many trades at once',
+'Tem muitas compras?': 'Lots of trades?', 'Lance várias de uma vez': 'Add many at once', ', colando da sua planilha.': ', pasting from your spreadsheet.',
+'Cole a sua lista ou escreva uma compra por linha: código, quantidade, preço pago e data. Pode copiar direto da sua planilha (Excel ou Google Planilhas), com ou sem a linha de títulos.': 'Paste your list or type one trade per line: ticker, quantity, price paid and date. You can copy straight from your spreadsheet (Excel or Google Sheets), with or without the header row.',
+'Exemplo:': 'Example:', 'para venda, comece com': 'for a sale, start with', 'Lista de compras e vendas': 'List of buys and sells',
+'O valor de cada linha é:': 'The amount on each line is:', 'O valor de cada linha é': 'The amount on each line is', 'Preço por ação': 'Price per share', 'Total pago': 'Total paid',
+'Escolher planilha (Excel ou CSV)': 'Choose a spreadsheet (Excel or CSV)', 'Baixar modelo de planilha': 'Download a template',
+'Resumo por ativo': 'Summary by holding', 'Comprou': 'Bought', 'Vendeu': 'Sold', 'Compra': 'Buy', 'ação': 'share',
+'Cole ou escreva as compras acima': 'Paste or type your trades above', 'Marque os lançamentos para salvar': 'Check the entries to save',
+'Lançar 1 lançamento': 'Add 1 entry', 'Lançar {0} lançamentos': 'Add {0} entries', 'Lançar {0}': 'Add {0}',
+'1 lançamento feito de uma vez.': '1 entry added at once.', '{0} lançamentos feitos de uma vez.': '{0} entries added at once.',
+'Total pago nas compras:': 'Total paid on buys:', '1 compra': '1 buy', '{0} compras': '{0} buys', '1 venda': '1 sale', '{0} vendas': '{0} sales', '1 ativo': '1 holding', '{0} ativos': '{0} holdings',
+'1 linha não entrou. Corrija no texto acima:': '1 line was left out. Fix it in the text above:', '{0} linhas não entraram. Corrija no texto acima:': '{0} lines were left out. Fix them in the text above:',
+'Linha {0}': 'Line {0}', 'e mais {0}...': 'and {0} more...',
+'Não achei o código da ação.': 'Couldn’t find the ticker.', 'Falta a quantidade.': 'The quantity is missing.', 'Falta o preço pago.': 'The price paid is missing.',
+'Falta a quantidade ou o preço pago (escreva os dois em números).': 'The quantity or the price paid is missing (write both as numbers).',
+'Não entendi a data.': 'Couldn’t read the date.', 'A data está no futuro.': 'The date is in the future.', 'Sem data: entra com a data de hoje.': 'No date: it goes in with today’s date.',
+'Parece já lançado (mesmo ativo, data, quantidade e preço). Marque se for outra compra.': 'Looks like it’s already logged (same holding, date, quantity and price). Check it if it’s another trade.',
+'Arquivo grande demais.': 'File too large.', 'Lendo a planilha...': 'Reading the spreadsheet...',
+'{0}: {1} lançamentos lidos. Confira abaixo.': '{0}: {1} entries read. Review them below.',
+'Não encontrei compras em {0}. Confira se a planilha tem as colunas código, quantidade e preço.': 'No trades found in {0}. Check that the sheet has ticker, quantity and price columns.',
+'Não consegui ler {0}. Salve como Excel (.xlsx) ou CSV e tente de novo.': 'Couldn’t read {0}. Save it as Excel (.xlsx) or CSV and try again.'
 };
 
 /* Textos que o app põe como HTML (<p class="note">...</p>) também valem quando aparecem soltos na página. */
