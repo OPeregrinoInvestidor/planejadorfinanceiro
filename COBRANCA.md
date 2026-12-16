@@ -5,6 +5,8 @@ A estrutura já está pronta para, quando você quiser, ligar a cobrança mudand
 
 ## Como funciona
 
+- **Peregrino Empresas** é outro produto, com assinatura própria (tabela `assinaturas_empresas`). Veja `EMPRESAS.md`.
+
 - **Dois planos:** Grátis e Peregrino+. O Peregrino+ sempre tem todos os módulos.
 - **Cada parte do app é um módulo.** A lista fica em `MODULOS`, no `index.html` (procure por `const MODULOS`). Ao lado de cada módulo está o plano dele, `'gratis'` ou `'plus'`. Para mover um módulo de plano, troque só essa palavra.
 - **Quem não tem o módulo** vê um cadeado no menu e, ao abrir a página, um convite para o Peregrino+. Os dados dele continuam guardados e voltam quando a pessoa assina.

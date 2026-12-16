@@ -1,4 +1,5 @@
-// Planejador Peregrino: o site chama esta função para assinar, cancelar ou conferir o Peregrino+, e para excluir a conta.
+// Planejador Peregrino: o site chama esta função para assinar, cancelar ou conferir o Peregrino+ ou o Peregrino Empresas
+// (com produto: "empresas"), e para excluir a conta.
 // Só aceita pessoas logadas (o Supabase confere o login antes).
 // ---------- Mercado Pago e tabela "assinaturas" (igual nas duas funções) ----------
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -36,9 +37,13 @@ async function ultimoPagamento(preapprovalId: string) {
 
 async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
-  const uid = a.external_reference;
-  if (!uid || !/^[0-9a-f-]{36}$/.test(uid)) return null;
-  const { data: antes } = await db.from("assinaturas").select("*").eq("user_id", uid).maybeSingle();
+  // external_reference: o id da pessoa (Peregrino+) ou "emp:" + o id (Peregrino Empresas, que fica em outra tabela).
+  const ref = String(a.external_reference ?? "");
+  const emp = ref.startsWith("emp:");
+  const uid = emp ? ref.slice(4) : ref;
+  if (!/^[0-9a-f-]{36}$/.test(uid)) return null;
+  const tabela = emp ? "assinaturas_empresas" : "assinaturas";
+  const { data: antes } = await db.from(tabela).select("*").eq("user_id", uid).maybeSingle();
   // Só a assinatura atual manda na linha. Outra só a substitui quando fica ativa (por exemplo, na troca do mensal para o anual).
   if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") return null;
   // Se o último pagamento foi devolvido ou contestado, a assinatura é cancelada e o Peregrino+ pago acaba na hora.
@@ -58,7 +63,7 @@ async function sincronizar(preapprovalId: string) {
   const resumo = a.summarized ?? {};
   const linha: Record<string, unknown> = {
     user_id: uid,
-    plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? "plus" : "gratis",
+    plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? (emp ? "empresas" : "plus") : "gratis",
     // "refunded" quando o pagamento foi devolvido; senão, o mesmo status do Mercado Pago.
     status: devolvido ? "refunded" : a.status,
     periodo: a.auto_recurring?.frequency === 12 ? "ano" : "mes",
@@ -74,16 +79,17 @@ async function sincronizar(preapprovalId: string) {
     ultimo_pagamento: ult?.data || resumo.last_charged_date || (antes?.assinatura_id === a.id ? antes?.ultimo_pagamento ?? null : null),
     proxima_cobranca: a.status === "authorized" ? a.next_payment_date ?? null : null,
   };
-  let { error } = await db.from("assinaturas").upsert({ ...linha, ...extra });
-  if (error) ({ error } = await db.from("assinaturas").upsert(linha));
+  let { error } = await db.from(tabela).upsert({ ...linha, ...extra });
+  if (error) ({ error } = await db.from(tabela).upsert(linha));
   // Conta já excluída (a assinatura foi cancelada na exclusão): não há linha para gravar.
   if (error && error.code === "23503") return null;
   if (error) throw error;
-  // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa (troca de plano).
+  // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa e do mesmo produto (troca de plano).
+  // Confere a referência exata: a do Peregrino+ nunca cancela a do Peregrino Empresas, nem o contrário.
   if (a.status === "authorized") {
-    const busca = await mp(`/preapproval/search?external_reference=${uid}&limit=20`).catch(() => ({ results: [] }));
+    const busca = await mp(`/preapproval/search?external_reference=${encodeURIComponent(ref)}&limit=20`).catch(() => ({ results: [] }));
     for (const o of busca.results ?? []) {
-      if (o.id !== a.id && (o.status === "authorized" || o.status === "paused")) {
+      if (o.external_reference === ref && o.id !== a.id && (o.status === "authorized" || o.status === "paused")) {
         await mp(`/preapproval/${o.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) }).catch(() => {});
       }
     }
@@ -105,6 +111,24 @@ function fimTeste(criado: string) {
   if (c > ini) ini = c;
   return new Date(ini.getTime() + TESTE_DIAS * 864e5);
 }
+// Peregrino Empresas: módulo à parte, com preço e teste próprios. Se mudar, mude também PRECO e TESTE em empresas.js.
+const PRECOS_EMPRESAS = { mes: 29.9, ano: 249 };
+const TESTE_EMPRESAS = 30;
+// O teste do Peregrino Empresas começa no cadastro da primeira empresa (dados.emp.inicio no planejamento da pessoa).
+// Nunca passa de 30 dias a partir de hoje, mesmo que a data guardada esteja errada.
+async function fimTesteEmpresas(uid: string) {
+  const { data } = await db.from("planos").select("dados").eq("user_id", uid).maybeSingle();
+  const ini = new Date(data?.dados?.emp?.inicio ?? "");
+  if (isNaN(ini.getTime())) return null;
+  const fim = new Date(Math.min(ini.getTime() + TESTE_EMPRESAS * 864e5, Date.now() + TESTE_EMPRESAS * 864e5));
+  return fim > new Date() ? fim : null;
+}
+// As assinaturas de uma pessoa num produto: busca pela referência e confere a referência exata.
+async function assinaturasDe(ref: string) {
+  const busca = await mp(`/preapproval/search?external_reference=${encodeURIComponent(ref)}&sort=date_created:desc&limit=20`);
+  return ((busca.results ?? []) as { id: string; status: string; external_reference?: string }[]).filter((x) => x.external_reference === ref);
+}
+
 // Quem cancela a primeira assinatura até estes dias depois do primeiro pagamento recebe esse pagamento de volta, automaticamente. 0 desliga.
 const DIAS_REEMBOLSO = 7;
 const SITE = Deno.env.get("SITE_URL") ?? "https://planejadorperegrino.com.br/";
@@ -150,21 +174,25 @@ Deno.serve(async (req) => {
   const { data: u } = await db.auth.getUser(jwt);
   const user = u?.user;
   if (!user) return resp({ erro: "Entre na sua conta." }, 401);
-  const { acao, periodo, email } = await req.json().catch(() => ({}));
+  const { acao, periodo, email, produto } = await req.json().catch(() => ({}));
+  // produto "empresas": Peregrino Empresas (outra referência, outra tabela, outro preço). Sem produto: Peregrino+.
+  const emp = produto === "empresas";
+  const ref = emp ? `emp:${user.id}` : user.id;
+  const tabela = emp ? "assinaturas_empresas" : "assinaturas";
   try {
     if (acao === "assinar") {
       const p = periodo === "mes" ? "mes" : "ano";
       // Quem já assina: não deixa assinar o mesmo período de novo. Na troca do mensal para o anual,
       // o anual só começa a cobrar no dia da próxima cobrança do mensal, e o mensal é cancelado quando o anual fica ativo.
-      const atuais = await mp(`/preapproval/search?external_reference=${user.id}&limit=20`).catch(() => ({ results: [] }));
-      const ativa = (atuais.results ?? []).find((x: { status: string }) => x.status === "authorized");
+      const atuais = await assinaturasDe(ref).catch(() => []);
+      const ativa = atuais.find((x: { status: string }) => x.status === "authorized") as { auto_recurring?: { frequency?: number }; next_payment_date?: string } | undefined;
       if (ativa && (ativa.auto_recurring?.frequency === 12 ? "ano" : "mes") === p) return resp({ erro: "Você já assina este plano." }, 409);
       let comeco: string | null = ativa?.next_payment_date && new Date(ativa.next_payment_date) > new Date() ? ativa.next_payment_date : null;
       // Ainda no mês grátis e sem assinatura ativa: a primeira cobrança fica para o fim do teste.
-      const fim = fimTeste(user.created_at);
-      if (!comeco && fim > new Date()) comeco = fim.toISOString();
+      const fim = emp ? await fimTesteEmpresas(user.id) : fimTeste(user.created_at);
+      if (!comeco && fim && fim > new Date()) comeco = fim.toISOString();
       // Quem cancelou mas ainda tem período pago: a nova assinatura só cobra quando esse período acaba.
-      const { data: linhaAtual } = await db.from("assinaturas").select("status,valido_ate").eq("user_id", user.id).maybeSingle();
+      const { data: linhaAtual } = await db.from(tabela).select("status,valido_ate").eq("user_id", user.id).maybeSingle();
       if (linhaAtual?.status === "cancelled" && linhaAtual.valido_ate) {
         const fimPago = new Date(new Date(linhaAtual.valido_ate).getTime() - 3 * 864e5);
         if (fimPago > new Date() && (!comeco || fimPago > new Date(comeco))) comeco = fimPago.toISOString();
@@ -172,20 +200,19 @@ Deno.serve(async (req) => {
       const a = await mp("/preapproval", {
         method: "POST",
         body: JSON.stringify({
-          reason: p === "ano" ? "Peregrino+ anual" : "Peregrino+ mensal",
-          external_reference: user.id,
+          reason: (emp ? "Peregrino Empresas " : "Peregrino+ ") + (p === "ano" ? "anual" : "mensal"),
+          external_reference: ref,
           // E-mail da conta no Mercado Pago (a pessoa pode digitar outro no site); se não vier, usa o da conta do Peregrino.
           payer_email: typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email.slice(0, 200) : user.email,
-          back_url: SITE + "?assinatura=ok#planos",
+          back_url: SITE + (emp ? "?assinatura=ok#empresas/empresa" : "?assinatura=ok#planos"),
           status: "pending",
-          auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECO_TESTE > 0 ? PRECO_TESTE : PRECOS[p], currency_id: "BRL", ...(comeco ? { start_date: comeco } : {}) },
+          auto_recurring: { frequency: p === "ano" ? 12 : 1, frequency_type: "months", transaction_amount: PRECO_TESTE > 0 ? PRECO_TESTE : (emp ? PRECOS_EMPRESAS : PRECOS)[p], currency_id: "BRL", ...(comeco ? { start_date: comeco } : {}) },
         }),
       });
       return resp({ link: a.init_point });
     }
     // As ações abaixo procuram as assinaturas desta pessoa no Mercado Pago.
-    const busca = await mp(`/preapproval/search?external_reference=${user.id}&sort=date_created:desc&limit=20`);
-    const lista: { id: string; status: string }[] = busca.results ?? [];
+    const lista = await assinaturasDe(ref);
     if (acao === "cancelar") {
       const ativa = lista.find((a) => a.status === "authorized" || a.status === "paused");
       if (!ativa) return resp({ erro: "Nenhuma assinatura ativa." }, 404);
@@ -195,9 +222,12 @@ Deno.serve(async (req) => {
     if (acao === "excluir") {
       // Excluir a conta: primeiro cancela no Mercado Pago tudo que ainda cobra (senão a pessoa seguiria sendo cobrada sem conta),
       // depois apaga a conta. Os dados (planos, assinaturas, avisos) saem junto, pela ligação com a conta.
+      // Cancela as dos dois produtos: Peregrino+ e Peregrino Empresas.
       let devolvido: { valor: number; data: string } | null = null;
-      for (const a of lista) {
-        if (a.status === "authorized" || a.status === "paused" || a.status === "pending") devolvido = (await cancelar(a.id, lista)) ?? devolvido;
+      for (const l of [await assinaturasDe(user.id), await assinaturasDe(`emp:${user.id}`).catch(() => [])]) {
+        for (const a of l) {
+          if (a.status === "authorized" || a.status === "paused" || a.status === "pending") devolvido = (await cancelar(a.id, l)) ?? devolvido;
+        }
       }
       const { error } = await db.auth.admin.deleteUser(user.id);
       if (error) throw error;
