@@ -91,6 +91,26 @@ button.dng:hover{border-color:var(--red)}
 #inst .mut{color:var(--mut);font-size:14px}
 #inst button{justify-self:end;background:var(--sun);color:var(--sunink);border:0;border-radius:99px;font-weight:700;padding:10px 20px;min-height:44px;font:inherit;font-weight:700}
 @media(display-mode:standalone){.inst-only{display:none!important}}
+/* Convite para instalar: aparece sozinho para quem ainda usa pelo navegador (no celular, sobe de baixo como uma folha). */
+#instC{border:0;border-radius:20px;padding:0;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 48px rgba(0,0,0,.3)}
+#instC::backdrop{background:rgba(5,20,18,.55)}
+#instC .ib{padding:22px 22px 18px;display:grid;gap:14px}
+#instC .ih{display:flex;gap:14px;align-items:center}
+#instC .ih img{width:56px;height:56px;border-radius:14px;flex:none}
+#instC .mut{color:var(--mut);font-size:14px}
+#instC ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+#instC ul li{display:flex;gap:10px;align-items:flex-start}
+#instC ul li svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--pine);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] #instC li svg{stroke:var(--sun)}
+#instC ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+#instC .act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#instC .act button{border-radius:99px;min-height:44px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
+#instCNao{background:none;color:var(--ink);border:1px solid var(--line)}
+#instCSim{background:var(--sun);color:var(--sunink);border:0}
+@media(max-width:600px){#instC{margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #instC[open]{animation:instSobe .28s ease-out}#instC .act button{flex:1}}
+@keyframes instSobe{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){#instC[open]{animation:none}}
 #auth .aside{padding-top:calc(clamp(24px,4vw,56px) + env(safe-area-inset-top,0px))}
 .top .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:6px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;min-height:44px;flex:none}
@@ -1223,6 +1243,17 @@ body.locked .lat{display:none!important}
   <p class="mut">Seus dados continuam guardados na sua conta: o que você lança no app aparece no site, e o contrário também.</p>
   <button id="instOk">Entendi</button>
 </div></dialog>
+<dialog id="instC" aria-labelledby="instCT"><div class="ib">
+  <div class="ih"><img src="icons/icon-192.png" alt=""><div><h3 id="instCT">Instale o Peregrino</h3><p class="mut">É grátis, leve e usa a mesma conta do site.</p></div></div>
+  <ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Abre direto pelo ícone na tela inicial, em tela cheia.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Registrar um gasto fica a um toque de distância.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Recebe os avisos de contas e faturas.</span></li>
+  </ul>
+  <div id="instCIos" hidden><b>Para instalar no iPhone ou iPad</b><ol><li>Toque no botão Compartilhar (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol></div>
+  <div id="instCAnd" hidden><b>Para instalar</b><ol><li>Toque nos três pontinhos ou no menu do navegador.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme em <b>Instalar</b>.</li></ol></div>
+  <div class="act"><button type="button" id="instCNao">Agora não</button><button type="button" id="instCSim">Instalar</button></div>
+</div></dialog>
 <script>
 /* App instalável: registra o service worker e cuida do botão "Instalar app" */
 (()=>{
@@ -1238,6 +1269,38 @@ body.locked .lat{display:none!important}
     d.showModal?d.showModal():d.setAttribute('open','')};
   document.getElementById('instM').onclick=abrir;document.getElementById('instF').onclick=abrir;
   document.getElementById('instOk').onclick=()=>d.close?d.close():d.removeAttribute('open');
+
+  /* Convite automático: quem usa pelo navegador (sem o app instalado) vê uma janela pedindo para instalar.
+     - Chrome, Edge e Samsung Internet (Android e computador): o botão Instalar abre na hora a confirmação do próprio navegador.
+       Esses navegadores só avisam que dá para instalar quando o app ainda não está instalado, então quem já tem o app não vê o convite.
+     - iPhone e iPad: a Apple não deixa nenhum site instalar sozinho; o convite mostra os 3 toques no Safari.
+     - Firefox no Android: mostra os passos do menu. Computador sem a opção (Firefox, Safari no Mac): não aparece.
+     Só aparece com a pessoa já dentro do app, depois do passo a passo, sem outra janela aberta e após uns 12 segundos de uso.
+     "Agora não" adia por 7 dias; depois de 3 recusas não aparece mais (o botão Instalar app do menu continua lá). */
+  const c=document.getElementById('instC'),CK='pi-inst-convite';
+  const lerC=()=>{try{return JSON.parse(localStorage.getItem(CK)||'null')||{n:0,t:0}}catch(e){return{n:0,t:0}}};
+  const gravarC=o=>{try{localStorage.setItem(CK,JSON.stringify(o))}catch(e){}};
+  const instalado=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  const ffAnd=and&&/firefox|fxios/i.test(ua);
+  const podeC=()=>{if(instalado())return false;const o=lerC();if(o.ok||o.n>=3||Date.now()-o.t<7*864e5)return false;
+    return !!pedido||ios||ffAnd};
+  const livre=()=>!document.hidden&&!document.body.classList.contains('locked')&&!document.querySelector('dialog[open]')
+    &&document.getElementById('tour')?.hidden!==false&&document.getElementById('vid')?.hidden!==false
+    &&!document.querySelector('.cs-p:not([hidden]),.fb-p:not([hidden])')
+    &&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+  const fecharC=()=>c.close?c.close():c.removeAttribute('open');
+  let tic=0;const vigia=setInterval(()=>{if(!podeC()){if(instalado())clearInterval(vigia);tic=0;return}
+    tic=livre()?tic+1:0;if(tic<4)return;clearInterval(vigia);
+    const passos=!pedido;document.getElementById('instCIos').hidden=!(passos&&ios);document.getElementById('instCAnd').hidden=!(passos&&!ios);
+    document.getElementById('instCSim').textContent=document.documentElement.lang.startsWith('en')?(passos?'Got it':'Install'):(passos?'Entendi':'Instalar');
+    c.showModal?c.showModal():c.setAttribute('open','')},3000);
+  document.getElementById('instCNao').onclick=()=>{const o=lerC();gravarC({n:(o.n||0)+1,t:Date.now()});fecharC()};
+  c.addEventListener('cancel',()=>{const o=lerC();gravarC({n:(o.n||0)+1,t:Date.now()})});
+  document.getElementById('instCSim').onclick=async()=>{fecharC();
+    if(!pedido){const o=lerC();gravarC({n:(o.n||0)+1,t:Date.now()});return}
+    const p=pedido;pedido=null;p.prompt();let r=null;try{r=await p.userChoice}catch(e){}
+    if(r&&r.outcome==='accepted')gravarC({ok:1});else{const o=lerC();gravarC({n:(o.n||0)+1,t:Date.now()})}};
+  addEventListener('appinstalled',()=>{gravarC({ok:1});fecharC()});
 })();
 </script>
 
