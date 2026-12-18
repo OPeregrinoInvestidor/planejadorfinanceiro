@@ -124,8 +124,8 @@ var EN = {
 '{0} gastos de {1} planejados': '{0} spent of {1} planned', '{0} gastos em {1}': '{0} spent in {1}',
 '<p class="note">Nenhum gasto anotado em {0}. Escreva no chat acima a cada compra.</p>': '<p class="note">No spending logged in {0}. Use the chat above after each purchase.</p>',
 'Passou {0}': '{0} over', 'Restam {0}': '{0} left',
-'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pode mandar vários de uma vez.</div>':
-  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". Installments too: "fridge 1200 in 12x" logs one payment in each month. Dates and cards work too: "20 at the grocery store on December 10 on my Chase card" goes into the right statement. You can send several at once.</div>',
+'<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Errou? Diga "na verdade foi 25" ou "era no Nubank". Pode mandar vários de uma vez.</div>':
+  '<div class="msg b">Hi! Tell me what you spent the way you would tell a friend. E.g. "spent 45 on groceries", "uber 23.50 yesterday" or "paid 120 for electricity on the 5th". Installments too: "fridge 1200 in 12x" logs one payment in each month. Dates and cards work too: "20 at the grocery store on December 10 on my Chase card" goes into the right statement. Made a mistake? Say "actually it was 25". You can send several at once.</div>',
 'Compra parcelada anotada: <b>{0}x de {1}</b> (total {2})': 'Installment purchase logged: <b>{0} payments of {1}</b> ({2} total)',
 'Uma parcela em cada mês, de {0} a {1}.': 'One payment each month, from {0} to {1}.',
 'parcela {0} de {1}': 'payment {0} of {1}', 'Compra parcelada removida.': 'Installment purchase removed.',
@@ -153,6 +153,11 @@ var EN = {
 'A 1ª parcela entra na fatura de {0} (fecha {1}, vence {2}).': 'The 1st payment goes into the {0} statement (closes {1}, due {2}).',
 'Entra na fatura de {0} (fecha {1}, vence {2}).': 'Goes into the {0} statement (closes {1}, due {2}).',
 'Ouvindo… fale o gasto': 'Listening… say the expense',
+'Cadastrar cartão': 'Add card', 'Cartão "{0}" não cadastrado': 'Card "{0}" not added yet', 'Nenhum cartão cadastrado': 'No card added yet',
+'Não há lançamento para corrigir.': 'There is no entry to fix.', 'valor da parcela': 'installment amount', 'valor': 'amount', 'data': 'date', 'cartão': 'card', 'categoria': 'category', 'descrição': 'description',
+'Não entendi o que corrigir. Tente "na verdade foi 25", "era no Nubank" ou "foi ontem".': 'I did not get what to fix. Try "actually it was 25", "it was on my Chase card" or "it was yesterday".',
+'Corrigi: {0}.': 'Fixed: {0}.',
+'Cartão "{0}" criado e ligado ao gasto. Falta só preencher o dia que fecha e o dia que vence.': 'Card "{0}" created and linked to the expense. Just fill in the closing day and the due day.',
 'O microfone parou antes de ouvir. Toque nele de novo e fale logo depois.': 'The microphone stopped before hearing anything. Tap it again and speak right after.',
 'Não tenho permissão para usar o microfone. Libere nas configurações do navegador ou digite o gasto.': 'I do not have permission to use the microphone. Allow it in your browser settings or type the expense.',
 'Não tenho permissão para usar o microfone. No iPhone, ative o Ditado em Ajustes > Geral > Teclado e permita o microfone para o site. Ou toque na caixa de texto e use o microfone do teclado.': 'I do not have permission to use the microphone. On iPhone, turn on Dictation in Settings > General > Keyboard and allow the microphone for this site. Or tap the text box and use the keyboard microphone.',

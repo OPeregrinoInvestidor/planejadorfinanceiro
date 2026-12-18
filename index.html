@@ -1582,22 +1582,22 @@ function achaCartao(t){
   const L=ctList().filter(c=>ckey(c.n||'').length>=2),w=t.split(/\s+/).filter(Boolean),k=w.map(ckey);
   const PRE=EN?/^(on|with|using|my|credit|card|the)$/:/^(no|na|pelo|pela|com|o|a|cartao|de|credito|do|da)$/,
     CT=EN?/^(card|credit)$/:/^(cartao|credito)$/;
-  const tira=(i,j,aviso,id)=>{let a=i;while(a>0&&PRE.test(k[a-1]))a--;return{id,aviso,t:w.slice(0,a).concat(w.slice(j)).join(' ')}};
+  const tira=(i,j,aviso,id,nome)=>{let a=i;while(a>0&&PRE.test(k[a-1]))a--;return{id,aviso,nome,t:w.slice(0,a).concat(w.slice(j)).join(' ')}};
   let best=null;
   for(let i=0;i<w.length;i++){const depois=i>0&&CT.test(k[i-1])||i>1&&CT.test(k[i-2])&&/^(do|da|de|of)$/.test(k[i-1]);
     for(let n=1;n<=3&&i+n<=w.length;n++){const cat=k.slice(i,i+n).join('');if(!cat)continue;
       for(const c of L){const nm=ckey(c.n),hit=(cat===nm&&(nm.length>=4||i>0&&PRE.test(k[i-1])))||depois&&cat.length>=2&&nm.startsWith(cat)&&n===1;
         if(hit&&(!best||cat.length>best.len))best={i,j:i+n,id:c.id,len:cat.length}}}}
-  if(best)return tira(best.i,best.j,'',best.id);
+  if(best)return tira(best.i,best.j+(EN&&k[best.j]==='card'?1:0),'',best.id);
   /* só "no cartão" / "no crédito" */
   const g=k.findIndex((x,i)=>CT.test(x)&&!(x==='credito'&&i>0&&k[i-1]==='cartao'));
   if(g<0)return{id:null,t:w.join(' '),aviso:''};
   let j=g+1;if(!EN&&k[j]==='de'&&k[j+1]==='credito')j+=2;if(EN&&k[g]==='credit'&&k[j]==='card')j++;
   /* "cartão do santander" ou "cartão santander" sem esse cartão cadastrado: avisa e tira o nome da descrição */
   const q=/^(do|da|of)$/.test(k[j]||'')?j+1:j,nome=k[q]&&!/^\d/.test(k[q])&&!STOP.has(k[q])&&!STOPEN.has(k[q])&&!/^(e|and)$/.test(k[q])?w[q].replace(/[.,;!?]+$/,''):'';
-  if(nome)return tira(g,q+1,ctList().length?tl`Não achei o cartão "${nome}" nos seus cartões. Escolha o cartão abaixo ou cadastre em Cartões de crédito, logo abaixo do chat.`:tl`Você ainda não tem o cartão "${nome}" cadastrado. Cadastre em Cartões de crédito, logo abaixo do chat, com os dias de fechamento e vencimento, e depois escolha o cartão aqui.`,null);
+  if(nome)return tira(g,q+1,ctList().length?tl`Não achei o cartão "${nome}" nos seus cartões. Escolha o cartão abaixo ou cadastre em Cartões de crédito, logo abaixo do chat.`:tl`Você ainda não tem o cartão "${nome}" cadastrado. Cadastre em Cartões de crédito, logo abaixo do chat, com os dias de fechamento e vencimento, e depois escolha o cartão aqui.`,null,nome);
   if(ctList().length===1)return tira(g,j,'',ctList()[0].id);
-  return tira(g,j,ctList().length?T('Em qual cartão? Escolha abaixo para a compra entrar na fatura certa.'):T('Você ainda não tem cartão cadastrado. Cadastre em Cartões de crédito, logo abaixo do chat, com os dias de fechamento e vencimento, e depois escolha o cartão aqui.'),null)}
+  return tira(g,j,ctList().length?T('Em qual cartão? Escolha abaixo para a compra entrar na fatura certa.'):T('Você ainda não tem cartão cadastrado. Cadastre em Cartões de crédito, logo abaixo do chat, com os dias de fechamento e vencimento, e depois escolha o cartão aqui.'),null,ctList().length?undefined:'')}
 
 /* ---------- dívidas ---------- */
 function debtHTML(d){return `<div class="card" data-id="${esc(d.id)}"><div class="topr"><input data-f="n" value="${esc(d.n)}" aria-label="Nome da dívida" placeholder="Credor ou nome"><button class="x" data-del aria-label="Remover dívida">×</button></div>
@@ -2164,6 +2164,8 @@ const KWEN=[['ice cream','Prazeres'],['emergency fund','Liberdade financeira'],[
 ['restaurant','Prazeres'],['pizza','Prazeres'],['burger','Prazeres'],['bar','Prazeres'],['beer','Prazeres'],['wine','Prazeres'],['drinks','Prazeres'],['movie','Prazeres'],['movies','Prazeres'],['cinema','Prazeres'],['concert','Prazeres'],['show','Prazeres'],['party','Prazeres'],['game','Prazeres'],['games','Prazeres'],['hobby','Prazeres'],['gift','Prazeres'],['candy','Prazeres'],['chocolate','Prazeres'],['snack','Prazeres'],['coffee','Prazeres'],['starbucks','Prazeres'],['dinner','Prazeres'],['takeout','Prazeres'],
 ['uber','Conforto'],['lyft','Conforto'],['taxi','Conforto'],['gym','Conforto'],['haircut','Conforto'],['salon','Conforto'],['barber','Conforto'],['nails','Conforto'],['cleaning','Conforto'],['cleaner','Conforto'],['laundry','Conforto'],['delivery','Conforto'],['doordash','Conforto'],['amazon','Conforto'],['clothes','Conforto'],['shoes','Conforto'],['netflix','Conforto'],['spotify','Conforto'],['hulu','Conforto'],['disney','Conforto'],['subscription','Conforto'],['shopping','Conforto'],
 ['rent','Custos fixos'],['mortgage','Custos fixos'],['electricity','Custos fixos'],['electric','Custos fixos'],['power','Custos fixos'],['water','Custos fixos'],['internet','Custos fixos'],['phone','Custos fixos'],['insurance','Custos fixos'],['groceries','Custos fixos'],['grocery','Custos fixos'],['supermarket','Custos fixos'],['walmart','Custos fixos'],['costco','Custos fixos'],['target','Custos fixos'],['gas','Custos fixos'],['fuel','Custos fixos'],['bus','Custos fixos'],['subway','Custos fixos'],['metro','Custos fixos'],['train','Custos fixos'],['parking','Custos fixos'],['toll','Custos fixos'],['pharmacy','Custos fixos'],['medicine','Custos fixos'],['doctor','Custos fixos'],['dentist','Custos fixos'],['school','Custos fixos'],['daycare','Custos fixos'],['tithe','Custos fixos'],['church','Custos fixos'],['donation','Custos fixos'],['loan','Custos fixos'],['credit card','Custos fixos'],['bill','Custos fixos'],['bills','Custos fixos'],['car payment','Custos fixos'],['tax','Custos fixos'],['taxes','Custos fixos']];
+/* Aprende com o histórico: se já anotou "Mercado" antes (e talvez trocou a categoria no chat), usa a mesma categoria de novo. */
+function catAprendida(d){const k=ckey(d||'');if(k.length<3)return null;for(let i=S.log.length-1;i>=0;i--){const x=S.log[i];if(x.d&&ckey(x.d)===k&&CAT[x.c])return x.c}return null}
 function guessCat(t){const n=' '+norm(t).replace(/[^a-z0-9 ]/g,' ')+' ',hit=k=>new RegExp(' '+k+'(s|es)? ').test(n);if(EN){for(const[k,c]of KWEN)if(hit(k))return c;return'Conforto'}for(const[k,c]of KW2)if(hit(k))return c;for(const[k,c]of KW)if(hit(k))return mapCat(c);return'Conforto'}
 /* Datas no chat: "ontem", "anteontem", "10/12", "dia 10", "10 de dezembro", "dia primeiro de março de 2026", "sexta", "segunda passada".
    achaData devolve a data e o texto sem as palavras de data, para a data não virar valor nem descrição.
@@ -2180,6 +2182,8 @@ function achaData(t){const d=new Date();let m,s=t;const fora=r=>{s=s.replace(r,'
   if(EN){const MX=MESEN.join('|');
     if(m=nt.match(new RegExp('\\b(?:on\\s+)?(?:the\\s+)?(?:('+MX+')\\s+(\\d{1,2})(?:st|nd|rd|th)?|(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?('+MX+'))(?:,?\\s+(\\d{4}))?\\b'))){
       const m0=MESEN.indexOf(m[1]||m[4]),dd=+(m[2]||m[3]),y=m[5]?+m[5]:0;if(ok(y||2000,m0,dd)){fora(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'));return{dt:iso(anoPerto(m0,dd,y)),t:s}}}
+    if(m=s.match(/\b(\d{1,2})\s+days?\s+ago\b/i)){d.setDate(d.getDate()-(+m[1]));fora(m[0]);return{dt:iso(d),t:s}}
+    if(m=s.match(/\blast\s+week\b/i)){d.setDate(d.getDate()-7);fora(m[0]);return{dt:iso(d),t:s}}
     if(/\bday before yesterday\b/i.test(s)){fora(/\bday before yesterday\b/i);d.setDate(d.getDate()-2);return{dt:iso(d),t:s}}
     if(/\byesterday\b/i.test(s)){fora(/\byesterday\b/i);d.setDate(d.getDate()-1);return{dt:iso(d),t:s}}
     if(/\btoday\b/i.test(s))fora(/\btoday\b/i);
@@ -2190,6 +2194,8 @@ function achaData(t){const d=new Date();let m,s=t;const fora=r=>{s=s.replace(r,'
   const MX='janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
   if(m=s.match(new RegExp('(?:\\b(?:no|em|d[oe])\\s+)?(?:\\bdia\\s+)?\\b(\\d{1,2}|primeiro|1[ºo°])\\s*(?:de\\s+|/\\s*)?('+MX+')\\b(?:\\s*(?:de\\s+|/\\s*)?(\\d{4})\\b)?','i'))){
     const m0=MESN.indexOf(norm(m[2])),dd=/^\d+$/.test(m[1])?+m[1]:1,y=m[3]?+m[3]:0;if(/\bdia\s|\d\s*(?:de\s|\/)|primeiro|º|°/i.test(m[0])&&ok(y||2000,m0,dd)){fora(m[0]);return{dt:iso(anoPerto(m0,dd,y)),t:s}}}
+  if(m=s.match(/(?:\b(?:h[aá]|faz)\s+(\d{1,2})\s+dias?\b|\b(\d{1,2})\s+dias?\s+atr[aá]s\b)/i)){d.setDate(d.getDate()-(+(m[1]||m[2])));fora(m[0]);return{dt:iso(d),t:s}}
+  if(m=s.match(/(?:\b(?:na|n[ae]sta)\s+)?\bsemana\s+passada\b/i)){d.setDate(d.getDate()-7);fora(m[0]);return{dt:iso(d),t:s}}
   if(/\banteontem\b/i.test(s)){fora(/\banteontem\b/i);d.setDate(d.getDate()-2);return{dt:iso(d),t:s}}
   if(/\bontem\b/i.test(s)){fora(/\bontem\b/i);d.setDate(d.getDate()-1);return{dt:iso(d),t:s}}
   if(/\bhoje\b/i.test(s))fora(/\bhoje\b/i);
@@ -2262,27 +2268,56 @@ function botFor(o){
     if(x.pc){const G=grupo(x).sort((a,c)=>a.pc.i-c.pc.i),tot=sum(G),ult=G[G.length-1],ms=m=>monthName(m.slice(0,7));
       return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
     return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+  if(o.addct!==undefined)return `<div class="msg b">${esc(o.t)}<div class="acts"><button data-addct="${esc(o.addct)}" data-gid="${esc(o.gid||'')}">${esc(T('Cadastrar cartão'))}</button></div></div>`;
   return `<div class="msg b">${esc(o.t)}</div>`}
-function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
+function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Errou? Diga "na verdade foi 25" ou "era no Nubank". Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
+/* Corrigir o último gasto falando: "na verdade foi 25", "era no nubank", "corrige a data para dia 8", "não, foi ontem",
+   "corrige para lazer". Muda só o que a frase traz (valor, data, cartão, categoria ou, sem nada disso, a descrição). */
+function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id)),x=o&&S.log.find(l=>l.id===o.id);
+  if(!x){say({k:'b',t:T('Não há lançamento para corrigir.')});return}
+  let r=(EN?t:numFalado(t)).replace(EN?/^\s*(?:actually|correction|fix it|no,?\s*it\s+was|oops)\b[\s,:]*(?:it\s+was|to)?\s*/i:/^\s*(?:na verdade|corrig\w*|corrij\w*|era|n[aã]o,?\s*(?:foi|era)|errei|ops|opa,?\s*(?:foi|era))\b[\s,:]*(?:(?:foi|era|para|pra|o valor|a data|o cart[aã]o|a categoria)\b\s*)*/i,'');
+  const G=grupo(x),feito=[],ad=achaData(r),temData=norm(ad.t).replace(/\s+/g,' ').trim()!==norm(r).replace(/\s+/g,' ').trim();r=ad.t;
+  const ac=achaCartao(r);if(ac)r=ac.t;
+  const nc=norm(r),cat=Object.keys(CAT).find(c=>new RegExp('(^|\\s)'+norm(T(c)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|\\s|[.,!?])').test(nc));
+  if(cat)r=r.replace(new RegExp(semAcento(T(cat)),'i'),' ');
+  const v=parseValue(r);
+  if(v&&v.v){if(x.pc){for(const l of G)l.v=Math.round(v.v*100)/100;feito.push(T('valor da parcela'))}else{x.v=Math.round(v.v*100)/100;feito.push(T('valor'))}r=r.replace(v.raw,' ')}
+  if(temData){for(const l of G)l.dt=l.pc?somaMesData(ad.dt,l.pc.i-1):ad.dt;feito.push(T('data'))}
+  if(ac&&ac.id){for(const l of G)l.ct=ac.id;feito.push(T('cartão'))}
+  if(cat){for(const l of G)l.c=cat;feito.push(T('categoria'))}
+  if(!feito.length){const d=describe(r,'');if(d&&!(ac&&ac.aviso)){for(const l of G)l.d=d;feito.push(T('descrição'))}}
+  if(ac&&ac.aviso)say({k:'b',t:ac.aviso,...(ac.nome!==undefined?{addct:ac.nome}:{})});
+  if(!feito.length){say({k:'b',t:T('Não entendi o que corrigir. Tente "na verdade foi 25", "era no Nubank" ou "foi ontem".')});return}
+  touched();renderLog();say({k:'b',t:tl`Corrigi: ${feito.join(', ')}.`});say({k:'b',id:x.id})}
 function handle(t){
   t=t.trim();if(!t)return;say({k:'u',t});const n=norm(t);
   if(/^(desfaz|apaga|cancela|remove|undo|delete|cancel)/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
+  if(EN?/^(actually|correction|fix it|no,? it was|oops)\b/.test(n):/^(na verdade|corrig|corrij|era\b|nao,?\s+(foi|era)\b|errei|ops\b|opa,?\s+(foi|era)\b)/.test(n)){corrige(t);return}
   if(/quanto|total|resumo|how much|summary/.test(n)&&!/\d/.test(n)){const m=S.ref,L=monthLog(m),tot=sum(L),b=budget(),by={};for(const x of L)by[x.c]=(by[x.c]||0)+x.v;
     const top=Object.entries(by).sort((a,c)=>c[1]-a[1]).slice(0,3).map(([c,v])=>`${T(c)} ${brl(v)}`).join(', ');
     say({k:'b',t:L.length?(b.exp?tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)} de ${brl(b.exp)} planejados. Maiores categorias: ${top}.`:tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)}. Maiores categorias: ${top}.`):tl`Ainda não há gastos anotados em ${monthName(S.ref)}.`});return}
   if(!EN)t=numFalado(t);
   const segs=splitMsg(t);if(!segs.length){say({k:'b',t:'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".'});return}
   for(const sg0 of segs){const ad=achaData(sg0),pp=parseParc(ad.t),sg1=pp?pp.t:ad.t,ac=achaCartao(sg1),sg=ac?ac.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
-    const dt=ad.dt,d=describe(sg,v.raw),c=guessCat(sg);
-    const ct=ac&&ac.id?{ct:ac.id}:{},av=ac&&ac.aviso;
-    if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id});if(av)say({k:'b',t:av});continue}
+    const dt=ad.dt,d=describe(sg,v.raw),c=catAprendida(d)||guessCat(sg);
+    const ct=ac&&ac.id?{ct:ac.id}:{},av=ac&&ac.aviso?{k:'b',t:ac.aviso,...(ac.nome!==undefined?{addct:ac.nome}:{})}:null;if(av&&av.addct!==undefined)aviso(ctList().length?tl`Cartão "${ac.nome}" não cadastrado`:T('Nenhum cartão cadastrado'));
+    if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id});if(av)say({...av,gid:x.id});continue}
     const n=pp.n,cts=Math.round(v.v*100)*(pp.each?n:1),base=Math.floor(cts/n),rest=cts-base*n,g=nid();let first;
     for(let i=0;i<n;i++){const x={id:nid(),dt:somaMesData(dt,i),d,c,v:(base+(i<rest?1:0))/100,pc:{g,i:i+1,n},...ct};S.log.push(x);if(!i)first=x}
-    say({k:'b',id:first.id});if(av)say({k:'b',t:av})}
+    say({k:'b',id:first.id});if(av)say({...av,gid:first.id})}
   touched();renderLog()}
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cIn').value;$('#cIn').value='';handle(t);$('#cIn').focus()});
 $('#msgs').addEventListener('change',e=>{const ci=e.target.dataset.ctsel,cx=ci&&S.log.find(l=>l.id===ci);if(cx){for(const l of grupo(cx)){if(e.target.value)l.ct=e.target.value;else delete l.ct}touched();renderLog();return}
   const id=e.target.dataset.cat;const x=id&&S.log.find(l=>l.id===id);if(!x)return;for(const l of grupo(x))l.c=e.target.value;touched();renderLog()});
+/* "Cadastrar cartão" no chat: cria o cartão já com o nome falado e leva até ele para preencher fechamento e vencimento */
+$('#msgs').addEventListener('click',e=>{const b=e.target.closest('[data-addct]');if(!b)return;const n=b.dataset.addct;
+  const c={id:nid(),n:n?n[0].toUpperCase()+n.slice(1):'',fech:0,venc:0,av:true};ctList().push(c);
+  /* o gasto que pediu o cartão já fica ligado a ele */
+  const x=b.dataset.gid&&S.log.find(l=>l.id===b.dataset.gid);for(const l of grupo(x))l.ct=c.id;
+  for(const o of S.chat)if(o.addct!==undefined&&(o.gid||'')===(b.dataset.gid||'')){delete o.addct;o.t=tl`Cartão "${c.n||T('Cartão')}" criado e ligado ao gasto. Falta só preencher o dia que fecha e o dia que vence.`}
+  touched();renderCtList();renderLog();renderChat();
+  const el=$(`#ctList [data-ct="${CSS.escape(c.id)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});const f=el.querySelector(n?'[data-f=fech]':'[data-f=n]');if(f)setTimeout(()=>f.focus({preventScroll:true}),350)}
+});
 $('#msgs').addEventListener('click',e=>{const id=e.target.dataset.undo;if(!id)return;tiraGasto(id);touched();renderLog();renderChat()});
 /* Falar o gasto. O reconhecimento de voz do navegador falha de jeitos diferentes em cada aparelho (sem permissão, sem internet,
    Brave e alguns navegadores sem o serviço, app instalado no iPhone). Antes, só a falta de permissão avisava algo e o resto
