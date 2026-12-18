@@ -102,7 +102,7 @@ function montar() {
     var tecla = function (v, rot, cls) { return '<button type="button" class="pl-k' + (cls ? ' ' + cls : '') + '" data-k="' + v + '"' + (rot ? ' aria-label="' + rot + '"' : '') + '>' + (v === 'x' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6z"/><path d="m12 9.5 5 5m0-5-5 5"/></svg>' : v) + '</button>'; };
     var k = ''; for (var i = 1; i <= 9; i++) k += tecla(String(i));
     k += '<span></span>' + tecla('0') + tecla('x', T('Apagar'), 'pl-del');
-    box.innerHTML = '<div class="pl-in"><img src="icons/icon-192.png" alt="" class="pl-logo">' +
+    box.innerHTML = '<div class="pl-art" id="pinArt" aria-hidden="true"></div><div class="pl-in">' +
       '<h2 id="pinT">' + T('App bloqueado') + '</h2><p class="pl-p" id="pinP">' + T('Digite seu PIN para ver seus números.') + '</p>' +
       '<div class="pl-dots" id="pinDots" aria-hidden="true"></div><p class="pl-err" id="pinErr" role="alert"></p>' +
       '<div class="pl-kp" id="pinKp">' + k + '</div>' +
@@ -111,6 +111,8 @@ function montar() {
     el('pinKp').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) tocar(b.dataset.k); });
     el('pinEsq').addEventListener('click', esqueci);
   }
+  /* a montanha com o personagem da pessoa subindo: desenhada pelo index.html (window.piArte), que carrega depois deste arquivo */
+  try { if (window.piArte) window.piArte(); } catch (e) {}
   digitado = ''; pontos(); el('pinEsqBox').hidden = true; el('pinEsq').hidden = false; aviso();
 }
 function pontos(erro) {
