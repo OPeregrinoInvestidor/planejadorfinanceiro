@@ -2150,7 +2150,7 @@ const KW=[['mercado livre','Compras'],['plano de saude','Saúde'],['supermercado
 ['parcela','Dívidas'],['fatura','Dívidas'],['cartao','Dívidas'],['emprestimo','Dívidas'],['financiamento','Dívidas'],['prestacao','Dívidas'],
 ['investi','Investimentos'],['investimento','Investimentos'],['aporte','Investimentos'],['tesouro','Investimentos'],['cdb','Investimentos'],['poupanca','Investimentos']];
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const STOP=new Set('gastei paguei comprei foi deu custou gasto paga pago de do da dos das no na nos nas num numa em com o a os as um uma pra para por hoje ontem anteontem reais real r$ conto contos pila dia e mais'.split(' '));
+const STOP=new Set('gastei paguei comprei foi deu custou gasto paga pago de do da dos das no na nos nas num numa em com o a os as um uma pra para por hoje ontem anteontem reais real r$ conto contos pila dia e mais torrei gastamos pagamos compramos coloquei botei anota anotar anote lanca lancar lance registra registrar adiciona adicionar coloca bota foram ai la aqui ali'.split(' '));
 const KW2=[['uber','Conforto'],['99','Conforto'],['taxi','Conforto'],['academia','Conforto'],['salao','Conforto'],['cabeleireiro','Conforto'],['barbeiro','Conforto'],['barbearia','Conforto'],['manicure','Conforto'],['diarista','Conforto'],['faxina','Conforto'],['lavanderia','Conforto'],['delivery','Conforto'],
 ['viagem','Metas'],['meta','Metas'],['guardei','Metas'],['poupei','Metas'],['separei','Metas'],['intercambio','Metas'],['casamento','Metas'],
 ['acao','Liberdade financeira'],['acoes','Liberdade financeira'],['fii','Liberdade financeira'],['fiis','Liberdade financeira'],['previdencia','Liberdade financeira'],['cripto','Liberdade financeira'],['bitcoin','Liberdade financeira'],['reserva','Liberdade financeira'],['renda fixa','Liberdade financeira'],
@@ -2275,7 +2275,7 @@ function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div
    "corrige para lazer". Muda só o que a frase traz (valor, data, cartão, categoria ou, sem nada disso, a descrição). */
 function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id)),x=o&&S.log.find(l=>l.id===o.id);
   if(!x){say({k:'b',t:T('Não há lançamento para corrigir.')});return}
-  let r=(EN?t:numFalado(t)).replace(EN?/^\s*(?:actually|correction|fix it|no,?\s*it\s+was|oops)\b[\s,:]*(?:it\s+was|to)?\s*/i:/^\s*(?:na verdade|corrig\w*|corrij\w*|era|n[aã]o,?\s*(?:foi|era)|errei|ops|opa,?\s*(?:foi|era))\b[\s,:]*(?:(?:foi|era|para|pra|o valor|a data|o cart[aã]o|a categoria)\b\s*)*/i,'');
+  let r=(EN?arrumaTexto(t):numFalado(arrumaTexto(t))).replace(EN?/^\s*(?:actually|correction|fix it|no,?\s*it\s+was|oops)\b[\s,:]*(?:it\s+was|to)?\s*/i:/^\s*(?:na verdade|corrig\w*|corrij\w*|era|n[aã]o,?\s*(?:foi|era)|errei|ops|opa,?\s*(?:foi|era))\b[\s,:]*(?:(?:foi|era|para|pra|o valor|a data|o cart[aã]o|a categoria)\b\s*)*/i,'');
   const G=grupo(x),feito=[],ad=achaData(r),temData=norm(ad.t).replace(/\s+/g,' ').trim()!==norm(r).replace(/\s+/g,' ').trim();r=ad.t;
   const ac=achaCartao(r);if(ac)r=ac.t;
   const nc=norm(r),cat=Object.keys(CAT).find(c=>new RegExp('(^|\\s)'+norm(T(c)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|\\s|[.,!?])').test(nc));
@@ -2289,6 +2289,42 @@ function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.
   if(ac&&ac.aviso)say({k:'b',t:ac.aviso,...(ac.nome!==undefined?{addct:ac.nome}:{})});
   if(!feito.length){say({k:'b',t:T('Não entendi o que corrigir. Tente "na verdade foi 25", "era no Nubank" ou "foi ontem".')});return}
   touched();renderLog();say({k:'b',t:tl`Corrigi: ${feito.join(', ')}.`});say({k:'b',id:x.id})}
+/* Erros de digitação e do ditado, sem IA. Antes de ler a frase:
+   - abreviações comuns viram a palavra inteira (hj, ont, cc, cartao de cred...);
+   - "rs 20", "20rs", "20 reias" viram R$ 20 / 20 reais; letras repetidas ("mercadoooo") encolhem;
+   - cada palavra desconhecida com 4 letras ou mais é comparada com as palavras que o chat conhece (meses, dias da semana,
+     cartão, crédito, parcelas, verbos de gasto, palavras das categorias e nomes dos cartões cadastrados). Se estiver a uma letra
+     de diferença (duas, em palavras de 8 letras ou mais) e começar com a mesma letra, troca: "mercdo", "dezenbro", "catão", "nubak". */
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<lo)lo=v}if(lo>max)return max+1;p=c}return p[b.length]}
+const DIC_PT='ontem anteontem hoje semana passada passado cartão crédito débito dinheiro parcelas parcelado parcelada vezes prestações reais centavos gastei paguei comprei gastamos pagamos compramos custou primeiro corrige corrigir verdade mercado supermercado padaria farmácia restaurante gasolina combustível estacionamento almoço jantar lanche cerveja academia aluguel condomínio internet energia celular telefone remédio consulta dentista escola faculdade presente sorvete chocolate shopping roupa sapato viagem ifood uber pizza hamburguer'.split(' '),
+  DIC_EN='yesterday today last week card credit debit cash installments payments dollars cents spent paid bought groceries grocery restaurant coffee dinner lunch gas parking pharmacy'.split(' ');
+let DICK=null;
+function dicionario(){if(!DICK){DICK=new Map();for(const w of (EN?DIC_EN:DIC_PT))DICK.set(norm(w),w);for(const[k]of (EN?KWEN:KW.concat(KW2)))if(/^[a-z]{4,}$/.test(k)&&!DICK.has(k))DICK.set(k,k)}
+  const m=new Map(DICK);for(const c of ctList()){const n=(c.n||'').trim();if(n.length>=4&&!/\s/.test(n))m.set(norm(n),n)}return m}
+const ABREV_PT=[[/\b(?:hj|hje|hoj)\b/gi,'hoje'],[/\b(?:ont|ontm|onte|otem|onti)\b/gi,'ontem'],[/\bantiontem\b/gi,'anteontem'],[/\bcart(?:aum|ao|ão|aõ|âo)\b/gi,'cartão'],[/\bcc\b/gi,'cartão de crédito'],[/\bcred\b/gi,'crédito'],[/\bdeb\b/gi,'débito'],
+  [/\bmerc\b/gi,'mercado'],[/\bsupermerc\b/gi,'supermercado'],[/\bfarm\b/gi,'farmácia'],[/\bgas\b(?=\s+de\s+cozinha)/gi,'gás'],[/\bpq\b/gi,'porque'],[/\btb\b/gi,'também'],[/\bvc\b/gi,'você'],[/\bpra\b/gi,'para'],[/\bnubak\b/gi,'nubank']];
+function arrumaTexto(t){
+  /* \b do JavaScript acha que "á" separa palavras ("farm" dentro de "farmácia"): confere as letras dos lados */
+  if(!EN){for(const[r,w]of ABREV_PT)t=t.replace(r,(m,...a)=>{const i=a[a.length-2],src=a[a.length-1],L=/[a-zà-ú0-9]/i;return L.test(src[i-1]||'')||L.test(src[i+m.length]||'')?m:w});
+    t=t.replace(/(^|[\s(])(?:rs|r\s?\$|r)\s*(?=\d)/gi,'$1R$ ').replace(/(\d)\s*(?:rs|reias|reiais|rais|reaus|reas|reals|reis)\b/gi,'$1 reais').replace(/(\d)\s*real\b/gi,'$1 real')}
+  else t=t.replace(/(\d)\s*(?:dolars|dollar|dolar|dollers|bux)\b/gi,'$1 dollars').replace(/\busd\s*(?=\d)/gi,'$');
+  t=t.replace(/([a-zà-ú])\1{2,}/gi,'$1');
+  /* mês com erro só onde só pode ser mês: depois de "10 de", "dia 10" ou "10/" ("dezenbro", "dezembo", "janero") */
+  const MS=EN?MESEN:MESN.map((m,i)=>i===2?'março':m);
+  t=t.replace(EN?/\b(\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?)([a-z]{3,})|\b([a-z]{3,})(\s+\d{1,2}\b)/gi:/\b(\d{1,2}\s*(?:de\s+|\/\s*)|primeiro\s+de\s+)([a-zà-ú]{4,})/gi,(all,a,w,w2,b)=>{const x=w||w2,n=norm(x);if(MS.some(m=>norm(m)===n))return all;
+    let best=null;for(const m of MS){const k=norm(m);if(k[0]===n[0]&&lev(n,k,2)<=(n.length>=6?2:1))best=m}if(!best)return all;return w?a+best:best+b});
+  const D=dicionario();
+  const cap=(w,b)=>w[0]===w[0].toUpperCase()&&w.slice(1)===w.slice(1).toLowerCase()?b[0].toUpperCase()+b.slice(1):b;
+  return t.replace(/[A-Za-zÀ-ú]{4,}/g,w=>{const n=norm(w);
+    /* palavra certa sem acento ("farmacia") ganha o acento */
+    if(D.has(n)){const v=D.get(n);return v!==n&&norm(w)===w.toLowerCase()&&(w===w.toLowerCase()||w===cap(w,w.toLowerCase()))?cap(w,v):w}
+    if(n.length<5||D.has(n.replace(/s$/,''))||STOP.has(n)||STOPEN.has(n))return w;
+    const max=n.length>=8?2:1;let best=null,bd=max+1;
+    /* troca de som comum na escrita: x/ch ("lanxe"), ss/ç, s/z */
+    const vs=[n,n.replace(/x/g,'ch'),n.replace(/ss/g,'c'),n.replace(/z/g,'s')];
+    for(const[k,v]of D){if(k[0]!==n[0])continue;for(const x of vs){if(Math.abs(k.length-x.length)>max)continue;const d=lev(x,k,max);if(d<bd){bd=d;best=v}}}
+    return best?cap(w,best):w})}
 function handle(t){
   t=t.trim();if(!t)return;say({k:'u',t});const n=norm(t);
   if(/^(desfaz|apaga|cancela|remove|undo|delete|cancel)/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
@@ -2296,7 +2332,7 @@ function handle(t){
   if(/quanto|total|resumo|how much|summary/.test(n)&&!/\d/.test(n)){const m=S.ref,L=monthLog(m),tot=sum(L),b=budget(),by={};for(const x of L)by[x.c]=(by[x.c]||0)+x.v;
     const top=Object.entries(by).sort((a,c)=>c[1]-a[1]).slice(0,3).map(([c,v])=>`${T(c)} ${brl(v)}`).join(', ');
     say({k:'b',t:L.length?(b.exp?tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)} de ${brl(b.exp)} planejados. Maiores categorias: ${top}.`:tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)}. Maiores categorias: ${top}.`):tl`Ainda não há gastos anotados em ${monthName(S.ref)}.`});return}
-  if(!EN)t=numFalado(t);
+  t=arrumaTexto(t);if(!EN)t=numFalado(t);
   const segs=splitMsg(t);if(!segs.length){say({k:'b',t:'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".'});return}
   for(const sg0 of segs){const ad=achaData(sg0),pp=parseParc(ad.t),sg1=pp?pp.t:ad.t,ac=achaCartao(sg1),sg=ac?ac.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
     const dt=ad.dt,d=describe(sg,v.raw),c=catAprendida(d)||guessCat(sg);
