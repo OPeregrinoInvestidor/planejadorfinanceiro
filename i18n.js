@@ -112,7 +112,7 @@ var EN = {
 '% da receita': '% of income', 'Total': 'Total', 'Percentual da receita para {0}': 'Percent of income for {0}',
 /* categorias */
 'Custos fixos': 'Fixed costs', 'Conforto': 'Comfort', 'Prazeres': 'Fun', 'Liberdade financeira': 'Financial freedom', 'Conhecimento': 'Knowledge',
-'Salário': 'Salary', 'Renda extra': 'Side income', 'Aluguéis': 'Rental income', 'Pró-labore': "Owner's draw", 'Outros': 'Other',
+'Salário': 'Salary', 'Renda extra': 'Side income', 'Aluguéis': 'Rental income', 'Pró-labore': "Owner's draw", 'Empresa / CNPJ': 'Business (company)', 'Outros': 'Other',
 
 /* ---------- gastos ---------- */
 'Escreva ou fale o gasto, como numa conversa, e ele é anotado na hora. Depois compare com o que você planejou no orçamento.':
