@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=5"></script>
+<script src="i18n.js?v=6"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planejador Peregrino · Organização e planejamento financeiro</title>
@@ -1546,6 +1546,11 @@ const diaEm=(y,m0,d)=>{const t=new Date(y,m0,1),fim=new Date(t.getFullYear(),t.g
 const ctFech=c=>{const V=+c.venc||1;return +c.fech||(V>7?V-7:V+21)};
 function ctFatura(c,y,m0){const V=+c.venc||1,F=ctFech(c),fm=F<V?m0:m0-1,fim=diaEm(y,fm,F),ini=diaEm(y,fm-1,F),its=S.log.filter(x=>x.ct===c.id&&x.dt>ini&&x.dt<=fim);
   return{venc:diaEm(y,m0,V),fecha:fim,its,tot:sum(its)}}
+/* Em qual fatura cai uma compra do dia dt: a que fecha no primeiro fechamento a partir de dt (o dia do fechamento ainda entra nela). */
+function ctFaturaDe(c,dt){if(!c||!+c.venc||!dt)return null;const[y,m]=dt.split('-').map(Number),V=+c.venc,F=ctFech(c);
+  for(let m0=m-2;m0<=m+2;m0++){const fm=F<V?m0:m0-1,fim=diaEm(y,fm,F),ini=diaEm(y,fm-1,F);if(dt>ini&&dt<=fim)return{venc:diaEm(y,m0,V),fecha:fim}}return null}
+const ctFatTxt=(id,dt,pc)=>{const f=ctFaturaDe(ctList().find(c=>c.id===id),dt);if(!f)return'';const mes=MES[+f.venc.slice(5,7)-1];
+  return ' '+(pc?tl`A 1ª parcela entra na fatura de ${mes} (fecha ${fmtDM(f.fecha)}, vence ${fmtDM(f.venc)}).`:tl`Entra na fatura de ${mes} (fecha ${fmtDM(f.fecha)}, vence ${fmtDM(f.venc)}).`)};
 function ctProx(c,k=0){const h=iso(new Date()),d=new Date();let y=d.getFullYear(),m0=d.getMonth();if(diaEm(y,m0,+c.venc||1)<h)m0++;return ctFatura(c,y,m0+k)}
 function ctHTML(c){return `<div class="card" data-ct="${esc(c.id)}"><div class="topr"><input data-f="n" value="${esc(c.n)}" aria-label="Nome do cartão" placeholder="Nome do cartão (ex.: Nubank)" translate="no"><button type="button" class="x" data-del aria-label="Remover cartão">×</button></div>
 <div class="fields"><label>Dia que fecha<input data-f="fech" inputmode="numeric" value="${esc(c.fech||'')}" placeholder="${esc(ctFech(c))}"></label><label>Dia que vence<input data-f="venc" inputmode="numeric" value="${esc(c.venc||'')}"></label></div>
@@ -1564,13 +1569,35 @@ $('#ctList').addEventListener('input',e=>{const el=e.target.closest('[data-ct]')
 $('#ctList').addEventListener('change',e=>{const f=e.target.dataset.f;if(f==='fech'||f==='venc')e.target.value=+e.target.value?Math.min(31,parseInt(e.target.value,10)):''});
 $('#ctList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const el=e.target.closest('[data-ct]'),id=el.dataset.ct;snapshotUndo('Cartão removido. Os gastos continuam anotados.');
   S.cartoes=ctList().filter(c=>c.id!==id);for(const x of S.log)if(x.ct===id)delete x.ct;touched();renderCtList();renderLog();renderChat()});
-/* "no nubank", "no cartão do itaú", "pelo inter": acha o cartão pelo nome e tira essas palavras da descrição.
-   "no cartão" sem nome vale quando só há um cartão. */
+/* Cartão no chat: "no nubank", "no cartão nu", "cartão do itaú", "pelo c6", "no crédito".
+   Compara o nome cadastrado sem espaços e acentos com até três palavras seguidas da frase, assim o ditado que escreve
+   "nu bank" ou "c 6" também acha o cartão. Logo depois de "cartão", basta o começo do nome ("cartão nu" acha "Nubank").
+   Sem nome, "no cartão" ou "no crédito" vale quando há um só cartão; com vários, o gasto fica sem cartão e o chat pede para escolher.
+   Débito, pix e dinheiro não são cartão de crédito: só saem da descrição. Devolve {id,t,aviso}. */
 const semAcento=n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[aáàâã]/gi,'[aáàâã]').replace(/[eéê]/gi,'[eéê]').replace(/[ií]/gi,'[ií]').replace(/[oóôõ]/gi,'[oóôõ]').replace(/[uúü]/gi,'[uúü]').replace(/[cç]/gi,'[cç]');
-function achaCartao(t){const L=ctList().filter(c=>(c.n||'').trim().length>1),pre=EN?'(?:(?:on|with|using)\\s+(?:my\\s+)?)?':'(?:(?:no|na|pelo|pela|com\\s+o|com\\s+a|com)\\s+)?(?:cart[aã]o\\s+(?:de\\s+cr[eé]dito\\s+)?(?:do\\s+|da\\s+)?)?';
-  for(const c of L.slice().sort((a,b)=>b.n.length-a.n.length)){const r=new RegExp('(^|\\s)'+pre+semAcento(c.n.trim())+(EN?'(?:\\s+card)?':'')+'(?=$|[\\s.,;!?])','i');if(r.test(t))return{id:c.id,t:t.replace(r,' ')}}
-  const g=EN?/(^|\s)(?:on|with)\s+(?:my\s+)?(?:credit\s+)?card\b/i:/(^|\s)(?:(?:no|pelo|com\s+o|com)\s+)?cart[aã]o(?:\s+de\s+cr[eé]dito)?\b|(^|\s)no\s+cr[eé]dito\b/i;
-  if(ctList().length===1&&g.test(t))return{id:ctList()[0].id,t:t.replace(g,' ')};return null}
+const ckey=x=>norm(x).replace(/[^a-z0-9]/g,'');
+function achaCartao(t){
+  t=t.replace(EN?/(?:^|\s)(?:(?:with|by|via|using|on)\s+)?(?:(?:my\s+)?debit(?:\s+card)?|cash|venmo|zelle)(?=$|[\s.,;!?])/gi:/(?:^|\s)(?:(?:no|na|via|com|pelo|pela|em|de)\s+)?(?:cart[aã]o\s+de\s+d[eé]bito|d[eé]bito|pix|dinheiro|esp[eé]cie)(?=$|[\s.,;!?])/gi,' ');
+  t=t.replace(/\bnew\s?bank\b/gi,'nubank').replace(/\bnu\s+bank\b/gi,'nubank');
+  const L=ctList().filter(c=>ckey(c.n||'').length>=2),w=t.split(/\s+/).filter(Boolean),k=w.map(ckey);
+  const PRE=EN?/^(on|with|using|my|credit|card|the)$/:/^(no|na|pelo|pela|com|o|a|cartao|de|credito|do|da)$/,
+    CT=EN?/^(card|credit)$/:/^(cartao|credito)$/;
+  const tira=(i,j,aviso,id)=>{let a=i;while(a>0&&PRE.test(k[a-1]))a--;return{id,aviso,t:w.slice(0,a).concat(w.slice(j)).join(' ')}};
+  let best=null;
+  for(let i=0;i<w.length;i++){const depois=i>0&&CT.test(k[i-1])||i>1&&CT.test(k[i-2])&&/^(do|da|de|of)$/.test(k[i-1]);
+    for(let n=1;n<=3&&i+n<=w.length;n++){const cat=k.slice(i,i+n).join('');if(!cat)continue;
+      for(const c of L){const nm=ckey(c.n),hit=(cat===nm&&(nm.length>=4||i>0&&PRE.test(k[i-1])))||depois&&cat.length>=2&&nm.startsWith(cat)&&n===1;
+        if(hit&&(!best||cat.length>best.len))best={i,j:i+n,id:c.id,len:cat.length}}}}
+  if(best)return tira(best.i,best.j,'',best.id);
+  /* só "no cartão" / "no crédito" */
+  const g=k.findIndex((x,i)=>CT.test(x)&&!(x==='credito'&&i>0&&k[i-1]==='cartao'));
+  if(g<0)return{id:null,t:w.join(' '),aviso:''};
+  let j=g+1;if(!EN&&k[j]==='de'&&k[j+1]==='credito')j+=2;if(EN&&k[g]==='credit'&&k[j]==='card')j++;
+  /* "cartão do santander" ou "cartão santander" sem esse cartão cadastrado: avisa e tira o nome da descrição */
+  const q=/^(do|da|of)$/.test(k[j]||'')?j+1:j,nome=k[q]&&!/^\d/.test(k[q])&&!STOP.has(k[q])&&!STOPEN.has(k[q])&&!/^(e|and)$/.test(k[q])?w[q].replace(/[.,;!?]+$/,''):'';
+  if(nome)return tira(g,q+1,ctList().length?tl`Não achei o cartão "${nome}" nos seus cartões. Escolha o cartão abaixo ou cadastre em Cartões de crédito, logo abaixo do chat.`:tl`Você ainda não tem o cartão "${nome}" cadastrado. Cadastre em Cartões de crédito, logo abaixo do chat, com os dias de fechamento e vencimento, e depois escolha o cartão aqui.`,null);
+  if(ctList().length===1)return tira(g,j,'',ctList()[0].id);
+  return tira(g,j,ctList().length?T('Em qual cartão? Escolha abaixo para a compra entrar na fatura certa.'):T('Você ainda não tem cartão cadastrado. Cadastre em Cartões de crédito, logo abaixo do chat, com os dias de fechamento e vencimento, e depois escolha o cartão aqui.'),null)}
 
 /* ---------- dívidas ---------- */
 function debtHTML(d){return `<div class="card" data-id="${esc(d.id)}"><div class="topr"><input data-f="n" value="${esc(d.n)}" aria-label="Nome da dívida" placeholder="Credor ou nome"><button class="x" data-del aria-label="Remover dívida">×</button></div>
@@ -2138,15 +2165,40 @@ const KWEN=[['ice cream','Prazeres'],['emergency fund','Liberdade financeira'],[
 ['uber','Conforto'],['lyft','Conforto'],['taxi','Conforto'],['gym','Conforto'],['haircut','Conforto'],['salon','Conforto'],['barber','Conforto'],['nails','Conforto'],['cleaning','Conforto'],['cleaner','Conforto'],['laundry','Conforto'],['delivery','Conforto'],['doordash','Conforto'],['amazon','Conforto'],['clothes','Conforto'],['shoes','Conforto'],['netflix','Conforto'],['spotify','Conforto'],['hulu','Conforto'],['disney','Conforto'],['subscription','Conforto'],['shopping','Conforto'],
 ['rent','Custos fixos'],['mortgage','Custos fixos'],['electricity','Custos fixos'],['electric','Custos fixos'],['power','Custos fixos'],['water','Custos fixos'],['internet','Custos fixos'],['phone','Custos fixos'],['insurance','Custos fixos'],['groceries','Custos fixos'],['grocery','Custos fixos'],['supermarket','Custos fixos'],['walmart','Custos fixos'],['costco','Custos fixos'],['target','Custos fixos'],['gas','Custos fixos'],['fuel','Custos fixos'],['bus','Custos fixos'],['subway','Custos fixos'],['metro','Custos fixos'],['train','Custos fixos'],['parking','Custos fixos'],['toll','Custos fixos'],['pharmacy','Custos fixos'],['medicine','Custos fixos'],['doctor','Custos fixos'],['dentist','Custos fixos'],['school','Custos fixos'],['daycare','Custos fixos'],['tithe','Custos fixos'],['church','Custos fixos'],['donation','Custos fixos'],['loan','Custos fixos'],['credit card','Custos fixos'],['bill','Custos fixos'],['bills','Custos fixos'],['car payment','Custos fixos'],['tax','Custos fixos'],['taxes','Custos fixos']];
 function guessCat(t){const n=' '+norm(t).replace(/[^a-z0-9 ]/g,' ')+' ',hit=k=>new RegExp(' '+k+'(s|es)? ').test(n);if(EN){for(const[k,c]of KWEN)if(hit(k))return c;return'Conforto'}for(const[k,c]of KW2)if(hit(k))return c;for(const[k,c]of KW)if(hit(k))return mapCat(c);return'Conforto'}
-function parseDate(t){const n=norm(t),d=new Date();let m;
-  if(EN){if(/\bday before yesterday\b/.test(n))d.setDate(d.getDate()-2);else if(/\byesterday\b/.test(n))d.setDate(d.getDate()-1);
-    else if(m=n.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):d.getFullYear();const x=new Date(y,+m[1]-1,+m[2]);if(!m[3]&&x>d)x.setFullYear(y-1);return iso(x)}
-    else if(m=n.match(/\bon the (\d{1,2})(?:st|nd|rd|th)?\b/)){const x=new Date(d.getFullYear(),d.getMonth(),+m[1]);if(x>d)x.setMonth(x.getMonth()-1);return iso(x)}
-    return iso(d)}
-  if(/\banteontem\b/.test(n))d.setDate(d.getDate()-2);else if(/\bontem\b/.test(n))d.setDate(d.getDate()-1);
-  else if(m=n.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):d.getFullYear();const x=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&x>d)x.setFullYear(y-1);return iso(x)}
-  else if(m=n.match(/\bdia (\d{1,2})\b/)){const x=new Date(d.getFullYear(),d.getMonth(),+m[1]);if(x>d)x.setMonth(x.getMonth()-1);return iso(x)}
-  return iso(d)}
+/* Datas no chat: "ontem", "anteontem", "10/12", "dia 10", "10 de dezembro", "dia primeiro de março de 2026", "sexta", "segunda passada".
+   achaData devolve a data e o texto sem as palavras de data, para a data não virar valor nem descrição.
+   Com o mês dito, o ano é o que deixa a data mais perto de hoje (até dois meses à frente vale, para compras agendadas).
+   Só "dia 25", sem mês, continua sendo o dia 25 que já passou. */
+const MESN=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],
+  MESEN=['january','february','march','april','may','june','july','august','september','october','november','december'],
+  SEMN=[['domingo'],['segunda','segunda-feira'],['terca','terca-feira'],['quarta','quarta-feira'],['quinta','quinta-feira'],['sexta','sexta-feira'],['sabado']],
+  SEMEN=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+function anoPerto(m0,d,y){const h=new Date();h.setHours(0,0,0,0);if(y)return new Date(y,m0,d);let x=new Date(h.getFullYear(),m0,d);
+  if(x-h>62*864e5)x=new Date(h.getFullYear()-1,m0,d);else if(h-x>303*864e5)x=new Date(h.getFullYear()+1,m0,d);return x}
+function achaData(t){const d=new Date();let m,s=t;const fora=r=>{s=s.replace(r,' ')},ok=(y,m0,dd)=>dd>=1&&dd<=31&&m0>=0&&m0<12&&new Date(y,m0,dd).getMonth()===m0;
+  const nt=norm(t);
+  if(EN){const MX=MESEN.join('|');
+    if(m=nt.match(new RegExp('\\b(?:on\\s+)?(?:the\\s+)?(?:('+MX+')\\s+(\\d{1,2})(?:st|nd|rd|th)?|(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?('+MX+'))(?:,?\\s+(\\d{4}))?\\b'))){
+      const m0=MESEN.indexOf(m[1]||m[4]),dd=+(m[2]||m[3]),y=m[5]?+m[5]:0;if(ok(y||2000,m0,dd)){fora(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'));return{dt:iso(anoPerto(m0,dd,y)),t:s}}}
+    if(/\bday before yesterday\b/i.test(s)){fora(/\bday before yesterday\b/i);d.setDate(d.getDate()-2);return{dt:iso(d),t:s}}
+    if(/\byesterday\b/i.test(s)){fora(/\byesterday\b/i);d.setDate(d.getDate()-1);return{dt:iso(d),t:s}}
+    if(/\btoday\b/i.test(s))fora(/\btoday\b/i);
+    if(m=s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):d.getFullYear();const x=new Date(y,+m[1]-1,+m[2]);if(!m[3]&&x>d)x.setFullYear(y-1);fora(m[0]);return{dt:iso(x),t:s}}
+    if(m=s.match(/\bon the (\d{1,2})(?:st|nd|rd|th)?\b/i)){const x=new Date(d.getFullYear(),d.getMonth(),+m[1]);if(x>d)x.setMonth(x.getMonth()-1);fora(m[0]);return{dt:iso(x),t:s}}
+    for(let w=0;w<7;w++){const r=new RegExp('\\b(?:(?:on|last)\\s+)?'+SEMEN[w]+'\\b','i');if(r.test(s)){let k=(d.getDay()-w+7)%7;if(/\blast\s+\w+day\b/i.test(s)&&!k)k=7;d.setDate(d.getDate()-k);fora(r);return{dt:iso(d),t:s}}}
+    return{dt:iso(d),t:s}}
+  const MX='janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
+  if(m=s.match(new RegExp('(?:\\b(?:no|em|d[oe])\\s+)?(?:\\bdia\\s+)?\\b(\\d{1,2}|primeiro|1[ºo°])\\s*(?:de\\s+|/\\s*)?('+MX+')\\b(?:\\s*(?:de\\s+|/\\s*)?(\\d{4})\\b)?','i'))){
+    const m0=MESN.indexOf(norm(m[2])),dd=/^\d+$/.test(m[1])?+m[1]:1,y=m[3]?+m[3]:0;if(/\bdia\s|\d\s*(?:de\s|\/)|primeiro|º|°/i.test(m[0])&&ok(y||2000,m0,dd)){fora(m[0]);return{dt:iso(anoPerto(m0,dd,y)),t:s}}}
+  if(/\banteontem\b/i.test(s)){fora(/\banteontem\b/i);d.setDate(d.getDate()-2);return{dt:iso(d),t:s}}
+  if(/\bontem\b/i.test(s)){fora(/\bontem\b/i);d.setDate(d.getDate()-1);return{dt:iso(d),t:s}}
+  if(/\bhoje\b/i.test(s))fora(/\bhoje\b/i);
+  if(m=s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):d.getFullYear();const x=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&x>d)x.setFullYear(y-1);fora(m[0]);return{dt:iso(x),t:s}}
+  if(m=s.match(/(?:\b(?:no|em)\s+)?\bdia\s+(\d{1,2}|primeiro)\b/i)){const dd=/^\d+$/.test(m[1])?+m[1]:1;if(dd>=1&&dd<=31){const x=new Date(d.getFullYear(),d.getMonth(),dd);if(x>d)x.setMonth(x.getMonth()-1);fora(m[0]);return{dt:iso(x),t:s}}}
+  for(let w=0;w<7;w++){const r=new RegExp('(?:\\b(?:na|no|nessa|nesse|n[ae]st[ae]|[uú]ltim[ao])\\s+)?\\b(?:'+SEMN[w].map(x=>semAcento(x)).join('|')+')(?:-feira)?(?:\\s+passad[ao])?(?=$|[\\s.,;!?])','i');
+    if(m=s.match(r)){let k=(d.getDay()-w+7)%7;if(!k&&/passad|[uú]ltim/i.test(m[0]))k=7;d.setDate(d.getDate()-k);fora(m[0]);return{dt:iso(d),t:s}}}
+  return{dt:iso(d),t:s}}
+const parseDate=t=>achaData(t).dt;
 const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 /* Números falados: o ditado do iPhone escreve muitos valores por extenso ("cinquenta reais", "dois mil e quinhentos")
    e "3 mil" / "1,5 mil". Tudo vira algarismo antes de ler o gasto. "um"/"uma" sozinhos só contam antes de real, reais ou mil. */
@@ -2174,7 +2226,7 @@ function parseValue(t){
   let s=t.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bdia \d{1,2}\b/gi,' ');let m;
   if(m=s.match(/(\d[\d.]*)\s*(?:reais|real)\s*e\s*(\d{1,2})\s*centavos?/i))return{v:num(m[1])+(+m[2])/100,raw:m[0]};
   if(!/\d\s*(?:reais|real)\b|r\$/i.test(s)&&(m=s.match(/\b(\d{1,2})\s*centavos?\b/i))&&(s.match(/\d+/g)||[]).length===1)return{v:+m[1]/100,raw:m[0]};
-  const all=[...s.matchAll(/(r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*(?:reais|real|conto|contos|pila)\b)?/gi)];
+  const all=[...s.matchAll(/(r\$\s*)?(?<![a-zà-ú])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*(?:reais|real|conto|contos|pila)\b)?/gi)];
   if(!all.length)return null;const pick=all.find(x=>x[1]||x[3])||all[all.length-1];return{v:num(pick[2]),raw:pick[0]}}
 const STOPEN=new Set('spent spend paid pay bought buy cost costs was for on at of the a an in to with today yesterday before dollars dollar bucks usd $ and plus day my some'.split(' '));
 function describe(t,raw){if(EN){const s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bon the \d{1,2}(st|nd|rd|th)?\b/gi,' ');
@@ -2197,7 +2249,9 @@ const parcTxt=x=>x.pc?` ${x.pc.i}/${x.pc.n}`:'';
 const grupo=x=>x&&x.pc?S.log.filter(l=>l.pc&&l.pc.g===x.pc.g):x?[x]:[];
 function tiraGasto(id){const x=S.log.find(l=>l.id===id),g=x&&x.pc&&x.pc.g;S.log=S.log.filter(l=>l.id!==id&&!(g&&l.pc&&l.pc.g===g))}
 function splitMsg(t){const parts=t.split(EN?/;|\n|,\s+(?=\D)|\s+and\s+(?=(?:also\s+)?\D*\d)/i:/;|\n|,\s+(?=\D)|\s+e\s+(?!\d+\s*centavos)(?=(?:mais\s+)?\D*\d)/i).map(x=>x.trim()).filter(Boolean),out=[];let carry='';
-  for(const p of parts){if(/\d/.test(p)){out.push((carry+' '+p).trim());carry=''}else carry+=' '+p}if(carry&&out.length)out[out.length-1]+=' '+carry;return out}
+  /* um pedaço sem valor ("dia 10 de dezembro", "no cartão nu", "em 3x") é parte do gasto anterior; antes do primeiro valor, vai para o próximo */
+  const temValor=p=>{const a=achaData(p).t,pp=parseParc(a),b=pp?pp.t:a,ac=achaCartao(b);return /\d/.test(ac?ac.t:b)};
+  for(const p of parts){if(temValor(p)){out.push((carry+' '+p).trim());carry=''}else if(out.length)out[out.length-1]+=' '+p;else carry+=' '+p}if(carry&&out.length)out[out.length-1]+=' '+carry;return out}
 S.chat=S.chat||[];
 function say(o){S.chat.push(o);if(S.chat.length>60)S.chat=S.chat.slice(-60);save();renderChat()}
 function botFor(o){
@@ -2206,10 +2260,10 @@ function botFor(o){
     const opts=Object.keys(CAT).map(c=>`<option value="${esc(c)}"${c===x.c?' selected':''}>${esc(c)}</option>`).join(''),
       cts=ctList().length?`<select data-ctsel="${esc(x.id)}" aria-label="Cartão" translate="no"><option value="">${esc(T('Sem cartão'))}</option>${ctList().map(c=>`<option value="${esc(c.id)}"${c.id===x.ct?' selected':''}>${esc(c.n||T('Cartão'))}</option>`).join('')}</select>`:'';
     if(x.pc){const G=grupo(x).sort((a,c)=>a.pc.i-c.pc.i),tot=sum(G),ult=G[G.length-1],ms=m=>monthName(m.slice(0,7));
-      return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
-    return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+      return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+    return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
   return `<div class="msg b">${esc(o.t)}</div>`}
-function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
+function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
 function handle(t){
   t=t.trim();if(!t)return;say({k:'u',t});const n=norm(t);
   if(/^(desfaz|apaga|cancela|remove|undo|delete|cancel)/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
@@ -2218,13 +2272,13 @@ function handle(t){
     say({k:'b',t:L.length?(b.exp?tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)} de ${brl(b.exp)} planejados. Maiores categorias: ${top}.`:tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)}. Maiores categorias: ${top}.`):tl`Ainda não há gastos anotados em ${monthName(S.ref)}.`});return}
   if(!EN)t=numFalado(t);
   const segs=splitMsg(t);if(!segs.length){say({k:'b',t:'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".'});return}
-  for(const sg0 of segs){const ac=achaCartao(sg0),sg1=ac?ac.t:sg0,pp=parseParc(sg1),sg=pp?pp.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
-    const dt=parseDate(sg),d=describe(sg,v.raw),c=guessCat(sg);
-    const ct=ac?{ct:ac.id}:{};
-    if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id});continue}
+  for(const sg0 of segs){const ad=achaData(sg0),pp=parseParc(ad.t),sg1=pp?pp.t:ad.t,ac=achaCartao(sg1),sg=ac?ac.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
+    const dt=ad.dt,d=describe(sg,v.raw),c=guessCat(sg);
+    const ct=ac&&ac.id?{ct:ac.id}:{},av=ac&&ac.aviso;
+    if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id});if(av)say({k:'b',t:av});continue}
     const n=pp.n,cts=Math.round(v.v*100)*(pp.each?n:1),base=Math.floor(cts/n),rest=cts-base*n,g=nid();let first;
     for(let i=0;i<n;i++){const x={id:nid(),dt:somaMesData(dt,i),d,c,v:(base+(i<rest?1:0))/100,pc:{g,i:i+1,n},...ct};S.log.push(x);if(!i)first=x}
-    say({k:'b',id:first.id})}
+    say({k:'b',id:first.id});if(av)say({k:'b',t:av})}
   touched();renderLog()}
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cIn').value;$('#cIn').value='';handle(t);$('#cIn').focus()});
 $('#msgs').addEventListener('change',e=>{const ci=e.target.dataset.ctsel,cx=ci&&S.log.find(l=>l.id===ci);if(cx){for(const l of grupo(cx)){if(e.target.value)l.ct=e.target.value;else delete l.ct}touched();renderLog();return}
@@ -2245,17 +2299,35 @@ if(SR){const mic=$('#mic'),cIn=$('#cIn'),IOS=/iP(hone|ad|od)/.test(navigator.use
   const MIC_ERR={'not-allowed':'perm','service-not-allowed':'perm',network:'net','language-not-supported':'net','audio-capture':'cap','no-speech':'mudo'};
   const off=()=>{rec=null;mic.classList.remove('rec');mic.setAttribute('aria-label','Falar o gasto')};
   const fail=k=>{if(IOS&&navigator.standalone&&k!=='mudo'&&k!=='cap')k='pwa';say({k:'b',t:MIC_MSG[k]||MIC_MSG.x});if(k!=='mudo')cIn.focus()};
-  mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){off()}return}
-    let heard='',done=false,erro=false;
-    const send=()=>{if(done||!heard)return;done=true;cIn.value='';handle(heard)};
-    try{const r=rec=new SR();r.lang=LG;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-      r.onresult=e=>{if(rec!==r)return;/* o iPhone repete a frase inteira a cada pedaço: usa só o último resultado */
-        heard=String(e.results[e.results.length-1][0].transcript||'').replace(/\s+/g,' ').trim();cIn.value=heard;
-        if(e.results[e.results.length-1].isFinal)send()};
-      r.onerror=ev=>{if(rec!==r)return;erro=true;if(ev.error==='aborted'||heard)return;fail(MIC_ERR[ev.error]||'x')};
-      /* alguns aparelhos (iPhone) encerram sem marcar o resultado como final: manda o que foi ouvido */
-      r.onend=()=>{if(rec!==r)return;off();if(heard)send();else if(!erro)fail('mudo')};
-      r.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){off();fail('x')}}}
+  /* iPhone (Safari usa o ditado da Apple por trás) falhava "às vezes": marcava a frase como final logo na primeira pausa e o
+     resto se perdia, às vezes não chamava onend e o botão ficava preso no vermelho, e um toque antes de o áudio abrir perdia
+     as primeiras palavras. Agora: (1) a frase é montada com todos os pedaços, porque o iPhone ora repete a frase inteira,
+     ora manda só o pedaço novo; (2) o envio espera 1,2 s sem fala nova em vez de confiar no "final"; (3) só mostra
+     "Ouvindo" quando o áudio abriu; (4) relógios de segurança param tudo se o navegador não der sinal; (5) o reconhecimento
+     anterior é abortado antes de começar outro. */
+  const PH=cIn.placeholder;let gen=0,last=0;
+  const junta=res=>{let txt='';for(let i=0;i<res.length;i++){const p=String(res[i][0]&&res[i][0].transcript||'').replace(/\s+/g,' ').trim();if(!p)continue;
+      const a=norm(txt),b=norm(p);if(!txt||b.startsWith(a))txt=p;else if(!a.endsWith(b)&&!a.includes(b))txt+=' '+p}return txt};
+  const off2=()=>{off();cIn.placeholder=PH};
+  mic.onclick=()=>{const agora=Date.now();if(agora-last<400)return;last=agora;
+    if(rec){const r=rec;r._parei=true;try{r.stop()}catch(e){}setTimeout(()=>{if(rec===r){try{r.abort()}catch(e){}rec=null;off2();r._send&&r._send()}},1500);return}
+    const my=++gen;let heard='',done=false,erro=false,tSil=0,tIni=0,tMax=0;
+    const limpa=()=>{clearTimeout(tSil);clearTimeout(tIni);clearTimeout(tMax)};
+    const send=()=>{limpa();if(done||!heard)return;done=true;cIn.value='';handle(heard)};
+    let r;
+    try{r=rec=new SR();r.lang=LG;r.interimResults=true;r.continuous=IOS;r.maxAlternatives=1;r._send=send;
+      const para=()=>{if(rec!==r)return;r._parei=true;try{r.stop()}catch(e){}
+        /* se o navegador não chamar onend, encerra por conta própria */
+        setTimeout(()=>{if(rec===r){try{r.abort()}catch(e){}rec=null;off2();if(heard)send();else if(!erro)fail('mudo')}},1500)};
+      r.onstart=r.onaudiostart=()=>{if(rec!==r)return;cIn.placeholder=T('Ouvindo… fale o gasto')};
+      r.onresult=e=>{if(rec!==r||gen!==my)return;const h=junta(e.results);if(!h)return;heard=h;cIn.value=heard;clearTimeout(tIni);
+        clearTimeout(tSil);const fim=e.results[e.results.length-1].isFinal;tSil=setTimeout(para,fim&&!IOS?300:1200)};
+      r.onerror=ev=>{if(rec!==r)return;erro=true;if(heard)return;
+        if(ev.error==='aborted'){if(!r._parei)say({k:'b',t:T('O microfone parou antes de ouvir. Toque nele de novo e fale logo depois.')});return}
+        fail(MIC_ERR[ev.error]||'x')};
+      r.onend=()=>{if(rec!==r)return;limpa();rec=null;off2();if(heard)send();else if(!erro)fail('mudo')};
+      tIni=setTimeout(para,8000);tMax=setTimeout(para,20000);
+      r.start();mic.classList.add('rec');mic.setAttribute('aria-label','Parar de ouvir')}catch(err){if(rec===r)rec=null;limpa();off2();fail('x')}}}
 
 /* ---------- investimentos ---------- */
 const BRAPI_TOKEN='49CxxYws1ubxZx4g8wZ7xL';
