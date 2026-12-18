@@ -753,29 +753,34 @@ body.locked .lat{display:none!important}
 /* Bloqueio com PIN (bloqueio.js) */
 html.pin-on body{overflow:hidden}
 html.pin-on body>*:not(#pinLock){visibility:hidden!important}
-#pinLock{position:fixed;inset:0;z-index:2147483600;background:var(--bg);color:var(--ink);display:grid;place-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+#pinLock{position:fixed;inset:0;z-index:2147483600;background:var(--pine);color:var(--on);display:grid;grid-template-rows:minmax(110px,1fr) auto;justify-items:center;overflow:auto;padding:0 20px max(24px,env(safe-area-inset-bottom))}
+/* O fundo é a montanha da página inicial, com o personagem da pessoa subindo (desenhada por window.piArte, no fim do index.html) */
+.pl-art{grid-row:1;align-self:stretch;justify-self:stretch;margin-inline:-20px;position:relative;min-height:110px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.pl-art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pinLock[hidden]{display:none}
-.pl-in{width:min(340px,100%);display:grid;justify-items:center;gap:10px;text-align:center}
-.pl-logo{width:64px;height:64px;border-radius:16px}
+.pl-in{grid-row:2;width:min(340px,100%);display:grid;justify-items:center;gap:10px;text-align:center;position:relative;z-index:1;margin-top:-28px}
+@media(min-width:760px) and (min-aspect-ratio:1/1){#pinLock{grid-template-rows:1fr;align-items:center;padding-block:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-bottom))}.pl-art{position:fixed;inset:0;margin:0;-webkit-mask-image:none;mask-image:none}.pl-in{grid-row:1;justify-self:start;margin:0 0 0 clamp(24px,9vw,160px)}}
+
 .pl-in h2{margin:6px 0 0;font-size:24px}
-.pl-p{margin:0;color:var(--mut)}
+.pl-p{margin:0;color:var(--on2)}
 .pl-dots{display:flex;gap:14px;margin:14px 0 2px;min-height:16px}
-.pl-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--mut);box-sizing:border-box;transition:background .12s,border-color .12s}
-.pl-dots i.on{background:var(--ink);border-color:var(--ink)}
-.pl-dots.erro i{border-color:var(--red)}
+.pl-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--on3);box-sizing:border-box;transition:background .12s,border-color .12s}
+.pl-dots i.on{background:var(--on);border-color:var(--on)}
+.pl-dots.erro i{border-color:#ffb4ab}
 .pl-dots.treme{animation:plTreme .35s}
 @keyframes plTreme{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.pl-err{margin:0;min-height:1.5em;color:var(--red);font-size:14px}
+.pl-err{margin:0;min-height:1.5em;color:#ffb4ab;font-size:14px}
 .pl-kp{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px;margin:4px 0 6px}
 .pl-kp.off{opacity:.4;pointer-events:none}
-.pl-k{width:72px;height:72px;border-radius:50%;font-size:28px;font-weight:600;padding:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);border:0;color:var(--ink);font-variant-numeric:tabular-nums}
-.pl-k:active{background:color-mix(in srgb,var(--ink) 18%,transparent)}
-.pl-del{background:none}.pl-del svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.pl-link{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;font-size:15px}
+.pl-k{width:72px;height:72px;border-radius:50%;font-size:28px;font-weight:600;padding:0;display:grid;place-items:center;background:color-mix(in srgb,var(--on) 14%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:0;color:var(--on);font-variant-numeric:tabular-nums}
+.pl-k:active{background:color-mix(in srgb,var(--on) 28%,transparent)}
+.pl-del{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.pl-del svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.pl-link{background:none;border:0;color:var(--on2);text-decoration:underline;min-height:44px;font-size:15px}
 .pl-esq{display:grid;gap:12px;text-align:start;font-size:15px}.pl-esq p{margin:0}
 .pl-bt{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .pl-dng{color:var(--red);border-color:var(--red)}
-@media(max-height:620px){.pl-logo{display:none}.pl-k{width:60px;height:60px;font-size:24px}.pl-kp{grid-template-columns:repeat(3,60px);gap:10px 20px}}
+@media(max-height:760px){.pl-k{width:62px;height:62px;font-size:25px}.pl-kp{grid-template-columns:repeat(3,62px);gap:10px 22px}.pl-dots{margin-top:6px}.pl-in{gap:6px}}
+@media(max-height:620px){.pl-k{width:60px;height:60px;font-size:24px}.pl-kp{grid-template-columns:repeat(3,60px);gap:10px 20px}}
 .pin-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));gap:14px}
 .pin-in{letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .pin-conv{position:fixed;left:50%;transform:translateX(-50%);bottom:max(88px,calc(env(safe-area-inset-bottom,0px) + 88px));z-index:40;width:min(440px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:18px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.25);animation:pcIn .3s ease-out}
@@ -786,7 +791,9 @@ html.pin-on body>*:not(#pinLock){visibility:hidden!important}
 @media(prefers-reduced-motion:reduce){.pin-conv{animation:none}}
 body:has(#pinConv) .cs-dica{display:none!important}
 </style>
-<script>try{const t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t)window.__th=t;if(t&&(t.m==='escuro'))document.documentElement.dataset.theme='dark';else if(t&&t.m!=='auto')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<script>try{const t=JSON.parse(localStorage.getItem('pi-theme')||'null');if(t)window.__th=t;if(t&&(t.m==='escuro'))document.documentElement.dataset.theme='dark';else if(t&&t.m!=='auto')document.documentElement.dataset.theme='light';
+  /* cores de tema escolhidas (Oceano, Vinho, Personalizado...) já no começo, para a tela do PIN abrir nas cores da pessoa */
+  const v=JSON.parse(localStorage.getItem('pi-theme-v')||'null');if(v&&t&&!['claro','escuro','auto'].includes(t.m)){if(v.dark!=null)document.documentElement.dataset.theme=v.dark?'dark':'light';for(const k in v)if(k[0]==='-')document.documentElement.style.setProperty(k,v[k])}}catch(e){}</script>
 <script src="feedback.js?v=1" defer></script>
 <script src="consultoria.js?v=3" defer></script>
 <!-- Contador de visitas (GoatCounter): sem cookies e sem dados pessoais -->
@@ -794,7 +801,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
 </head>
 <body>
 <div id="pinLock" hidden role="dialog" aria-modal="true" aria-labelledby="pinT"></div>
-<script src="bloqueio.js?v=2"></script>
+<script src="bloqueio.js?v=3"></script>
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino</a>
   <nav aria-label="Páginas">
@@ -2817,7 +2824,12 @@ function avatarSVG(a){a=avOf(a);const hum=a.k==='homem'||a.k==='mulher',skin=hum
   return s}
 const avMini=(a,cls)=>`<svg viewBox="-22 -68 44 72" class="${cls||''}" aria-hidden="true">${avatarSVG(a)}</svg>`;
 {const s=document.querySelector('.scene svg').cloneNode(true);s.querySelectorAll('[id]').forEach(e=>{if(e.tagName!=='linearGradient')e.removeAttribute('id')});s.setAttribute('viewBox','0 10 640 390');s.setAttribute('preserveAspectRatio','xMidYMax slice');s.insertAdjacentHTML('beforeend','<g transform="translate(400 262) scale(.62)">'+avatarSVG()+'</g>');$('#authArt').appendChild(s);
-  const s2=s.cloneNode(true);s2.setAttribute('viewBox','0 0 640 420');$('#introArt').appendChild(s2)}
+  const s2=s.cloneNode(true);s2.setAttribute('viewBox','0 0 640 420');$('#introArt').appendChild(s2);
+  /* Tela do PIN (bloqueio.js): a mesma montanha, com o personagem escolhido subindo. Refeita a cada bloqueio, para seguir a troca de personagem. */
+  const base=s.cloneNode(true);base.querySelector('g[transform]').remove();base.setAttribute('viewBox','0 0 640 400');base.setAttribute('preserveAspectRatio','xMaxYMax slice');
+  const largo=matchMedia('(min-width:760px) and (min-aspect-ratio:1/1)');largo.addEventListener?.('change',()=>window.piArte());
+  window.piArte=()=>{const b=document.getElementById('pinArt');if(!b)return;const p=base.cloneNode(true);if(largo.matches){p.setAttribute('viewBox','0 -40 640 440');p.setAttribute('preserveAspectRatio','xMaxYMid slice')}p.insertAdjacentHTML('beforeend','<g transform="translate(400 262) scale(.62)">'+avatarSVG()+'</g>');b.replaceChildren(p)};
+  window.piArte()}
 const back=()=>location.origin+location.pathname;
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;
   const email=$('#aEmail').value.trim(),pass=$('#aPass').value,btn=$('#aBtn');
@@ -3076,7 +3088,7 @@ function applyTheme(t){const r=document.documentElement;t=t||{m:'claro'};for(con
     set('--pine',c.p);set('--pine2',dark?`color-mix(in srgb,${c.p},#fff 35%)`:`color-mix(in srgb,${c.p},#fff 12%)`);set('--sun',c.a);set('--bg',c.b);set('--ink',ink);set('--mut',dark?'#9fb2ae':'#566765');
     set('--card',`color-mix(in srgb,${c.b},${dark?'#fff':c.p} ${dark?6:5}%)`);set('--sky',`color-mix(in srgb,${c.b},${c.p} ${dark?35:18}%)`);set('--line',`color-mix(in srgb,${c.b},${ink} 14%)`);
     const lightP=lum(c.p)>.35;set('--on',lightP?'#10201e':'#f6faf9');set('--on2',lightP?'#22302e':'color-mix(in srgb,#fff 80%,'+c.p+')');set('--on3',lightP?'#33413f':'color-mix(in srgb,#fff 65%,'+c.p+')')}
-  try{localStorage.setItem('pi-theme',JSON.stringify(t))}catch(e){}}
+  try{localStorage.setItem('pi-theme',JSON.stringify(t));const v={dark:r.dataset.theme==='dark'};for(const k of ROOTV){const x=r.style.getPropertyValue(k);if(x)v[k]=x}localStorage.setItem('pi-theme-v',JSON.stringify(v))}catch(e){}}
 function applyDisc(){const d=!!S.perfil?.disc;document.body.classList.toggle('discreto',d);$('#eyeI').innerHTML=d?EYE_OFF:EYE_ON;$('#eyeT').textContent=d?'Mostrar valores':'Ocultar valores';$('#eye').setAttribute('aria-pressed',d);$('#eye').setAttribute('aria-label',d?'Mostrar valores':'Ocultar valores');if($('#pDisc'))$('#pDisc').checked=d}
 function mock(c,half){return `<span class="mock" style="background:${half?`linear-gradient(90deg,${c.b} 50%,${half} 50%)`:c.b}"><span class="mt" style="background:${c.p}"><i style="background:${c.a}"></i><i style="background:#fff"></i></span><span class="mb"><i style="background:${c.p};width:60%;opacity:.85"></i><i style="background:${c.a};width:35%"></i><i style="background:${lum(c.b)<.25?'#ffffff33':'#0000001a'};width:80%"></i></span></span>`}
 function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',L=AVPELO[a.k],pel=avPelo(a);
