@@ -260,5 +260,51 @@ document.addEventListener('DOMContentLoaded', function () {
   var m = el('lockM'); if (m) m.addEventListener('click', function () { var menu = el('menu'); if (menu) menu.hidden = true; var a = el('avBtn'); if (a) a.setAttribute('aria-expanded', 'false'); bloquear(); });
 });
 
+/* ---------- Convite: avisa uma vez que existe o bloqueio com PIN ----------
+   Aparece uma vez por aparelho (localStorage "pi-pin-convite"), com a pessoa já dentro do app, sem PIN ligado,
+   sem passo a passo, vídeo, janela ou painel abertos e depois de uns 8 segundos de uso.
+   Não aparece logo depois do convite para instalar o app. Enquanto aparece, o balão da consultoria fica escondido (CSS em index.html). "Ligar agora" leva ao Perfil com o formulário do PIN aberto. */
+(function () {
+  var CK = 'pi-pin-convite';
+  function visto() { try { return !!localStorage.getItem(CK); } catch (e) { return true; } }
+  function marcar(v) { try { localStorage.setItem(CK, JSON.stringify({ v: v, t: Date.now() })); } catch (e) {} }
+  function oculto(id) { var e = el(id); return !e || e.hidden; }
+  function livre() {
+    var b = document.body, a = document.activeElement;
+    if (document.hidden || preso || !b || b.classList.contains('locked') || b.classList.contains('intro')) return false;
+    if (document.querySelector('dialog[open]') || !oculto('tour') || !oculto('vid')) return false;
+    if (document.querySelector('.cs-p:not([hidden]),.fb-p:not([hidden])')) return false;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    if (location.hash === '#perfil') return false;
+    try { var ic = JSON.parse(localStorage.getItem('pi-inst-convite') || 'null'); if (ic && ic.t && Date.now() - ic.t < 10 * 60000) return false; } catch (e) {}
+    return true;
+  }
+  var tic = 0, vigia = 0;
+  function mostrar() {
+    var c = document.createElement('div');
+    c.id = 'pinConv'; c.className = 'pin-conv'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', T('Bloqueio com PIN'));
+    c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>' +
+      '<div><b>' + T('Proteja seus números com um PIN') + '</b><p>' + T('Se quiser, o app pode pedir um PIN toda vez que você abrir, para ninguém ver seus números se pegar seu celular ou computador.') + '</p>' +
+      '<div class="pin-conv-bt"><button type="button" class="pri" data-pc="sim">' + T('Ligar agora') + '</button><button type="button" data-pc="nao">' + T('Agora não') + '</button></div></div>';
+    document.body.appendChild(c);
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pc]'); if (!b) return;
+      var sim = b.dataset.pc === 'sim'; marcar(sim ? 'sim' : 'nao'); c.remove();
+      if (sim) {
+        location.hash = 'perfil';
+        setTimeout(function () { if (!cfg()) { modo = 'criar'; perfil(); } var bx = el('pinBox'); if (bx) { bx.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = bx.querySelector('.pin-in'); if (i) try { i.focus({ preventScroll: true }); } catch (er) {} } }, 350);
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (visto() || !(window.crypto && crypto.subtle)) return;
+    vigia = setInterval(function () {
+      if (cfg()) { marcar('ligado'); clearInterval(vigia); return; }
+      tic = livre() ? tic + 1 : 0; if (tic < 4) return;
+      clearInterval(vigia); mostrar();
+    }, 2000);
+  });
+})();
+
 window.PIBloqueio = { ativo: function () { return !!cfg(); }, bloquear: bloquear, preso: function () { return preso; } };
 })();
