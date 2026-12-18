@@ -102,7 +102,8 @@ function impostoMes(e,m){const r=e.regime;if(r==='mei')return{v:dasMEI(e),t:'DAS
   return{v:fat*(+e.aliq||0)/100,t:'Impostos estimados'}}
 
 /* ---------- plano: teste grátis e acesso ---------- */
-let SIM=null;try{const q=new URLSearchParams(location.search).get('empresas');if(q==='off')localStorage.removeItem('pi-emp-sim');else if(q==='fim'||q==='pago')localStorage.setItem('pi-emp-sim',q);SIM=localStorage.getItem('pi-emp-sim')}catch(e){}
+/* Segurança: as simulações (?empresas=...) só valem em localhost. No site de verdade, ninguém libera o Peregrino Empresas pela URL. */
+let SIM=null;try{if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&location.protocol!=='file:')localStorage.removeItem('pi-emp-sim');else{const q=new URLSearchParams(location.search).get('empresas');if(q==='off')localStorage.removeItem('pi-emp-sim');else if(q==='fim'||q==='pago')localStorage.setItem('pi-emp-sim',q);SIM=localStorage.getItem('pi-emp-sim')}}catch(e){}
 function diasTeste(){if(SIM==='fim')return 0;const e=ST();if(!e.inicio)return TESTE;return Math.max(0,Math.ceil((new Date(e.inicio).getTime()+TESTE*864e5-Date.now())/864e5))}
 /* Assinatura do Peregrino Empresas: tabela assinaturas_empresas (supabase/assinaturas-empresas.sql), escrita só pelo servidor.
    Vale até o fim do período pago, mesmo depois de cancelar. */

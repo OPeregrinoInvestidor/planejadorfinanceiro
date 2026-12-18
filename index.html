@@ -2683,7 +2683,9 @@ const PAGAMENTO={BR:'mercadopago',US:null};
 /* Preços por país, na moeda de cada um. Os preços do Brasil também estão em supabase/functions/assinatura/index.ts: mude nos dois. */
 const PRECOS={BR:{mes:14.90,ano:119},US:{mes:2.99,ano:24}};
 const PLANO_NOME={gratis:'Grátis',plus:'Peregrino+'};
-let PL_TESTE=null;try{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real'||q==='assinante')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}catch(e){}
+/* Segurança: as simulações (?planos=...) só valem no computador de quem desenvolve (localhost). No site de verdade, ninguém libera o Peregrino+ pela URL. */
+const SIM_LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.protocol==='file:';
+let PL_TESTE=null;try{if(!SIM_LOCAL)localStorage.removeItem('pi-planos-teste');else{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real'||q==='assinante')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}}catch(e){}
 /* ?planos=real liga a cobrança de verdade só neste navegador, para testar o pagamento antes de ligar para todos. */
 const PL_REAL=PL_TESTE==='real';if(PL_REAL)PL_TESTE=null;
 const COBRA=COBRANCA_ATIVA||PL_REAL;
