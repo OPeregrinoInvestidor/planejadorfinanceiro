@@ -200,6 +200,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .msg.b select{margin-top:8px;min-height:40px;padding:6px 8px;font-size:15px;width:auto}
 .msg.b .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .msg.b .acts button{min-height:40px;padding:6px 12px;font-size:14px}
+.msg.b .acts .dtl{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:600}.msg.b .acts .dtl input{min-height:40px;padding:6px 8px;font-size:15px;width:auto}
 .msg.b.ok{border-left:4px solid var(--sun)}
 .cbar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
 .cbar input{flex:1}
@@ -2329,9 +2330,9 @@ function parseValue(t){
   const all=[...s.matchAll(/(r\$\s*)?(?<![a-zà-ú])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*(?:reais|real|conto|contos|pila)\b)?/gi)];
   if(!all.length)return null;const pick=all.find(x=>x[1]||x[3])||all[all.length-1];return{v:num(pick[2]),raw:pick[0]}}
 const STOPEN=new Set('spent spend paid pay bought buy cost costs was for on at of the a an in to with today yesterday before dollars dollar bucks usd $ and plus day my some'.split(' '));
-function describe(t,raw){if(EN){const s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bon the \d{1,2}(st|nd|rd|th)?\b/gi,' ');
+function describe(t,raw){if(EN){const s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bon the \d{1,2}(st|nd|rd|th)?\b/gi,' ').replace(/\b(?:the\s+)?first\s+(?:installment|payment)\b/gi,' ');
     const w=s.split(/\s+/).filter(x=>x&&!STOPEN.has(norm(x).replace(/[^a-z$]/g,''))&&/[a-z]/i.test(x)).join(' ').replace(/[.,;!?]+$/,'');return w?w[0].toUpperCase()+w.slice(1,40):''}
-  let s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bdia \d{1,2}\b/gi,' ');
+  let s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bdia \d{1,2}\b/gi,' ').replace(/\b(?:a\s+)?(?:primeir[ao]|1[ªa]?)\s+parcela\b/gi,' ');
   const w=s.split(/\s+/).filter(x=>x&&!STOP.has(norm(x).replace(/[^a-z$]/g,''))&&/[a-zà-ú]/i.test(x)).join(' ').replace(/[.,;!?]+$/,'');return w?w[0].toUpperCase()+w.slice(1,40):''}
 /* Compras parceladas: "geladeira 1200 em 12x", "tv 3000 parcelado em 10", "12x de 150 no celular", "sofá 2400 em 8 vezes".
    O valor solto é o total da compra e é dividido igualmente (os centavos que sobram vão nas primeiras parcelas);
@@ -2360,8 +2361,8 @@ function botFor(o){
     const opts=Object.keys(CAT).map(c=>`<option value="${esc(c)}"${c===x.c?' selected':''}>${esc(c)}</option>`).join(''),
       cts=ctList().length?`<select data-ctsel="${esc(x.id)}" aria-label="Cartão" translate="no"><option value="">${esc(T('Sem cartão'))}</option>${ctList().map(c=>`<option value="${esc(c.id)}"${c.id===x.ct?' selected':''}>${esc(c.n||T('Cartão'))}</option>`).join('')}</select>`:'';
     if(x.pc){const G=grupo(x).sort((a,c)=>a.pc.i-c.pc.i),tot=sum(G),ult=G[G.length-1],ms=m=>monthName(m.slice(0,7));
-      return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
-    return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':x.dt.slice(0,7)>S.ref?tl` (entra nos gastos de ${esc(monthName(x.dt.slice(0,7)))})`:tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+      return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('1ª parcela'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(G[0].dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+    return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':x.dt.slice(0,7)>S.ref?tl` (entra nos gastos de ${esc(monthName(x.dt.slice(0,7)))})`:tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('Data'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(x.dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
   if(o.addct!==undefined)return `<div class="msg b">${esc(o.t)}<div class="acts"><button data-addct="${esc(o.addct)}" data-gid="${esc(o.gid||'')}">${esc(T('Cadastrar cartão'))}</button></div></div>`;
   return `<div class="msg b">${esc(o.t)}</div>`}
 function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Errou? Diga "na verdade foi 25" ou "era no Nubank". Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
@@ -2437,6 +2438,9 @@ function handle(t){
     say({k:'b',id:first.id});if(av)say({...av,gid:first.id})}
   touched();renderLog()}
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cIn').value;$('#cIn').value='';handle(t);$('#cIn').focus()});
+/* Data no próprio lançamento do chat: no parcelado é a data da 1ª parcela, e as outras vêm uma por mês depois dela. */
+$('#msgs').addEventListener('change',e=>{const di=e.target.dataset.dtsel,dx=di&&S.log.find(l=>l.id===di),dt=e.target.value;if(!dx||!/^\d{4}-\d{2}-\d{2}$/.test(dt))return;
+  e.stopImmediatePropagation();for(const l of grupo(dx))l.dt=l.pc?somaMesData(dt,l.pc.i-1):dt;touched();renderCalc();renderChat()});
 $('#msgs').addEventListener('change',e=>{const ci=e.target.dataset.ctsel,cx=ci&&S.log.find(l=>l.id===ci);if(cx){for(const l of grupo(cx)){if(e.target.value)l.ct=e.target.value;else delete l.ct}touched();renderLog();return}
   const id=e.target.dataset.cat;const x=id&&S.log.find(l=>l.id===id);if(!x)return;for(const l of grupo(x))l.c=e.target.value;touched();renderLog()});
 /* "Cadastrar cartão" no chat: cria o cartão já com o nome falado e leva até ele para preencher fechamento e vencimento */
