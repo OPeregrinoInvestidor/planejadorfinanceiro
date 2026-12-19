@@ -192,7 +192,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .summary{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;padding:16px 18px;border-radius:14px;background:var(--sky)}
 .summary div span{display:block;font-size:14px;color:var(--mut)}
 .summary b{font-size:22px}
-.chat{background:var(--card);border-radius:16px;display:grid;grid-template-rows:minmax(0,1fr) auto;height:min(300px,48vh);margin-bottom:24px;overflow:hidden}
+.chat{background:var(--card);border-radius:16px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;height:min(300px,48vh);margin-bottom:24px;overflow:hidden}
 .msgs{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:16px;line-height:1.4}
 .msg.u{align-self:flex-end;background:var(--pine);color:#fff;border-bottom-right-radius:4px}
@@ -204,6 +204,8 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .msg.b .acts .dtl{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:600}.msg.b .acts .dtl input{min-height:40px;padding:6px 8px;font-size:15px;width:auto}
 .msg.b.ok{border-left:4px solid var(--sun)}
 .cbar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.msg.u .mt{display:block;text-align:right;font-size:12px;opacity:.75;margin-top:2px;font-variant-numeric:tabular-nums}
+.cult{margin:0;padding:6px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:left;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.cult[hidden]{display:none}.cult svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .cbar input{flex:1}
 .cbar button{flex:none}
 #mic{width:48px;padding:0;font-size:0}
@@ -1020,7 +1022,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
 <section data-page="gastos" class="band"><div class="wrap">
   <div class="sec-head"><div><h2 id="hLog">Registro de gastos</h2><p>Escreva ou fale o gasto, como numa conversa, e ele é anotado na hora. Depois compare com o que você planejou no orçamento.</p></div></div>
 <div class="gtop">
-  <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div><p class="cult" id="cUlt" hidden></p>
   <form class="cbar" id="cForm"><input id="cIn" placeholder="Ex.: gastei 45 no mercado" autocomplete="off" aria-label="Escreva um gasto"><button type="button" id="mic" aria-label="Falar o gasto" hidden><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button><button class="pri" type="submit">Enviar</button></form></div>
   <div class="box gres" id="gRes"><div class="bh"><h3 id="gResT">Resumo do mês</h3></div>
     <div class="gsum"><div id="gRing"></div><div class="nums" id="gNums"></div></div>
@@ -2502,7 +2504,7 @@ function splitMsg(t){const parts=t.split(EN?/;|\n|,\s+(?=\D)|\s+and\s+(?=(?:also
 S.chat=S.chat||[];
 function say(o){S.chat.push(o);if(S.chat.length>60)S.chat=S.chat.slice(-60);save();renderChat()}
 function botFor(o){
-  if(o.k==='u')return `<div class="msg u" translate="no">${esc(o.t)}</div>`;
+  if(o.k==='u')return `<div class="msg u"><span translate="no">${esc(o.t)}</span>${o.ts?`<span class="mt">${esc(quandoMsg(o.ts))}</span>`:''}</div>`;
   if(o.id){const x=S.log.find(l=>l.id===o.id);if(!x)return `<div class="msg b">Lançamento removido.</div>`;
     const opts=Object.keys(CAT).map(c=>`<option value="${esc(c)}"${c===x.c?' selected':''}>${esc(c)}</option>`).join(''),
       cts=`<select data-ctsel="${esc(x.id)}" aria-label="${esc(T('Forma de pagamento'))}" translate="no">${fpOpts(x)}</select>`;
@@ -2511,7 +2513,16 @@ function botFor(o){
     return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${o.sm?` <span class="soma">(${esc(o.sm)})</span>`:''}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':x.dt.slice(0,7)>S.ref?tl` (entra nos gastos de ${esc(monthName(x.dt.slice(0,7)))})`:tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('Data'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(x.dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
   if(o.addct!==undefined)return `<div class="msg b">${esc(o.t)}<div class="acts"><button data-addct="${esc(o.addct)}" data-gid="${esc(o.gid||'')}">${esc(T('Cadastrar cartão'))}</button></div></div>`;
   return `<div class="msg b">${esc(o.t)}</div>`}
-function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pix, débito e dinheiro também: "uber 23 no pix". Errou? Diga "na verdade foi 25" ou "era no Nubank". Somo para você: "uber shopping 14 + 14" anota 28. Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
+/* Dia e hora de cada mensagem e do último registro, para a pessoa saber quando anotou gastos pela última vez.
+   Mensagens antigas (de antes desta versão) não têm hora guardada (ts) e ficam sem. */
+const horaMsg=ts=>new Date(ts).toLocaleTimeString(LG,{hour:'2-digit',minute:'2-digit'});
+const diaMsg=ts=>{const d=new Date(ts),h=new Date();h.setHours(0,0,0,0);const dias=Math.round((h-new Date(d).setHours(0,0,0,0))/864e5);
+  return dias===0?T('hoje'):dias===1?T('ontem'):d.toLocaleDateString(LG,dias<7?{weekday:'long',day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:d.getFullYear()===h.getFullYear()?undefined:'numeric'})};
+const quandoMsg=ts=>{const d=new Date(ts),h=new Date();return(d.toDateString()===h.toDateString()?'':new Date(ts).toLocaleDateString(LG,{day:'2-digit',month:'2-digit'})+' · ')+horaMsg(ts)};
+function renderUlt(){const el=$('#cUlt');if(!el)return;const o=[...(S.chat||[])].reverse().find(o=>o.k==='u'&&o.ts);
+  if(!o){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(tl`Último registro: ${diaMsg(o.ts)} às ${horaMsg(o.ts)}`)}</span>`;el.title=new Date(o.ts).toLocaleString(LG)}
+function renderChat(){renderUlt();const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pix, débito e dinheiro também: "uber 23 no pix". Errou? Diga "na verdade foi 25" ou "era no Nubank". Somo para você: "uber shopping 14 + 14" anota 28. Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
 /* Corrigir o último gasto falando: "na verdade foi 25", "era no nubank", "corrige a data para dia 8", "não, foi ontem",
    "corrige para lazer". Muda só o que a frase traz (valor, data, cartão, categoria ou, sem nada disso, a descrição). */
 function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id)),x=o&&S.log.find(l=>l.id===o.id);
@@ -2577,7 +2588,7 @@ function arrumaTexto(t){
     if(!EN&&w===w.toLowerCase()||!EN&&w===cap(w,w.toLowerCase()))return w.replace(/cao$/i,'ção').replace(/coes$/i,'ções').replace(/([^cç])ao$/i,'$1ão').replace(/([^cç])oes$/i,'$1ões').replace(/aes$/i,'ães');
     return w})}
 function handle(t){
-  t=t.trim();if(!t)return;say({k:'u',t});const n=norm(t);
+  t=t.trim();if(!t)return;say({k:'u',t,ts:Date.now()});const n=norm(t);
   if(/^(desfaz|apaga|cancela|remove|undo|delete|cancel)/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
   if(EN?/^(actually|correction|fix it|no,? it was|oops)\b/.test(n):/^(na verdade|corrig|corrij|era\b|nao,?\s+(foi|era)\b|errei|ops\b|opa,?\s+(foi|era)\b)/.test(n)){corrige(t);return}
   if(/quanto|total|resumo|how much|summary/.test(n)&&!/\d/.test(n)){const m=S.ref,L=monthLog(m),tot=sum(L),b=budget(),by={};for(const x of L)by[x.c]=(by[x.c]||0)+x.v;
