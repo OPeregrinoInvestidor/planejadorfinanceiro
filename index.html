@@ -1021,7 +1021,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
   <div class="grid2">
     <div class="box"><h3>Gastos do mês <small id="lTot"></small></h3><div class="log" id="log"></div><div id="imp"></div></div>
     <div><h3 style="margin-bottom:12px">Planejado x gasto real</h3><div class="bars" id="cmp"></div><p class="note">Cada barra enche conforme você registra gastos na categoria, até o valor planejado no orçamento.</p>
-      <h3 style="margin:24px 0 12px">Por onde saiu o dinheiro</h3><div class="bars" id="fpBars"></div><p class="note" id="fpNote">Diga no chat como pagou (“no pix”, “no débito”, “em dinheiro”, “no Nubank”) ou mude depois com dois cliques no gasto.</p></div>
+      <h3 style="margin:24px 0 12px">Por onde saiu o dinheiro</h3><div id="fpBars"></div><p class="note" id="fpNote">Diga no chat como pagou (“no pix”, “no débito”, “em dinheiro”, “no Nubank”) ou mude depois com dois cliques no gasto.</p></div>
   </div>
   <div class="box ctbox" id="ctBox"><div class="bh"><h3>Cartões de crédito <small class="note">opcional</small></h3><button type="button" class="pri" id="ctAdd">+ Cartão</button></div>
     <p class="note" id="ctNote">Cadastre seus cartões para ver a fatura de cada mês, já com as parcelas. Para ligar um gasto ao cartão, escreva o nome dele no chat (“geladeira 1200 em 12x no nubank”) ou escolha o cartão na resposta do chat. Com os avisos ligados no Perfil, você recebe um lembrete 3 dias antes e no dia do vencimento.</p>
@@ -1667,10 +1667,11 @@ function renderLog(){
 /* Faixas "Por onde saiu o dinheiro": quanto do mês foi em cada cartão, Pix, dinheiro, débito e sem forma informada. */
 function fpResumo(L){const by={};for(const x of L){const k=fpVal(x);by[k]=(by[k]||0)+x.v}
   return Object.entries(by).map(([k,v])=>({k,v,n:k.startsWith('ct:')?ctNome(k.slice(3)):k?T(FP[k]):T('Não informado')})).sort((a,b)=>!a.k-!b.k||b.v-a.v)}
+/* Pizza "Por onde saiu o dinheiro": uma fatia por cartão, Pix, débito, dinheiro e não informado. */
 function renderFp(L,tot){const el=$('#fpBars');if(!el)return;const P=['var(--c7)','var(--c2)','var(--c5)','var(--c4)','var(--c8)'],cor={pix:'var(--c3)',din:'var(--c6)',deb:'var(--c1)'};let i=0;
-  el.innerHTML=L.length?`<div class="pv">${fpResumo(L).map(r=>{const p=tot?r.v/tot*100:0,c=!r.k?'var(--mut)':cor[r.k]||P[i++%P.length];
-    return `<div class="pvr"><div class="hd"><b translate="no">${esc(r.n)}</b><span class="rest">${esc(brl2(r.v))}</span></div><div class="t"><i style="width:${Math.min(100,p)}%;background:${c}"></i></div><small>${tl`${esc(pct(p))} dos gastos do mês`}</small></div>`}).join('')}</div>`
-   :`<p class="note">${esc(T('Sem gastos neste mês ainda.'))}</p>`}
+  if(!L.length||!tot){el.className='';el.innerHTML=`<p class="note">${esc(T('Sem gastos neste mês ainda.'))}</p>`;return}
+  const it=fpResumo(L).map(r=>({n:r.n,v:r.v,col:!r.k?'var(--cx)':cor[r.k]||P[i++%P.length],sub:brl2(r.v)}));
+  donut(el,it,tot,brlK(tot),T('gastos do mês'),{tn:true,lbl:T('Por onde saiu o dinheiro')})}
 
 /* ---------- cartões de crédito (opcional) ----------
    S.cartoes=[{id,n:nome,fech:dia que fecha,venc:dia que vence,av:avisar}]. Um gasto ligado ao cartão tem ct:id.
