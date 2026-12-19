@@ -417,7 +417,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .sw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .sw input[type=color]{width:48px;height:40px;padding:2px;border-radius:10px;cursor:pointer}
 .crow{display:grid;gap:8px;margin-bottom:16px}.crow b{font-size:15px}
-body.discreto :is(.cal small,.cald .dhd .v,.arow b,.lrow b,.brow input,.num,.ihero .v,.ihero .s b,.nums b,.gb small,.gb .hd span,.ring .ra,#rCob .note,.rt b,.don .dc b,.dl .w,.ttip,.evo .ax,.tile em,.legend,#iDica,.hrow b+div,#rTxt,#gSum b,.kpi b,.tile b,.big,.summary b,.bar .n,.log .v,.pvr .rest,.pvr small,.hrow span,#tInc,#tExp,#lTot,.card .res b,.ctbox .fats .fh span+span,.step b,.out b,h2[id^=h],input.val:not(:focus),.ctab td,#cAcT,#cRfT,.msg.b b,#alvoTot,.card .res .note,.card .res .alert){filter:blur(7px)}
+body.discreto :is(.cal small,.cald .dhd .v,.arow b,.lrow b,.brow input,.num,.ihero .v,.ihero .s b,.nums b,.gb small,.gb .hd span,.ring .ra,#rCob .note,.rt b,.don .dc b,.dl .w,.ttip,.evo .ax,.tile em,.legend,#iDica,.hrow b+div,#rTxt,#gSum b,.kpi b,.tile b,.big,.summary b,.bar .n,.log .v,.pvr .rest,.pvr small,.hrow span,#tInc,#tExp,#lTot,.card .res b,.ctbox .fats .fh span+span,.ctbox .ctab td:not(:first-child),.step b,.out b,h2[id^=h],input.val:not(:focus),.ctab td,#cAcT,#cRfT,.msg.b b,#alvoTot,.card .res .note,.card .res .alert){filter:blur(7px)}
 body.locked .top nav,body.locked .refbar,body.locked main,body.locked footer,body.locked .who{display:none!important}
 #auth{display:none;min-height:100vh;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
 body.locked #auth{display:grid}
@@ -532,7 +532,12 @@ body.locked.intro #auth{display:none}
 .log .li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0 6px 12px;border-bottom:1px solid var(--line)}
 .log .li small{display:block;color:var(--mut);font-size:13px}
 .log .li .d{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
-.ctbox{margin-top:20px}.ctbox .card{border:1px solid var(--line)}.ctbox .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gsep{border:0;height:2px;background:var(--line);margin:clamp(28px,4vw,44px) 0;border-radius:2px}
+.ctbox .bh{flex-wrap:wrap;gap:10px}.ctbox .ctact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ctbox .seg button{min-height:40px;padding:0 14px}
+.ctbox .card{border-top:5px solid var(--ctc,var(--line))}.ctbox .ctdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ctc);margin-right:8px;vertical-align:1px}
+.ctbox .ctab{margin-top:6px}.ctbox .ctab td small{display:block;color:var(--mut);font-size:12px}.ctbox .ctab tr.tot td{font-weight:800;border-bottom:0}.ctbox .ctab td.z{color:var(--mut)}.ctbox .ctab tbody tr.agora td{background:color-mix(in srgb,var(--sun) 14%,transparent)}
+.ctbox .ctab .sh{display:none}@media(max-width:600px){.ctbox .ctab .sh{display:inline}.ctbox .ctab .lg,.ctbox .ctab .fv{display:none}.ctbox .ctab table{font-size:13px}.ctbox .ctab td,.ctbox .ctab th{padding:8px 4px}}
+.ctbox{margin-top:20px}.ctbox .card{border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.ctbox .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ctbox .fat b{font-size:20px}.ctbox .prox{color:var(--mut);font-size:14px}.ctbox details summary{cursor:pointer;color:var(--pine2);font-weight:600;font-size:14px}
 .ctbox .fats{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.ctbox .fats .fh{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;color:var(--mut);margin-bottom:4px}
 .ctbox details.fm{border-bottom:1px solid var(--line)}.ctbox details.fm summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-weight:400;font-size:15px}
@@ -1018,14 +1023,16 @@ body:has(#pinConv) .cs-dica{display:none!important}
     <div class="gsum"><div id="gRing"></div><div class="nums" id="gNums"></div></div>
     <div class="evo sm" id="gCum"></div><div class="legend ileg"><span><i class="ln" style="background:var(--c2)"></i>Gasto acumulado</span><span><i class="ln ap"></i>Ritmo planejado</span></div></div>
 </div>
+  <hr class="gsep">
   <div class="grid2">
     <div class="box"><h3>Gastos do mês <small id="lTot"></small></h3><div class="log" id="log"></div><div id="imp"></div></div>
     <div><h3 style="margin-bottom:12px">Planejado x gasto real</h3><div class="bars" id="cmp"></div><p class="note">Cada barra enche conforme você registra gastos na categoria, até o valor planejado no orçamento.</p>
       <h3 style="margin:24px 0 12px">Por onde saiu o dinheiro</h3><div id="fpBars"></div><p class="note" id="fpNote">Diga no chat como pagou (“no pix”, “no débito”, “em dinheiro”, “no Nubank”) ou mude depois com dois cliques no gasto.</p></div>
   </div>
-  <div class="box ctbox" id="ctBox"><div class="bh"><h3>Cartões de crédito <small class="note">opcional</small></h3><button type="button" class="pri" id="ctAdd">+ Cartão</button></div>
+  <hr class="gsep">
+  <div class="box ctbox" id="ctBox"><div class="bh"><h3>Cartões de crédito <small class="note">opcional</small></h3><div class="ctact"><div class="seg" id="ctVis" role="group" aria-label="Como mostrar os cartões"><button type="button" data-v="blocos">Blocos</button><button type="button" data-v="lista">Lista</button><button type="button" data-v="mes">Por mês</button></div><button type="button" class="pri" id="ctAdd">+ Cartão</button></div></div>
     <p class="note" id="ctNote">Cadastre seus cartões para ver a fatura de cada mês, já com as parcelas. Para ligar um gasto ao cartão, escreva o nome dele no chat (“geladeira 1200 em 12x no nubank”) ou escolha o cartão na resposta do chat. Com os avisos ligados no Perfil, você recebe um lembrete 3 dias antes e no dia do vencimento.</p>
-    <div class="cards" id="ctList"></div></div>
+    <div class="cards" id="ctList"></div><div id="ctAlt" hidden></div></div>
   <div class="rstb"><button type="button" class="dng" data-rst="gas">Restaurar do zero: Gastos</button></div>
 </div></section>
 
@@ -1698,13 +1705,31 @@ function ctFaturaDe(c,dt){if(!c||!+c.venc||!dt)return null;const[y,m]=dt.split('
 const ctFatTxt=(id,dt,pc)=>{const f=ctFaturaDe(ctList().find(c=>c.id===id),dt);if(!f)return'';const mes=MES[+f.venc.slice(5,7)-1];
   return ' '+(pc?tl`A 1ª parcela entra na fatura de ${mes} (fecha ${fmtDM(f.fecha)}, vence ${fmtDM(f.venc)}).`:tl`Entra na fatura de ${mes} (fecha ${fmtDM(f.fecha)}, vence ${fmtDM(f.venc)}).`)};
 function ctProx(c,k=0){const h=iso(new Date()),d=new Date();let y=d.getFullYear(),m0=d.getMonth();if(diaEm(y,m0,+c.venc||1)<h)m0++;return ctFatura(c,y,m0+k)}
-function ctHTML(c){return `<div class="card" data-ct="${esc(c.id)}"><div class="topr"><input data-f="n" value="${esc(c.n)}" aria-label="Nome do cartão" placeholder="Nome do cartão (ex.: Nubank)" translate="no"><button type="button" class="x" data-del aria-label="Remover cartão">×</button></div>
+const ctCor=c=>`var(--c${[7,2,5,4,8,1,3,6][Math.max(0,ctList().indexOf(c))%8]})`;
+function ctHTML(c){return `<div class="card" data-ct="${esc(c.id)}" style="--ctc:${ctCor(c)}"><div class="topr"><input data-f="n" value="${esc(c.n)}" aria-label="Nome do cartão" placeholder="Nome do cartão (ex.: Nubank)" translate="no"><button type="button" class="x" data-del aria-label="Remover cartão">×</button></div>
 <div class="fields"><label>Dia que fecha<input data-f="fech" inputmode="numeric" value="${esc(c.fech||'')}" placeholder="${esc(ctFech(c))}"></label><label>Dia que vence<input data-f="venc" inputmode="numeric" value="${esc(c.venc||'')}"></label></div>
 <label class="chk"><input type="checkbox" data-f="av"${c.av!==false?' checked':''}> <span>Avisar 3 dias antes e no dia do vencimento</span></label><div class="res" data-res></div></div>`}
 function renderCtList(){const L=ctList();$('#ctList').innerHTML=L.map(ctHTML).join('');renderCtRes()}
+/* Jeito de mostrar os cartões (S.ctVis): blocos (editáveis), lista (um cartão por linha) ou por mês (meses x cartões, para ver quanto cai em cada mês). */
+function renderCtAlt(){const v=['lista','mes'].includes(S.ctVis)?S.ctVis:'blocos',L=ctList().filter(c=>+c.venc),alt=$('#ctAlt');
+  document.querySelectorAll('#ctVis button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)});
+  $('#ctVis').hidden=!ctList().length;$('#ctList').hidden=v!=='blocos';alt.hidden=v==='blocos';if(v==='blocos')return;
+  if(!L.length){alt.innerHTML=`<p class="note">${esc(T('Informe o dia do vencimento dos cartões em Blocos para ver as faturas aqui.'))}</p>`;return}
+  const ano=new Date().getFullYear(),mes=x=>MES[+x.slice(5,7)-1]+(+x.slice(0,4)!==ano?' '+x.slice(0,4):''),nm=c=>`<span class="ctdot" style="--ctc:${ctCor(c)}"></span><span translate="no">${esc(c.n||T('Cartão'))}</span>`,
+    ms=x=>`<span class="lg">${esc(mes(x))}</span><span class="sh">${esc(MES[+x.slice(5,7)-1].slice(0,3)+'/'+x.slice(2,4))}</span>`,din=v=>v?`<span class="lg">${esc(brl2(v))}</span><span class="sh">${esc(brl(v))}</span>`:'<span aria-label="0">—</span>',D=L.map(c=>{const f=ctProx(c),nx=ctFuturas(c);return{c,f,nx,all:[f,...nx]}});
+  if(v==='lista'){let T1=0,T2=0,T3=0;
+    alt.innerHTML=`<div class="ctab"><table><thead><tr><th>${T('Cartão')}</th><th class="fv">${T('Fecha / vence')}</th><th>${T('Fatura atual')}</th><th>${T('Próxima')}</th><th>${T('Total a pagar')}</th></tr></thead><tbody>${D.map(({c,f,nx})=>{const p=nx[0],tt=f.tot+nx.reduce((a,x)=>a+x.tot,0);T1+=f.tot;T2+=p?p.tot:0;T3+=tt;
+      return `<tr><td>${nm(c)}</td><td class="fv">${tl`dia ${ctFech(c)} / dia ${+c.venc}`}</td><td>${din(f.tot)}<small>${ms(f.venc)}</small></td><td>${p?din(p.tot)+`<small>${ms(p.venc)}</small>`:'<span>—</span>'}</td><td>${din(tt)}</td></tr>`}).join('')}</tbody>`
+      +(D.length>1?`<tfoot><tr class="tot"><td>${T('Total')}</td><td class="fv"></td><td>${din(T1)}</td><td>${din(T2)}</td><td>${din(T3)}</td></tr></tfoot>`:'')+`</table></div>`;return}
+  const M=[...new Set(D.flatMap(d=>d.all.filter((x,i)=>!i||x.tot).map(x=>x.venc.slice(0,7))))].sort(),ag=M[0],
+    val=(d,m)=>d.all.filter(x=>x.venc.startsWith(m)).reduce((a,x)=>a+x.tot,0);
+  alt.innerHTML=`<div class="ctab"><table><thead><tr><th>${T('Fatura de')}</th>${D.map(d=>`<th>${nm(d.c)}</th>`).join('')}${D.length>1?`<th>${T('Total do mês')}</th>`:''}</tr></thead><tbody>${M.map(m=>{const vs=D.map(d=>val(d,m)),t=vs.reduce((a,b)=>a+b,0);
+    return `<tr${m===ag?' class="agora"':''}><td>${ms(m+'-01')}</td>${vs.map(x=>`<td${x?'':' class="z"'}>${din(x)}</td>`).join('')}${D.length>1?`<td><b>${din(t)}</b></td>`:''}</tr>`}).join('')}</tbody>
+    <tfoot><tr class="tot"><td>${T('Total')}</td>${D.map(d=>`<td>${din(M.reduce((a,m)=>a+val(d,m),0))}</td>`).join('')}${D.length>1?`<td>${din(D.reduce((a,d)=>a+M.reduce((b,m)=>b+val(d,m),0),0))}</td>`:''}</tr></tfoot></table></div><p class="note">${esc(T('A linha destacada é a próxima fatura a vencer.'))}</p>`}
+$('#ctVis').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.ctVis=b.dataset.v;touched();renderCtAlt()});
 /* Cada cartão mostra a fatura atual e a próxima; as outras ficam atrás de "Mostrar mais" (ctAberto guarda os cartões abertos). */
 const ctAberto=new Set();
-function renderCtRes(){for(const el of document.querySelectorAll('#ctList [data-ct]')){const c=ctList().find(x=>x.id===el.dataset.ct),r=el.querySelector('[data-res]');if(!c||!r)continue;
+function renderCtRes(){renderCtAlt();for(const el of document.querySelectorAll('#ctList [data-ct]')){const c=ctList().find(x=>x.id===el.dataset.ct),r=el.querySelector('[data-res]');if(!c||!r)continue;
   if(!+c.venc){r.innerHTML=`<p class="note">${T('Informe o dia do vencimento para ver a fatura.')}</p>`;continue}
   const f=ctProx(c),ano=new Date().getFullYear(),mes=v=>MES[+v.slice(5,7)-1]+(+v.slice(0,4)!==ano?' '+v.slice(0,4):''),nx=ctFuturas(c),nxTot=nx.reduce((a,x)=>a+x.tot,0),
    fm=x=>`<details class="fm"><summary><span class="m">${tl`Fatura de ${esc(mes(x.venc))}`}<small>${tl`vence ${esc(fmtDM(x.venc))}`}</small></span><b>${esc(brl2(x.tot))}</b></summary>${lista(x.its)}</details>`,
