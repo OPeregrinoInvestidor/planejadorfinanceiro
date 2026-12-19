@@ -592,7 +592,20 @@ var EN = {
 'Arquivo grande demais.': 'File too large.', 'Lendo a planilha...': 'Reading the spreadsheet...',
 '{0}: {1} lançamentos lidos. Confira abaixo.': '{0}: {1} entries read. Review them below.',
 'Não encontrei compras em {0}. Confira se a planilha tem as colunas código, quantidade e preço.': 'No trades found in {0}. Check that the sheet has ticker, quantity and price columns.',
-'Não consegui ler {0}. Salve como Excel (.xlsx) ou CSV e tente de novo.': 'Couldn’t read {0}. Save it as Excel (.xlsx) or CSV and try again.'
+'Não consegui ler {0}. Salve como Excel (.xlsx) ou CSV e tente de novo.': 'Couldn’t read {0}. Save it as Excel (.xlsx) or CSV and try again.',
+/* ---------- lançar a posição atual (posicao-inicial.js) ---------- */
+'Lançar posição atual': 'Add current holdings', 'Lançar a carteira que você já tem': 'Add the portfolio you already have', 'Posição inicial': 'Starting position',
+'Não precisa lançar compra por compra. Lance só o que você tem hoje, com o preço médio que já tem (ele aparece no app da corretora). Depois, cada compra ou venda nova que você lançar atualiza a quantidade e o preço médio sozinha.': 'No need to add every trade. Add only what you hold today, with the average price you already have (your broker’s app shows it). After that, every new buy or sale you add updates the quantity and the average price on its own.',
+'Data da posição': 'Position date', 'Normalmente hoje. As compras e vendas com data depois desta entram em cima da posição.': 'Usually today. Buys and sales dated after this go on top of the position.',
+'Código': 'Ticker', '+ Adicionar ativo': '+ Add holding', 'Tirar este ativo': 'Remove this holding',
+'Dica: dá para colar a lista inteira da sua planilha no primeiro campo (código, quantidade e preço médio em cada linha).': 'Tip: you can paste your whole list from a spreadsheet into the first box (ticker, quantity and average price on each line).',
+'Não reconheci este código.': 'I didn’t recognize this ticker.', 'Você já tem lançamentos de {0}: esta posição soma a eles.': 'You already have entries for {0}: this position adds to them.',
+'Total investido (pelo preço médio):': 'Total invested (at average price):',
+'Falta completar 1 ativo': '1 holding still incomplete', 'Falta completar {0} ativos': '{0} holdings still incomplete',
+'Lançar posição de 1 ativo': 'Add 1 holding', 'Lançar posição de {0} ativos': 'Add {0} holdings', 'Preencha os ativos acima': 'Fill in your holdings above',
+'Posição de 1 ativo lançada.': '1 holding added.', 'Posição de {0} ativos lançada.': '{0} holdings added.',
+'{0} linhas não entraram (falta o código, a quantidade ou o preço). Confira e complete abaixo.': '{0} lines were left out (missing ticker, quantity or price). Check and complete them below.',
+'Já tem uma carteira?': 'Already have a portfolio?', 'Lance a posição atual': 'Add your current holdings', ', com o preço médio que já tem.': ', with the average price you already have.'
 };
 
 /* Textos que o app põe como HTML (<p class="note">...</p>) também valem quando aparecem soltos na página. */

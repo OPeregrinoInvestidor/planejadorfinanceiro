@@ -4,7 +4,7 @@
    então os dados de uma conta nunca ficam no cache e não aparecem para outra pessoa depois de sair. */
 const VERSAO = 'pi-v45';
 const ARQUIVOS = [
-  './', 'index.html', 'i18n.js', 'importar.js', 'importar-b3.js', 'lancar-lote.js', 'empresas.js', 'feedback.js', 'consultoria.js', 'bloqueio.js', 'privacidade.html', 'termos.html', 'manifest.webmanifest',
+  './', 'index.html', 'i18n.js', 'importar.js', 'importar-b3.js', 'lancar-lote.js', 'posicao-inicial.js', 'empresas.js', 'feedback.js', 'consultoria.js', 'bloqueio.js', 'privacidade.html', 'termos.html', 'manifest.webmanifest',
   'vendor/supabase.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/badge-96.png'
 ];
