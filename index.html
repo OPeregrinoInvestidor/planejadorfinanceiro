@@ -417,7 +417,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .sw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .sw input[type=color]{width:48px;height:40px;padding:2px;border-radius:10px;cursor:pointer}
 .crow{display:grid;gap:8px;margin-bottom:16px}.crow b{font-size:15px}
-body.discreto :is(.arow b,.lrow b,.brow input,.num,.ihero .v,.ihero .s b,.nums b,.gb small,.gb .hd span,.ring .ra,#rCob .note,.rt b,.don .dc b,.dl .w,.ttip,.evo .ax,.tile em,.legend,#iDica,.hrow b+div,#rTxt,#gSum b,.kpi b,.tile b,.big,.summary b,.bar .n,.log .v,.pvr .rest,.pvr small,.hrow span,#tInc,#tExp,#lTot,.card .res b,.ctbox .fats .fh span+span,.step b,.out b,h2[id^=h],input.val:not(:focus),.ctab td,#cAcT,#cRfT,.msg.b b,#alvoTot,.card .res .note,.card .res .alert){filter:blur(7px)}
+body.discreto :is(.cal small,.cald .dhd .v,.arow b,.lrow b,.brow input,.num,.ihero .v,.ihero .s b,.nums b,.gb small,.gb .hd span,.ring .ra,#rCob .note,.rt b,.don .dc b,.dl .w,.ttip,.evo .ax,.tile em,.legend,#iDica,.hrow b+div,#rTxt,#gSum b,.kpi b,.tile b,.big,.summary b,.bar .n,.log .v,.pvr .rest,.pvr small,.hrow span,#tInc,#tExp,#lTot,.card .res b,.ctbox .fats .fh span+span,.step b,.out b,h2[id^=h],input.val:not(:focus),.ctab td,#cAcT,#cRfT,.msg.b b,#alvoTot,.card .res .note,.card .res .alert){filter:blur(7px)}
 body.locked .top nav,body.locked .refbar,body.locked main,body.locked footer,body.locked .who{display:none!important}
 #auth{display:none;min-height:100vh;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
 body.locked #auth{display:grid}
@@ -520,6 +520,15 @@ body.locked.intro #auth{display:none}
 #authMsg{font-size:15px;min-height:1em}
 #authMsg.err{color:var(--red)}
 .log{display:grid;gap:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}.cal .cw{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:2px 0}
+.cal .cd{display:grid;align-content:start;gap:2px;min-height:54px;padding:5px 2px 4px;border-radius:9px;border:1px solid var(--line);background:none;font:inherit;color:var(--mut);text-align:center;min-width:0}
+.cal .cd b{font-size:13px;font-weight:600;line-height:1}.cal .cd small{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);letter-spacing:-.02em}
+.cal .cd.tem{cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--pine2) var(--h),transparent);border-color:color-mix(in srgb,var(--pine2) 35%,transparent);touch-action:manipulation}
+.cal .cd.tem:hover{border-color:var(--pine2)}.cal .cd.on{outline:2px solid var(--pine2);outline-offset:1px}.cal .cd.hj b{color:var(--pine2);text-decoration:underline;text-underline-offset:3px}
+.cal.off .cd.tem{opacity:.75}
+.cald .dhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0 8px;border-bottom:1px solid var(--line)}.cald .dhd>span{display:grid}.cald .dhd small{color:var(--mut);font-size:14px}
+.glnk{background:none;border:0;padding:8px 0;font:inherit;font-size:14px;font-weight:600;color:var(--pine2);cursor:pointer;min-height:40px}.glnk:hover{text-decoration:underline}
+.ctbox .glnk.mais{display:block;width:100%;text-align:center;border-radius:0;margin-top:2px}
 .log .li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0 6px 12px;border-bottom:1px solid var(--line)}
 .log .li small{display:block;color:var(--mut);font-size:13px}
 .log .li .d{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
@@ -1620,11 +1629,33 @@ $('#edgF').addEventListener('submit',e=>{e.preventDefault();const x=S.log.find(l
   snapshotUndo(mes?tl`Gasto alterado e movido para ${monthName(dt.slice(0,7))}.`:T('Gasto alterado.'));
   for(const l of G){if(d)l.d=d;else delete l.d;l.v=v;if(CAT[c])l.c=c;fpSet(l,ct);l.dt=x.pc?somaMesData(dt,l.pc.i-x.pc.i):dt}
   $('#edg').close();touched();renderCalc();renderChat()});
+/* Calendário dos gastos do mês: cada dia mostra o total gasto; clicar no dia abre os gastos dele logo abaixo
+   (com os mesmos dois cliques para editar e × para remover). "Ver todos" mostra a lista inteira do mês, como era antes. */
+const logCal={ref:null,dia:0,tudo:false};
+const logRow=x=>`<div class="li" data-ed="${esc(x.id)}" tabindex="0" title="${esc(T('Clique duas vezes para editar'))}"><span class="d">${esc(fmtDM(x.dt))}</span><span><span translate="no">${esc(x.d||T(x.c))}</span><small>${dotC(x.c)}${esc(x.c)}${x.pc?` · <span class="pcl">${tl`parcela ${x.pc.i} de ${x.pc.n}`}</span>`:''}${fpNome(x)?` · <span translate="no">${esc(fpNome(x))}</span>`:''}</small></span><span class="v">${esc(brl2(x.v))}</span><button class="x" data-del="${esc(x.id)}" aria-label="${x.pc?'Remover compra parcelada (todas as parcelas)':'Remover gasto'}">×</button></div>`;
+const calVal=v=>v<1000?Math.round(v).toLocaleString(LG):(v/1000).toLocaleString(LG,{maximumFractionDigits:v<9950?1:0})+(EN||matchMedia('(max-width:520px)').matches?'k':' mil');
+function calHTML(L){const[y,m]=S.ref.split('-').map(Number),dim=new Date(y,m,0).getDate(),ini=new Date(y,m-1,1).getDay(),hoje=iso(new Date()),by={};
+  for(const x of L){const d=+x.dt.slice(8,10);(by[d]=by[d]||{v:0,n:0}).v+=x.v;by[d].n++}
+  if(logCal.ref!==S.ref){logCal.ref=S.ref;logCal.dia=0}if(!by[logCal.dia])logCal.dia=0;
+  const mx=Math.max(...Object.values(by).map(o=>o.v)),sem=EN?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S'];
+  let h=`<div class="cal${logCal.tudo?' off':''}">`+sem.map(w=>`<span class="cw" aria-hidden="true">${w}</span>`).join('')+'<span></span>'.repeat(ini);
+  for(let d=1;d<=dim;d++){const o=by[d],k=S.ref+'-'+p2(d),hj=k===hoje?' hj':'';
+    h+=o?`<button type="button" class="cd tem${hj}${logCal.dia===d&&!logCal.tudo?' on':''}" data-dia="${d}" style="--h:${Math.round(14+46*o.v/mx)}%" aria-pressed="${logCal.dia===d&&!logCal.tudo}" aria-label="${esc(fmtDM(k)+': '+brl2(o.v)+', '+(o.n===1?T('1 gasto'):tl`${o.n} gastos`))}"><b>${d}</b><small>${esc(calVal(o.v))}</small></button>`
+     :`<span class="cd${hj}"><b>${d}</b></span>`}
+  return h+'</div>'}
+function logDiaHTML(L){const tudo=`<button type="button" class="glnk" data-tudo>${esc(logCal.tudo?T('Voltar ao calendário'):tl`Ver todos os gastos do mês (${L.length})`)}</button>`;
+  if(logCal.tudo)return `<div class="dhd">${tudo}</div>`+L.map(logRow).join('');
+  if(!logCal.dia)return `<p class="note">${esc(T(matchMedia('(pointer:coarse)').matches?'Toque num dia para ver o que foi gasto nele.':'Clique num dia para ver o que foi gasto nele.'))}</p><div class="dhd">${tudo}</div>`;
+  const k=S.ref+'-'+p2(logCal.dia),D=L.filter(x=>x.dt===k),nm=new Date(k+'T12:00').toLocaleDateString(LG,{weekday:'long',day:'numeric',month:'long'});
+  return `<div class="dhd"><span><b>${esc(nm.charAt(0).toUpperCase()+nm.slice(1))}</b><small>${esc(D.length===1?T('1 gasto'):tl`${D.length} gastos`)} · <b class="v">${esc(brl2(sum(D)))}</b></small></span>${tudo}</div>`+D.map(logRow).join('')}
+$('#log').addEventListener('click',e=>{const c=e.target.closest('[data-dia]'),t=e.target.closest('[data-tudo]');if(!c&&!t)return;
+  if(t){logCal.tudo=!logCal.tudo}else{const d=+c.dataset.dia;logCal.tudo=false;logCal.dia=logCal.dia===d?0:d}
+  renderLog();const f=$('#log').querySelector(t?'[data-tudo]':'[data-dia="'+(c&&c.dataset.dia)+'"]');if(f)f.focus({preventScroll:true})});
 function renderLog(){
   const L=monthLog(S.ref).sort((a,c)=>c.dt.localeCompare(a.dt)),tot=sum(L),b=budget(),cur=S.ref===thisMonth();
   $('#lTot').textContent=brl2(tot);
   $('#hLog').textContent=!L.length?'Registro de gastos':b.exp?tl`${brl(tot)} gastos de ${brl(b.exp)} planejados`:tl`${brl(tot)} gastos em ${MES[+S.ref.slice(5)-1]}`;
-  $('#log').innerHTML=L.length?L.map(x=>`<div class="li" data-ed="${esc(x.id)}" tabindex="0" title="${esc(T('Clique duas vezes para editar'))}"><span class="d">${esc(fmtDM(x.dt))}</span><span><span translate="no">${esc(x.d||T(x.c))}</span><small>${dotC(x.c)}${esc(x.c)}${x.pc?` · <span class="pcl">${tl`parcela ${x.pc.i} de ${x.pc.n}`}</span>`:''}${fpNome(x)?` · <span translate="no">${esc(fpNome(x))}</span>`:''}</small></span><span class="v">${esc(brl2(x.v))}</span><button class="x" data-del="${esc(x.id)}" aria-label="${x.pc?'Remover compra parcelada (todas as parcelas)':'Remover gasto'}">×</button></div>`).join('')+`<p class="note loghint">${esc(T(matchMedia('(pointer:coarse)').matches?'Toque duas vezes num gasto para mudar descrição, valor, data ou categoria.':'Clique duas vezes num gasto para mudar descrição, valor, data ou categoria.'))}</p>`:tl`<p class="note">Nenhum gasto anotado em ${esc(monthName(S.ref))}. Escreva no chat acima a cada compra.</p>`;
+  $('#log').innerHTML=L.length?calHTML(L)+`<div class="cald">${logDiaHTML(L)}</div>`+`<p class="note loghint">${esc(T(matchMedia('(pointer:coarse)').matches?'Toque duas vezes num gasto para mudar descrição, valor, data ou categoria.':'Clique duas vezes num gasto para mudar descrição, valor, data ou categoria.'))}</p>`:tl`<p class="note">Nenhum gasto anotado em ${esc(monthName(S.ref))}. Escreva no chat acima a cada compra.</p>`;
   const real={};for(const x of L)real[x.c]=(real[x.c]||0)+x.v;
   const row=(name,dot,pl,r,col,tot)=>{const p=pl?r/pl*100:(r?100:0),left=pl-r;
     return `<div class="pvr${tot?' tot':''}"><div class="hd"><b>${dot}${esc(name)}</b><span class="rest${left<0?' neg':''}">${left<0?tl`Passou ${esc(brl(-left))}`:tl`Restam ${esc(brl(left))}`}</span></div><div class="t"><i style="width:${Math.min(100,p)}%;background:${left<0?'var(--red)':col}"></i></div><small>${tl`${esc(brl(r))} gastos de ${esc(brl(pl))} planejados`} · ${esc(pct(p))}</small></div>`};
@@ -1670,13 +1701,17 @@ function ctHTML(c){return `<div class="card" data-ct="${esc(c.id)}"><div class="
 <div class="fields"><label>Dia que fecha<input data-f="fech" inputmode="numeric" value="${esc(c.fech||'')}" placeholder="${esc(ctFech(c))}"></label><label>Dia que vence<input data-f="venc" inputmode="numeric" value="${esc(c.venc||'')}"></label></div>
 <label class="chk"><input type="checkbox" data-f="av"${c.av!==false?' checked':''}> <span>Avisar 3 dias antes e no dia do vencimento</span></label><div class="res" data-res></div></div>`}
 function renderCtList(){const L=ctList();$('#ctList').innerHTML=L.map(ctHTML).join('');renderCtRes()}
+/* Cada cartão mostra a fatura atual e a próxima; as outras ficam atrás de "Mostrar mais" (ctAberto guarda os cartões abertos). */
+const ctAberto=new Set();
 function renderCtRes(){for(const el of document.querySelectorAll('#ctList [data-ct]')){const c=ctList().find(x=>x.id===el.dataset.ct),r=el.querySelector('[data-res]');if(!c||!r)continue;
   if(!+c.venc){r.innerHTML=`<p class="note">${T('Informe o dia do vencimento para ver a fatura.')}</p>`;continue}
   const f=ctProx(c),ano=new Date().getFullYear(),mes=v=>MES[+v.slice(5,7)-1]+(+v.slice(0,4)!==ano?' '+v.slice(0,4):''),nx=ctFuturas(c),nxTot=nx.reduce((a,x)=>a+x.tot,0),
+   fm=x=>`<details class="fm"><summary><span class="m">${tl`Fatura de ${esc(mes(x.venc))}`}<small>${tl`vence ${esc(fmtDM(x.venc))}`}</small></span><b>${esc(brl2(x.tot))}</b></summary>${lista(x.its)}</details>`,
    lista=its=>its.slice().sort((a,b)=>a.dt.localeCompare(b.dt)).map(x=>`<div class="fl"><span>${esc(fmtDM(x.dt))}</span><span translate="no" style="flex:1">${esc((x.d||T(x.c))+parcTxt(x))}</span><b>${esc(brl2(x.v))}</b></div>`).join('');
   r.innerHTML=`<div class="fat">${tl`Fatura de ${esc(mes(f.venc))}`}: <b>${esc(brl2(f.tot))}</b></div><div class="prox">${tl`Fecha ${esc(fmtDM(f.fecha))} · vence ${esc(fmtDM(f.venc))}`}</div>`
    +(f.its.length?`<details><summary>${f.its.length===1?T('Ver 1 compra'):tl`Ver ${f.its.length} compras`}</summary>${lista(f.its)}</details>`:'')
-   +(nx.length?`<div class="fats"><div class="fh"><span>${T('Próximas faturas')}</span><span>${tl`Total ${esc(brl2(nxTot))}`}</span></div>${nx.map(x=>`<details class="fm"><summary><span class="m">${tl`Fatura de ${esc(mes(x.venc))}`}<small>${tl`vence ${esc(fmtDM(x.venc))}`}</small></span><b>${esc(brl2(x.tot))}</b></summary>${lista(x.its)}</details>`).join('')}</div>`:'')}}
+   +(nx.length?`<div class="fats"><div class="fh"><span>${T('Próximas faturas')}</span><span>${tl`Total ${esc(brl2(nxTot))}`}</span></div>${nx.slice(0,ctAberto.has(c.id)?nx.length:1).map(fm).join('')}`
+     +(nx.length>1?`<button type="button" class="glnk mais" data-mais aria-expanded="${ctAberto.has(c.id)}">${esc(ctAberto.has(c.id)?T('Mostrar menos'):nx.length===2?T('Mostrar mais 1 fatura'):tl`Mostrar mais ${nx.length-1} faturas`)}</button>`:'')+'</div>':'')}}
 /* Todas as faturas depois da atual que têm valor, até a última parcela lançada no cartão (no máximo 10 anos). */
 function ctFuturas(c){const ult=S.log.reduce((m,x)=>x.ct===c.id&&x.dt>m?x.dt:m,''),out=[];if(!ult)return out;
   for(let k=1;k<=120;k++){const x=ctProx(c,k);if(x.tot)out.push(x);if(x.fecha>=ult)break}return out}
@@ -1685,6 +1720,8 @@ $('#ctList').addEventListener('input',e=>{const el=e.target.closest('[data-ct]')
   if(f==='n')c.n=e.target.value;else if(f==='av')c.av=e.target.checked;else{const v=Math.min(31,Math.max(0,parseInt(e.target.value,10)||0));c[f]=v}
   touched();renderCtRes();if(f!=='n'&&f!=='av'){const ph=el.querySelector('[data-f=fech]');if(ph)ph.placeholder=ctFech(c)}if(f==='n')renderLog()});
 $('#ctList').addEventListener('change',e=>{const f=e.target.dataset.f;if(f==='fech'||f==='venc')e.target.value=+e.target.value?Math.min(31,parseInt(e.target.value,10)):''});
+$('#ctList').addEventListener('click',e=>{const m=e.target.closest('[data-mais]');if(!m)return;const id=m.closest('[data-ct]').dataset.ct;
+  if(ctAberto.has(id))ctAberto.delete(id);else ctAberto.add(id);renderCtRes();const b=$('#ctList').querySelector(`[data-ct="${CSS.escape(id)}"] [data-mais]`);if(b)b.focus({preventScroll:true})});
 $('#ctList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const el=e.target.closest('[data-ct]'),id=el.dataset.ct;snapshotUndo('Cartão removido. Os gastos continuam anotados.');
   S.cartoes=ctList().filter(c=>c.id!==id);for(const x of S.log)if(x.ct===id)delete x.ct;touched();renderCtList();renderLog();renderChat()});
 /* Cartão no chat: "no nubank", "no cartão nu", "cartão do itaú", "pelo c6", "no crédito".
