@@ -289,6 +289,7 @@ host.innerHTML = `<span class="hlp" id="b3Hlp"><button type="button" class="q" i
 <dialog id="b3D" aria-labelledby="b3T"><div class="dh"><h3 id="b3T">Importar planilhas da B3</h3><button type="button" class="x" id="b3X" aria-label="Fechar">×</button></div>
 <div class="ib">
   <p class="note intro">Traga suas ações, FIIs, ETFs e BDRs direto da B3, de todas as corretoras de uma vez, sem digitar nada. ${PQ} Os arquivos são lidos aqui no seu aparelho e não são enviados para lugar nenhum.</p>
+  <p class="note intro">Só quer lançar o que tem hoje, com o preço médio, sem todo o histórico? <button type="button" class="lnk-pi" data-posini="b3">Traga só a posição atual</button>.</p>
   <div class="slots">
     <div class="slot" data-s="mov"><p class="sh"><span class="n">1</span>Planilha de Movimentação</p>
       <details class="how"><summary>Como baixar</summary><ol>${PASSOS_MOV}</ol></details>

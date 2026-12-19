@@ -1223,7 +1223,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
     <div class="box"><h3>Renda variável <small id="cAcT"></small></h3><div class="ctab" id="cAc"></div></div>
     <div class="box"><h3>Renda fixa <small id="cRfT"></small></h3><div class="ctab" id="cRf"></div></div>
   </div>
-  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p><div class="iacts"><div id="impB3"></div><div id="loteInv"></div></div></div>
+  <div class="ihead" id="iLanc"><h3>Lançamentos</h3><p class="note" style="margin:0">Cada compra de ação e cada aplicação em renda fixa. A carteira acima soma tudo.</p><div class="iacts"><div id="posInv"></div><div id="impB3"></div><div id="loteInv"></div></div></div>
   <div class="grid2 inv2">
     <div class="box nl"><h3>Novo lançamento</h3>
       <div class="chips" id="nlTipo" role="group" aria-label="Tipo de lançamento"><button data-v="acao" class="on br-only" aria-pressed="true">Ações</button><button data-v="fii" class="br-only" aria-pressed="false">FIIs</button><button data-v="etf" class="br-only" aria-pressed="false">ETFs</button><button data-v="bdr" class="br-only" aria-pressed="false">BDR</button><button data-v="tes" class="br-only" aria-pressed="false">Tesouro Direto</button><button data-v="rf" aria-pressed="false"><span class="br-only">CDB</span><span class="us-only">CDB e porquinho · renda fixa</span></button><button data-v="us" aria-pressed="false">Ações EUA · stocks, ETFs e REITs</button></div>
@@ -1237,6 +1237,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
           <div class="cot tt"><span>Total da compra</span><b id="nTot">R$ 0,00</b></div>
           <p class="note" id="nHint" style="grid-column:1/-1;margin:0"></p>
           <p class="note" style="grid-column:1/-1;margin:0">Tem muitas compras? <button type="button" class="lnk-lote" data-lote>Lance várias de uma vez</button>, colando da sua planilha.</p>
+          <p class="note" style="grid-column:1/-1;margin:0">Já tem uma carteira? <button type="button" class="lnk-pi" data-posini>Lance a posição atual</button>, com o preço médio que já tem.</p>
         </div>
         <div data-for="rf tes" class="nlg" hidden>
           <label style="grid-column:1/-1">Nome<input id="nN" placeholder="Ex.: CDB Banco X, porquinho do Nubank" autocomplete="off"></label>
@@ -2801,7 +2802,7 @@ function renderInv(){const c=carteira(),L=(S.lanc||[]).slice().sort((a,b)=>(b.d|
         <div><small>${T('Desde o início')}</small><b class="${gp>=0?'gain':'loss'}">${c.cost?esc(pctS(gp)):'—'}</b><small>${c.cost?tl`sobre ${esc(brl2(c.cost))} aplicados`:''}</small>${spark(ser.map(p=>p.cost?(p.val-p.cost)/p.cost*100:0),gp>=0?'up':'red')}</div></div></div>`;
   $('#lcDel').hidden=!L.length;
   $('#lcTot').textContent=L.length?(L.length===1?tl`1 lançamento`:tl`${L.length} lançamentos`):'';
-  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)}),k=isUS(l)?'':clsOf(l);return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):CLN[k]||'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:l.op==='a'?`<span class="tg ev">${T('Ajuste pela posição')}</span>`:'')};
+  const m2l=l=>isUS(l)&&BR?usd2:brl2,lt=l=>{const t=tipo({...l,us:isUS(l)}),k=isUS(l)?'':clsOf(l);return `<span class="tg ${t}">${T(t==='us'?(BR?'Ação EUA':'Ação'):CLN[k]||'Ação')}</span>`+(l.op==='v'?`<span class="tg vd">${T('Venda')}</span>`:l.op==='b'?`<span class="tg ev">${T('Desdobro ou bonificação')}</span>`:l.op==='a'?`<span class="tg ev">${T('Ajuste pela posição')}</span>`:l.pi?`<span class="tg ev">${T('Posição inicial')}</span>`:'')};
   $('#lcs').innerHTML=L.length?L.map(l=>l.t==='acao'?`<div class="lrow"><div>${lt(l)}<b style="text-align:left">${esc(l.tk)}</b><small>${esc(brD(l.d))} · ${l.op==='a'?`${+l.q<0?'−':'+'}${esc(fin(Math.abs(+l.q||0)))} ${T('ações')}`:l.op==='b'&&!+l.p?tl`+${esc(fin(l.q))} ações`:`${esc(fin(l.q))} × ${esc(m2l(l)(l.p))}`}</small></div><b>${l.op==='a'?'—':(l.op==='v'?'−':'')+esc(m2l(l)((+l.q||0)*(+l.p||0)))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`
     :`<div class="lrow"><div><span class="tg rf">${T(l.cl==='tes'?'Tesouro Direto':l.cl==='cdb'?'CDB':'Renda fixa')}</span><b style="text-align:left" translate="no">${esc(l.n)}</b><small>${esc(brD(l.d))} · ${l.mod==='cdi'?tl`${esc(pct(+l.tx||0))} do CDI`:tl`${esc(pct(+l.tx||0))} ao ano`}</small></div><b>${esc(brl2(+l.v||0))}</b><button class="x" data-lx="${esc(l.id)}" aria-label="Remover lançamento">×</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum lançamento ainda. Use o formulário ao lado para lançar a primeira compra ou aplicação.</p>';
   const nat=a=>a.us&&BR?usd2:brl2,qs=a=>a.has?nat(a)(a.Q.p):((!BR&&!a.us)||(a.Q&&a.Q.err)?'—':'...');
@@ -2847,7 +2848,7 @@ function exportData(){
     dividas:cm().debts.map(d=>{const o=plan.order.find(x=>x.id===d.id);return[d.n,+d.s||0,+d.j||0,+d.p||0,!plan.stuck&&o&&o.done?addMonths(o.done):'Sem previsão']}),
     reserva:[['Meses de cobertura',+S.res.mes||0],['Custo essencial por mês',r.custo],['Meta da reserva',r.meta],['Já guardado',+S.res.guard||0],['Falta',r.falta],['Aporte mensal',+S.res.apo||0],['Progresso (%)',+(r.p*100).toFixed(1)]],
     inv:(()=>{const c=carteira();return[...c.ac.map(a=>[a.us&&BR?a.tk+' (US$)':a.tk,a.us&&BR?'Ações EUA':'Ações','Renda variável',r2(a.q),r2(a.pm),a.has?a.Q.p:'',r2(a.cost),r2(a.val)]),...c.RF.map(l=>[l.n,l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} ao ano`,'Renda fixa','','','',r2(+l.v||0),r2(l.now)])]})(),
-    compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),(isUS(l)&&BR?'Ação EUA':'Ação')+(l.op==='v'?' · '+T('Venda'):l.op==='b'?' · '+T('Desdobro ou bonificação'):l.op==='a'?' · '+T('Ajuste pela posição'):''),isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
+    compras:(S.lanc||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(l=>l.t==='acao'?[brD(l.d),(isUS(l)&&BR?'Ação EUA':'Ação')+(l.op==='v'?' · '+T('Venda'):l.op==='b'?' · '+T('Desdobro ou bonificação'):l.op==='a'?' · '+T('Ajuste pela posição'):l.pi?' · '+T('Posição inicial'):''),isUS(l)&&BR?l.tk+' (US$)':l.tk,r2(+l.q||0),r2(+l.p||0),r2((+l.q||0)*(+l.p||0))]:[brD(l.d),'Renda fixa',l.n+' ('+(l.mod==='cdi'?tl`${pct(+l.tx||0)} do CDI`:tl`${pct(+l.tx||0)} a.a.`)+')','','',r2(+l.v||0)]),
     receber:(S.rec||[]).flatMap(c=>{const k=recCalc(c),nm=c.n||(k.div?'Conta dividida':'Valor a receber');return k.rows.map(r=>[nm,k.div?'Conta dividida':'Valor a receber',k.div?(r.nome||r.lbl):[r.nome,r.lbl].filter(Boolean).join(' · '),r.v,r.pg?'Pago':'Falta pagar',r.pg?fmtD(r.pg):(r.venc?fmtD(r.venc):'')])}),
     metas:out.map(({g,p,n,falta,m})=>[g.n,+g.alvo||0,+g.guard||0,falta,g.prazo?g.prazo.split('-').reverse().join('/'):'',+(p*100).toFixed(1),g.alvo&&falta>0&&n>0?Math.round(m):0])
   };
@@ -3537,6 +3538,7 @@ initAuth();
 <script src="importar.js" defer></script>
 <script src="importar-b3.js" defer></script>
 <script src="lancar-lote.js" defer></script>
+<script src="posicao-inicial.js" defer></script>
 <script src="empresas.js" defer></script>
 </body>
 </html>
