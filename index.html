@@ -197,6 +197,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:16px;line-height:1.4}
 .msg.u{align-self:flex-end;background:var(--pine);color:#fff;border-bottom-right-radius:4px}
 .msg.b{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.msg.b .soma{color:var(--mut);font-size:14px}
 .msg.b select{margin-top:8px;min-height:40px;padding:6px 8px;font-size:15px;width:auto}
 .msg.b .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .msg.b .acts button{min-height:40px;padding:6px 12px;font-size:14px}
@@ -2355,6 +2356,22 @@ function numFalado(t){
     out.push(String(tot+cur)+(w[last].match(/[.,;!?]+$/)||[''])[0]);i=last+1}
   /* "20 e 50 no lanche" = R$ 20,50 (dois gastos precisam de algo entre eles: "20 no lanche e 50 no bar") */
   return out.join('').replace(/\b(\d+)\s+e\s+(\d{2})\b(?!\s*(?:reais|real|centavo|[.,]\d))/gi,'$1,$2')}
+/* Somas no chat: "uber 14 mais 14", "14 + 14 + 9,50", "R$ 14 + R$ 14", "14 reais e mais 14" viram um gasto só com o total.
+   Só soma números colados pelo "mais"/"+" (com "45 no mercado e mais 20 no bar" continuam dois gastos).
+   Roda antes de separar os gastos e devolve, em ordem, a conta de cada soma para o chat mostrar ("14 + 14"). */
+function somaValores(t){const contas=[];
+  const N=EN?String.raw`(?:\$\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*(?:dollars?|bucks?|usd)\b)?`
+    :String.raw`(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?:\s*(?:reais|real|conto|contos|pila)\b)?`,
+    OP=EN?String.raw`\s*(?:\+|\b(?:and\s+)?plus\b)\s*`:String.raw`\s*(?:\+|\b(?:e\s+)?mais\b)\s*`,
+    R=new RegExp(String.raw`(?<![\w/,.])`+N+String.raw`(?:`+OP+N+String.raw`)+(?![\w/]|[.,]\d)`,'gi'),
+    U=new RegExp(N,'gi');
+  t=t.replace(R,(m,...a)=>{const off=a[a.length-2],src=a[a.length-1];
+    /* "dia 10 mais 5" ou "10/12 + 5" não é soma de valores */
+    if(/\bdia\s+$|\bthe\s+$/i.test(src.slice(Math.max(0,off-6),off)))return m;
+    const vs=[...m.matchAll(U)].map(x=>num(EN?x[1].replace(/,/g,''):x[1]));if(vs.length<2||vs.some(v=>!(v>0)))return m;
+    const tot=Math.round(vs.reduce((a,b)=>a+b,0)*100)/100,fmt=v=>EN?String(v):String(v).replace('.',',');
+    const res=EN?'$'+tot.toFixed(2):'R$ '+tot.toFixed(2).replace('.',',');contas.push({res,conta:vs.map(fmt).join(' + ')});return res});
+  return{t,contas}}
 function parseValue(t){
   if(EN){const s=t.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bon the \d{1,2}(st|nd|rd|th)?\b/gi,' ');
     const all=[...s.matchAll(/(\$\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(\s*(?:dollars?|bucks?|usd)\b)?/gi)];
@@ -2365,10 +2382,32 @@ function parseValue(t){
   const all=[...s.matchAll(/(r\$\s*)?(?<![a-zà-ú])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*(?:reais|real|conto|contos|pila)\b)?/gi)];
   if(!all.length)return null;const pick=all.find(x=>x[1]||x[3])||all[all.length-1];return{v:num(pick[2]),raw:pick[0]}}
 const STOPEN=new Set('spent spend paid pay bought buy cost costs was for on at of the a an in to with today yesterday before dollars dollar bucks usd $ and plus day my some'.split(' '));
+/* Marcas e lojas conhecidas: na descrição saem escritas do jeito certo ("whatsapp" → WhatsApp, "ifood" → iFood,
+   "render"/"rener" → Renner, "pao de acucar" → Pão de Açúcar). Cada item: o nome certo e, depois de |, outros jeitos de escrever.
+   As de uma palavra só (5 letras ou mais) entram no corretor de digitação; nomes que também são palavras comuns
+   (Claro, Vivo, Extra, Azul, Natura...) ficam de fora para não trocar palavra comum por marca. */
+const MARCAS=["WhatsApp|zap|zapzap|whats","Facebook","Instagram|insta","YouTube","Google","Netflix","Spotify","Amazon","Prime Video","Disney+|disney plus","HBO Max|hbo","Globoplay","Deezer","iCloud","Apple","iPhone","ChatGPT","Canva","Steam","PlayStation|playstation plus|psn","Xbox","Uber","Uber Eats","iFood","Rappi","Zé Delivery|ze delivery","99Pop|99 pop","inDrive|indriver","BlaBlaCar","Airbnb","Booking","Decolar","Latam","Mercado Livre","Mercado Pago","Shopee","Shein","AliExpress|aliexpress","Temu","Magalu|magazine luiza","Americanas|lojas americanas","Casas Bahia","Ponto Frio","Kabum","Fast Shop","Renner|lojas renner|render|rener","Riachuelo","C&A|c e a","Marisa","Hering","Zara","Pernambucanas","Havan","Centauro","Decathlon","Netshoes","Dafiti","Nike","Adidas","Sephora","O Boticário|boticario","Eudora","Cacau Show","Kopenhagen","Leroy Merlin","Tok&Stok|tok stok|tokstok","Camicado","Petz","Cobasi","Drogasil","Droga Raia|raia","Pague Menos","Drogaria São Paulo","Panvel","Carrefour","Assaí|assai","Atacadão|atacadao","Pão de Açúcar|pao de acucar","Sam's Club|sams club|sams","Makro","Big Bompreço","Hortifruti","Oxxo","McDonald's|mcdonalds|mc donalds|mc donald|mequi|méqui","Burger King|bk","Subway","KFC","Popeyes","Bob's|bobs","Habib's|habibs","Giraffas","Spoleto","China in Box","Outback","Madero","Coco Bambu","Starbucks","Domino's|dominos","Pizza Hut","Smart Fit|smartfit","Bluefit","Bodytech","Sem Parar","Veloe","ConectCar","Shell","Ipiranga","Petrobras","Localiza","Nubank|nu bank","Itaú|itau","Bradesco","Santander","Banco do Brasil","Banco Inter","C6 Bank|c6","PicPay","PagBank|pagseguro","Mercado Pago","XP","Sicredi","Sicoob","Serasa","Unimed","Amil","Bradesco Saúde","SulAmérica|sulamerica","Hapvida","Porto Seguro","Detran","Sabesp","Enel","Cemig","Copel","Neoenergia","Comgás|comgas","Sky","Embratel","Correios","Kumon","CNA","Fisk","Udemy","Duolingo","Alura","Hotmart"];
+let MK=null;
+function marcasMap(){if(!MK){MK=new Map();for(const it of MARCAS){const v=it.split('|');for(const w of v)MK.set(norm(w).replace(/[^a-z0-9+&]/g,''),v[0])}}return MK}
+/* Troca, na descrição, as palavras (até 3 juntas) que formam uma marca pelo nome certo. Na descrição, as palavras da marca ficam presas (\u2060) para o "de" de "Pão de Açúcar" não sumir. */
+function marcas(d,sep=' '){const M=marcasMap(),w=d.split(/\s+/).filter(Boolean),out=[];
+  for(let i=0;i<w.length;){let hit=null;
+    for(let k=Math.min(4,w.length-i);k>=1;k--){const key=norm(w.slice(i,i+k).join('')).replace(/[^a-z0-9+&]/g,'');if(key.length>=2&&M.has(key)){hit=[k,M.get(key)];break}}
+    if(hit){const tail=(w[i+hit[0]-1].match(/[.,;!?]+$/)||[''])[0];out.push(hit[1].replace(/ /g,sep)+tail);i+=hit[0]}else{out.push(w[i]);i++}}
+  return out.join(' ')}
+/* Descrição bonita: marcas com o nome certo e a primeira letra maiúscula, sem estragar iFood/iCloud/iPhone. */
+const capDesc=d=>{d=marcas(d);return /^i[A-Z]/.test(d)?d:d[0].toUpperCase()+d.slice(1)};
+const LIGA=new Set('e de do da dos das no na nos nas com para pra pro sem'.split(' ')),ARTG=new Set('o a os as'.split(' '));
 function describe(t,raw){if(EN){const s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bon the \d{1,2}(st|nd|rd|th)?\b/gi,' ').replace(/\b(?:the\s+)?first\s+(?:installment|payment)\b/gi,' ');
-    const w=s.split(/\s+/).filter(x=>x&&!STOPEN.has(norm(x).replace(/[^a-z$]/g,''))&&/[a-z]/i.test(x)).join(' ').replace(/[.,;!?]+$/,'');return w?w[0].toUpperCase()+w.slice(1,40):''}
+    const w=marcas(s,'\u2060').split(/\s+/).filter(x=>x&&!STOPEN.has(norm(x).replace(/[^a-z$]/g,''))&&/[a-z]/i.test(x)).join(' ').replace(/[.,;!?]+$/,'');return w?capDesc(w).slice(0,40).replace(/\u2060/g,' '):''}
   let s=t.replace(raw,' ').replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,' ').replace(/\bdia \d{1,2}\b/gi,' ').replace(/\b(?:a\s+)?(?:primeir[ao]|1[ªa]?)\s+parcela\b/gi,' ');
-  const w=s.split(/\s+/).filter(x=>x&&!STOP.has(norm(x).replace(/[^a-z$]/g,''))&&/[a-zà-ú]/i.test(x)).join(' ').replace(/[.,;!?]+$/,'');return w?w[0].toUpperCase()+w.slice(1,40):''}
+  /* As palavrinhas de ligação ("e", "de", "na", "com a") ficam quando estão entre duas palavras que contam:
+     "café e pão na padaria", "presente da mãe", "camisa na Renner". No começo e no fim saem. */
+  const tk=marcas(s,'\u2060').split(/\s+/).filter(x=>x&&/[a-zà-ú0-9]/i.test(x)),conta=x=>!STOP.has(norm(x).replace(/[^a-z$]/g,''))&&/[a-zà-ú]/i.test(x),out=[];let run=[];
+  for(const x of tk){if(conta(x)){if(out.length&&run.length){const L=run.map(r=>norm(r).replace(/[^a-z]/g,''));
+        if(run.length>=2&&LIGA.has(L[L.length-2])&&ARTG.has(L[L.length-1]))out.push(run[run.length-2],run[run.length-1]);else if(LIGA.has(L[L.length-1]))out.push(run[run.length-1])}
+      out.push(x);run=[]}else if(/^[a-zà-ú]+[.,;!?]*$/i.test(x))run.push(x.replace(/[.,;!?]+$/,''));else run=[]}
+  const w=out.join(' ').replace(/[.,;!?]+$/,'');return w?capDesc(w).slice(0,40).replace(/\u2060/g,' '):''}
 /* Compras parceladas: "geladeira 1200 em 12x", "tv 3000 parcelado em 10", "12x de 150 no celular", "sofá 2400 em 8 vezes".
    O valor solto é o total da compra e é dividido igualmente (os centavos que sobram vão nas primeiras parcelas);
    "12x de 150" ou "12 parcelas de 150" é o valor de cada parcela. Cada parcela vira um gasto no seu mês, a partir da data
@@ -2387,7 +2426,7 @@ function tiraGasto(id){const x=S.log.find(l=>l.id===id),g=x&&x.pc&&x.pc.g;S.log=
 function splitMsg(t){const parts=t.split(EN?/;|\n|,\s+(?=\D)|\s+and\s+(?=(?:also\s+)?\D*\d)/i:/;|\n|,\s+(?=\D)|\s+e\s+(?!\d+\s*centavos)(?=(?:mais\s+)?\D*\d)/i).map(x=>x.trim()).filter(Boolean),out=[];let carry='';
   /* um pedaço sem valor ("dia 10 de dezembro", "no cartão nu", "em 3x") é parte do gasto anterior; antes do primeiro valor, vai para o próximo */
   const temValor=p=>{const a=achaData(p).t,pp=parseParc(a),b=pp?pp.t:a,ac=achaCartao(b);return /\d/.test(ac?ac.t:b)};
-  for(const p of parts){if(temValor(p)){out.push((carry+' '+p).trim());carry=''}else if(out.length)out[out.length-1]+=' '+p;else carry+=' '+p}if(carry&&out.length)out[out.length-1]+=' '+carry;return out}
+  for(const p of parts){if(temValor(p)){out.push((carry+' '+p).trim());carry=''}else if(out.length)out[out.length-1]+=' '+p;else carry+=' '+p+(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(EN?'\\s+and\\s':'\\s+e\\s'),'i').test(t)?(EN?' and':' e'):'')}if(carry&&out.length)out[out.length-1]+=' '+carry;return out}
 S.chat=S.chat||[];
 function say(o){S.chat.push(o);if(S.chat.length>60)S.chat=S.chat.slice(-60);save();renderChat()}
 function botFor(o){
@@ -2396,11 +2435,11 @@ function botFor(o){
     const opts=Object.keys(CAT).map(c=>`<option value="${esc(c)}"${c===x.c?' selected':''}>${esc(c)}</option>`).join(''),
       cts=`<select data-ctsel="${esc(x.id)}" aria-label="${esc(T('Forma de pagamento'))}" translate="no">${fpOpts(x)}</select>`;
     if(x.pc){const G=grupo(x).sort((a,c)=>a.pc.i-c.pc.i),tot=sum(G),ult=G[G.length-1],ms=m=>monthName(m.slice(0,7));
-      return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('1ª parcela'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(G[0].dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
-    return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':x.dt.slice(0,7)>S.ref?tl` (entra nos gastos de ${esc(monthName(x.dt.slice(0,7)))})`:tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('Data'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(x.dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+      return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${o.sm?` <span class="soma">(${esc(o.sm)})</span>`:''}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('1ª parcela'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(G[0].dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+    return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${o.sm?` <span class="soma">(${esc(o.sm)})</span>`:''}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':x.dt.slice(0,7)>S.ref?tl` (entra nos gastos de ${esc(monthName(x.dt.slice(0,7)))})`:tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('Data'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(x.dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
   if(o.addct!==undefined)return `<div class="msg b">${esc(o.t)}<div class="acts"><button data-addct="${esc(o.addct)}" data-gid="${esc(o.gid||'')}">${esc(T('Cadastrar cartão'))}</button></div></div>`;
   return `<div class="msg b">${esc(o.t)}</div>`}
-function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pix, débito e dinheiro também: "uber 23 no pix". Errou? Diga "na verdade foi 25" ou "era no Nubank". Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
+function renderChat(){const el=$('#msgs');if(!S.chat.length)el.innerHTML=tl`<div class="msg b">Olá! Me conte seus gastos do jeito que falaria com alguém. Ex.: "gastei 45 no mercado", "uber 23,50 ontem" ou "paguei 120 de luz dia 5". Compra parcelada também: "geladeira 1200 em 12x" anota uma parcela em cada mês. Também entendo data e cartão: "20 no mercado dia 10 de dezembro no cartão Nubank" entra na fatura certa. Pix, débito e dinheiro também: "uber 23 no pix". Errou? Diga "na verdade foi 25" ou "era no Nubank". Somo para você: "uber shopping 14 + 14" anota 28. Pode mandar vários de uma vez.</div>`;else el.innerHTML=S.chat.map(botFor).join('');el.scrollTop=el.scrollHeight}
 /* Corrigir o último gasto falando: "na verdade foi 25", "era no nubank", "corrige a data para dia 8", "não, foi ontem",
    "corrige para lazer". Muda só o que a frase traz (valor, data, cartão, categoria ou, sem nada disso, a descrição). */
 function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id)),x=o&&S.log.find(l=>l.id===o.id);
@@ -2410,7 +2449,7 @@ function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.
   const ac=achaCartao(r);if(ac)r=ac.t;
   const nc=norm(r),cat=Object.keys(CAT).find(c=>new RegExp('(^|\\s)'+norm(T(c)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|\\s|[.,!?])').test(nc));
   if(cat)r=r.replace(new RegExp(semAcento(T(cat)),'i'),' ');
-  const v=parseValue(r);
+  r=somaValores(r).t;const v=parseValue(r);
   if(v&&v.v){if(x.pc){for(const l of G)l.v=Math.round(v.v*100)/100;feito.push(T('valor da parcela'))}else{x.v=Math.round(v.v*100)/100;feito.push(T('valor'))}r=r.replace(v.raw,' ')}
   if(temData){for(const l of G)l.dt=l.pc?somaMesData(ad.dt,l.pc.i-1):ad.dt;feito.push(T('data'))}
   if(ac&&(ac.id||ac.pg)){for(const l of G)fpSet(l,ac.id?'ct:'+ac.id:ac.pg);feito.push(T(ac.id?'cartão':'forma de pagamento'))}
@@ -2427,10 +2466,12 @@ function corrige(t){const o=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.
      de diferença (duas, em palavras de 8 letras ou mais) e começar com a mesma letra, troca: "mercdo", "dezenbro", "catão", "nubak". */
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<lo)lo=v}if(lo>max)return max+1;p=c}return p[b.length]}
-const DIC_PT='ontem anteontem hoje semana passada passado cartão crédito débito dinheiro parcelas parcelado parcelada vezes prestações reais centavos gastei paguei comprei gastamos pagamos compramos custou primeiro corrige corrigir verdade mercado supermercado padaria farmácia restaurante gasolina combustível estacionamento almoço jantar lanche cerveja academia aluguel condomínio internet energia celular telefone remédio consulta dentista escola faculdade presente sorvete chocolate shopping roupa sapato viagem ifood uber pizza hamburguer'.split(' '),
+const DIC_PT='ontem anteontem hoje semana passada passado cartão crédito débito dinheiro parcelas parcelado parcelada vezes prestações reais centavos gastei paguei comprei gastamos pagamos compramos custou primeiro corrige corrigir verdade mercado supermercado padaria farmácia restaurante gasolina combustível estacionamento almoço jantar lanche cerveja academia aluguel condomínio internet energia celular telefone remédio consulta dentista escola faculdade presente sorvete chocolate shopping roupa sapato viagem ifood uber pizza hamburguer café açaí pão açougue açúcar feijão salgado pastel churrasco refrigerante hambúrguer sanduíche marmita padoca lanchonete sorveteria pizzaria cafeteria bebida bebidas água mercearia hortifrúti sacolão quitanda salão cabeleireiro manicure barbearia lavanderia diarista faxina mecânico oficina borracharia pedágio ônibus metrô táxi passagem gasolina etanol álcool diesel lavagem estacionamento médico médica exame exames vacina óculos fisioterapia psicólogo psicóloga terapia hospital clínica veterinário ração petshop matrícula mensalidade material apostila uniforme livraria papelaria presente aniversário ingresso cinema teatro balada passeio parque viagem hotel pousada eletrônico eletrônicos fone carregador notebook computador geladeira fogão máquina móveis colchão sofá cortina tapete aluguel condomínio prestação financiamento seguro imposto taxa tarifa assinatura academia luz energia telefone gás doação dízimo oferta igreja empréstimo reembolso salário mesada família irmão irmã avó avô filho filha esposa marido namorada namorado crianças criança bebê fraldas brinquedo também você'.split(' '),
   DIC_EN='yesterday today last week card credit debit cash installments payments dollars cents spent paid bought groceries grocery restaurant coffee dinner lunch gas parking pharmacy'.split(' ');
 let DICK=null;
-function dicionario(){if(!DICK){DICK=new Map();for(const w of (EN?DIC_EN:DIC_PT))DICK.set(norm(w),w);for(const[k]of (EN?KWEN:KW.concat(KW2)))if(/^[a-z]{4,}$/.test(k)&&!DICK.has(k))DICK.set(k,k)}
+function dicionario(){if(!DICK){DICK=new Map();for(const w of (EN?DIC_EN:DIC_PT))DICK.set(norm(w),w);if(!EN)for(const it of MARCAS)for(const w of it.split('|')){const k=norm(w);if(/^[a-z]{5,}$/.test(k)&&!DICK.has(k))DICK.set(k,it.split('|')[0]);
+    /* palavras de marca com mais de um nome ("mercado livre") ficam como estão, para "livre" não virar "livro" */
+    else if(/\s/.test(w))for(const p of w.split(/\s+/)){const q=norm(p);if(/^[a-z]{4,}$/.test(q)&&!DICK.has(q))DICK.set(q,q)}}for(const[k]of (EN?KWEN:KW.concat(KW2)))if(/^[a-z]{4,}$/.test(k)&&!DICK.has(k))DICK.set(k,k)}
   const m=new Map(DICK);for(const c of ctList()){const n=(c.n||'').trim();if(n.length>=4&&!/\s/.test(n))m.set(norm(n),n)}return m}
 const ABREV_PT=[[/\b(?:hj|hje|hoj)\b/gi,'hoje'],[/\b(?:ont|ontm|onte|otem|onti)\b/gi,'ontem'],[/\bantiontem\b/gi,'anteontem'],[/\bcart(?:aum|ao|ão|aõ|âo)\b/gi,'cartão'],[/\bcc\b/gi,'cartão de crédito'],[/\bcred\b/gi,'crédito'],[/\bdeb\b/gi,'débito'],
   [/\bmerc\b/gi,'mercado'],[/\bsupermerc\b/gi,'supermercado'],[/\bfarm\b/gi,'farmácia'],[/\bgas\b(?=\s+de\s+cozinha)/gi,'gás'],[/\bpq\b/gi,'porque'],[/\btb\b/gi,'também'],[/\bvc\b/gi,'você'],[/\bpra\b/gi,'para'],[/\bnubak\b/gi,'nubank']];
@@ -2444,17 +2485,25 @@ function arrumaTexto(t){
   const MS=EN?MESEN:MESN.map((m,i)=>i===2?'março':m);
   t=t.replace(EN?/\b(\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?)([a-z]{3,})|\b([a-z]{3,})(\s+\d{1,2}\b)/gi:/\b(\d{1,2}\s*(?:de\s+|\/\s*)|primeiro\s+de\s+)([a-zà-ú]{4,})/gi,(all,a,w,w2,b)=>{const x=w||w2,n=norm(x);if(MS.some(m=>norm(m)===n))return all;
     let best=null;for(const m of MS){const k=norm(m);if(k[0]===n[0]&&lev(n,k,2)<=(n.length>=6?2:1))best=m}if(!best)return all;return w?a+best:best+b});
+  /* acentos que o teclado esquece em palavras curtas e nos finais -ão/-ões/-ães ("pao", "mae", "feijao", "refeicao", "promocoes") */
+  if(!EN)t=t.replace(/(?<![A-Za-zÀ-ú])(mae|maes|cha|pao|paes|gas|nao|sao|tao|ja|so|pe|ate|cafe|tambem|voce|onibus|acai)(?![A-Za-zÀ-ú])/gi,w=>{
+    const v={mae:'mãe',maes:'mães',cha:'chá',pao:'pão',paes:'pães',gas:'gás',nao:'não',sao:'são',tao:'tão',ja:'já',so:'só',pe:'pé',ate:'até',cafe:'café',tambem:'também',voce:'você',onibus:'ônibus',acai:'açaí'}[w.toLowerCase()];
+    return w[0]===w[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v});
   const D=dicionario();
   const cap=(w,b)=>w[0]===w[0].toUpperCase()&&w.slice(1)===w.slice(1).toLowerCase()?b[0].toUpperCase()+b.slice(1):b;
   return t.replace(/[A-Za-zÀ-ú]{4,}/g,w=>{const n=norm(w);
     /* palavra certa sem acento ("farmacia") ganha o acento */
     if(D.has(n)){const v=D.get(n);return v!==n&&norm(w)===w.toLowerCase()&&(w===w.toLowerCase()||w===cap(w,w.toLowerCase()))?cap(w,v):w}
-    if(n.length<5||D.has(n.replace(/s$/,''))||STOP.has(n)||STOPEN.has(n))return w;
+    if(n.length<5)return !EN&&/^[a-z]+ao$/.test(w)?w.replace(/ao$/,'ão'):w;
+    if(D.has(n.replace(/s$/,''))||STOP.has(n)||STOPEN.has(n))return w;
     const max=n.length>=8?2:1;let best=null,bd=max+1;
     /* troca de som comum na escrita: x/ch ("lanxe"), ss/ç, s/z */
     const vs=[n,n.replace(/x/g,'ch'),n.replace(/ss/g,'c'),n.replace(/z/g,'s')];
     for(const[k,v]of D){if(k[0]!==n[0])continue;for(const x of vs){if(Math.abs(k.length-x.length)>max)continue;const d=lev(x,k,max);if(d<bd){bd=d;best=v}}}
-    return best?cap(w,best):w})}
+    if(best)return cap(w,best);
+    /* sem palavra parecida: só os finais que em português quase sempre têm acento */
+    if(!EN&&w===w.toLowerCase()||!EN&&w===cap(w,w.toLowerCase()))return w.replace(/cao$/i,'ção').replace(/coes$/i,'ções').replace(/([^cç])ao$/i,'$1ão').replace(/([^cç])oes$/i,'$1ões').replace(/aes$/i,'ães');
+    return w})}
 function handle(t){
   t=t.trim();if(!t)return;say({k:'u',t});const n=norm(t);
   if(/^(desfaz|apaga|cancela|remove|undo|delete|cancel)/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
@@ -2463,14 +2512,15 @@ function handle(t){
     const top=Object.entries(by).sort((a,c)=>c[1]-a[1]).slice(0,3).map(([c,v])=>`${T(c)} ${brl(v)}`).join(', ');
     say({k:'b',t:L.length?(b.exp?tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)} de ${brl(b.exp)} planejados. Maiores categorias: ${top}.`:tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)}. Maiores categorias: ${top}.`):tl`Ainda não há gastos anotados em ${monthName(S.ref)}.`});return}
   t=arrumaTexto(t);if(!EN)t=numFalado(t);
+  const sv=somaValores(t);t=sv.t;
   const segs=splitMsg(t);if(!segs.length){say({k:'b',t:'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".'});return}
-  for(const sg0 of segs){const ad=achaData(sg0),pp=parseParc(ad.t),sg1=pp?pp.t:ad.t,ac=achaCartao(sg1),sg=ac?ac.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
+  for(const sg0 of segs){const sm=sv.contas.length&&sg0.includes(sv.contas[0].res)?{sm:sv.contas.shift().conta}:{};const ad=achaData(sg0),pp=parseParc(ad.t),sg1=pp?pp.t:ad.t,ac=achaCartao(sg1),sg=ac?ac.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
     const dt=ad.dt,d=describe(sg,v.raw),c=catAprendida(d)||guessCat(sg);
     const ct=ac&&ac.id?{ct:ac.id}:ac&&ac.pg?{pg:ac.pg}:{},av=ac&&ac.aviso?{k:'b',t:ac.aviso,...(ac.nome!==undefined?{addct:ac.nome}:{})}:null;if(av&&av.addct!==undefined)aviso(ctList().length?tl`Cartão "${ac.nome}" não cadastrado`:T('Nenhum cartão cadastrado'));
-    if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id});if(av)say({...av,gid:x.id});continue}
+    if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id,...sm});if(av)say({...av,gid:x.id});continue}
     const n=pp.n,cts=Math.round(v.v*100)*(pp.each?n:1),base=Math.floor(cts/n),rest=cts-base*n,g=nid();let first;
     for(let i=0;i<n;i++){const x={id:nid(),dt:somaMesData(dt,i),d,c,v:(base+(i<rest?1:0))/100,pc:{g,i:i+1,n},...ct};S.log.push(x);if(!i)first=x}
-    say({k:'b',id:first.id});if(av)say({...av,gid:first.id})}
+    say({k:'b',id:first.id,...sm});if(av)say({...av,gid:first.id})}
   touched();renderLog()}
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cIn').value;$('#cIn').value='';handle(t);$('#cIn').focus()});
 /* Data no próprio lançamento do chat: no parcelado é a data da 1ª parcela, e as outras vêm uma por mês depois dela. */
