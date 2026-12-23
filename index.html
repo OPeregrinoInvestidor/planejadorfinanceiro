@@ -1700,7 +1700,8 @@ function logDiaHTML(L){const tudo=`<button type="button" class="glnk" data-tudo>
 $('#log').addEventListener('click',e=>{const c=e.target.closest('[data-dia]'),t=e.target.closest('[data-tudo]');if(!c&&!t)return;
   if(t){logCal.tudo=!logCal.tudo}else{const d=+c.dataset.dia;logCal.tudo=false;logCal.dia=logCal.dia===d?0:d}
   renderLog();const f=$('#log').querySelector(t?'[data-tudo]':'[data-dia="'+(c&&c.dataset.dia)+'"]');if(f)f.focus({preventScroll:true})});
-function renderLog(){
+/* O resumo e os gráficos do mês (renderLogCharts) são refeitos junto com a lista, para o gasto anotado no chat aparecer na hora. */
+function renderLog(){renderLogCharts();
   const L=monthLog(S.ref).sort((a,c)=>c.dt.localeCompare(a.dt)),tot=sum(L),b=budget(),cur=S.ref===thisMonth();
   $('#lTot').textContent=brl2(tot);
   $('#hLog').textContent=!L.length?'Registro de gastos':b.exp?tl`${brl(tot)} gastos de ${brl(b.exp)} planejados`:tl`${brl(tot)} gastos em ${MES[+S.ref.slice(5)-1]}`;
@@ -2135,7 +2136,7 @@ function tileCharts(b,r,spent,plan,tot){const o={},sz=76;
   {const t=recTotais();o.receber=ringSVG(t.receber?t.rec/t.receber:0,'var(--up)',{sz,w:14,a:t.receber?pct(t.rec/t.receber*100):'—',as:17})}
   if(BR){const tr=trilha();o.conteudo=ringSVG(tr.filter(e=>e.ok).length/tr.length,'var(--sun)',{sz,w:14,a:`${tr.filter(e=>e.ok).length}/${tr.length}`,as:17})}
   return o}
-function renderCalc(){const b=budget();renderBudget(b);renderReserve(b);renderGoals(b);renderLog();renderDebts();renderInv();renderBudCharts(b);renderLogCharts();renderResCharts();renderGoalCharts(b);renderDebtCharts();if(typeof dicas==='function')dicas()}
+function renderCalc(){const b=budget();renderBudget(b);renderReserve(b);renderGoals(b);renderLog();renderDebts();renderInv();renderBudCharts(b);renderResCharts();renderGoalCharts(b);renderDebtCharts();if(typeof dicas==='function')dicas()}
 /* ---------- gráficos usados em todas as abas (SVG feito à mão, sem biblioteca) ---------- */
 /* Anel de progresso: p de 0 a 1, cor, textos no meio. */
 function ringSVG(p,col,o){o=o||{};const w=o.w||11,R=50-w/2-1,C=2*Math.PI*R,d=Math.max(0,Math.min(1,p||0))*C,sz=o.sz||120;
