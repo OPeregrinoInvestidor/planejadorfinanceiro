@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
+<script src="juntar.js?v=1"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planejador Peregrino · Organização e planejamento financeiro</title>
@@ -298,7 +299,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
 .th{display:grid;gap:8px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-weight:600}
 .th.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun);background:var(--bg);color:var(--ink)}
-.nt-ban{background:var(--sun);color:var(--sunink);padding-inline:max(5vw,16px)}.nt-ban .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}.nt-ban p{margin:0;flex:1;font-size:15px;line-height:1.35}.nt-ban .nt-ic{flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--sunink),transparent 88%);display:grid;place-items:center}.nt-ban svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nt-ban .nt-go{flex:none;background:var(--sunink);color:var(--sun);border:0;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:700}.nt-ban .x{flex:none;background:none;border:0;color:inherit;font-size:24px;line-height:1;min-width:44px;min-height:44px;opacity:.7}@media(max-width:640px){.nt-ban .wrap{flex-wrap:wrap;gap:10px 12px;align-items:flex-start}.nt-ban p{flex:1 1 0;min-width:0}.nt-ban .nt-ic{width:34px;height:34px}.nt-ban .x{margin:-8px -10px 0 0}.nt-ban .nt-go{order:5;flex:1 1 100%}}
+#undo{flex:none}.vr-ban:not([hidden])~.nt-ban{display:none}.nt-ban{background:var(--sun);color:var(--sunink);padding-inline:max(5vw,16px)}.nt-ban .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}.nt-ban p{margin:0;flex:1;font-size:15px;line-height:1.35}.nt-ban .nt-ic{flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--sunink),transparent 88%);display:grid;place-items:center}.nt-ban svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nt-ban .nt-go{flex:none;background:var(--sunink);color:var(--sun);border:0;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:700}.nt-ban .x{flex:none;background:none;border:0;color:inherit;font-size:24px;line-height:1;min-width:44px;min-height:44px;opacity:.7}@media(max-width:640px){.nt-ban .wrap{flex-wrap:wrap;gap:10px 12px;align-items:flex-start}.nt-ban p{flex:1 1 0;min-width:0}.nt-ban .nt-ic{width:34px;height:34px}.nt-ban .x{margin:-8px -10px 0 0}.nt-ban .nt-go{order:5;flex:1 1 100%}}
 .nt-box{margin-top:16px}.nt-ops{display:grid;gap:14px;margin:0 0 16px}.nt-ops .chk{align-items:flex-start}.nt-ops .chk small{color:var(--mut,#6b7a77);font-weight:400;font-size:13.5px}.nt-hora{max-width:260px}.nt-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.nt-bt:not(:has(:not([hidden]))){display:none}.nt-st:empty{display:none}.nt-st{margin:0 0 14px}
 .chk{display:flex!important;align-items:center;gap:10px;font-weight:500;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--pine2);margin:0}
 .top .wrap{flex-wrap:nowrap}.top nav{flex:1 1 0;order:2}.lang-top{order:3}.who{order:4}
@@ -988,6 +989,12 @@ body:has(#pinConv) .cs-dica{display:none!important}
 <main>
 <!-- INÍCIO -->
 <section data-page="inicio">
+  <div class="nt-ban vr-ban" id="vrBan" hidden><div class="wrap">
+    <span class="nt-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></span>
+    <p><b id="vrT"></b><br><span id="vrP"></span></p>
+    <button type="button" class="nt-go" id="vrGo"></button>
+    <button type="button" class="x" id="vrX" aria-label="Agora não">×</button>
+  </div></div>
   <div class="nt-ban" id="ntBan" hidden><div class="wrap">
     <span class="nt-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
     <p><b id="ntBanT">Ative os avisos</b><br><span id="ntBanP">Receba um lembrete para anotar os gastos, saber quem te deve e montar o orçamento do mês.</span></p>
@@ -1505,7 +1512,7 @@ function budget(){
 const mrate=a=>Math.pow(1+a/100,1/12)-1;
 function monthsTo(p){if(!p)return null;const[y,m]=p.split('-').map(Number);const d=new Date();return (y-d.getFullYear())*12+(m-1-d.getMonth())}
 function pmt(fv,pv,n,r){if(n<=0)return null;const k=Math.pow(1+r,n);return Math.max(0,r?(fv-pv*k)*r/(k-1):(fv-pv)/n)}
-function reserve(){const b=budget(),custo=S.res.custo==null?b.g.e:S.res.custo,meta=custo*(+S.res.mes||0),falta=Math.max(0,meta-S.res.guard);
+function reserve(){const b=budget(),pi=!b.inc&&prevWith('inc'),fixos=b.g.e||(pi?sum(S.months[pi].inc)*(+S.alvo['Custos fixos']||0)/100:0),custo=S.res.custo==null?fixos:S.res.custo,meta=custo*(+S.res.mes||0),falta=Math.max(0,meta-S.res.guard);
   return{custo,meta,falta,p:meta?Math.min(1,S.res.guard/meta):0,meses:S.res.apo>0?Math.ceil(falta/S.res.apo):null}}
 function monthLog(m){return S.log.filter(x=>x.dt&&x.dt.startsWith(m))}
 function payoff(extra,roll,strat){
@@ -1528,6 +1535,13 @@ function payoff(extra,roll,strat){
 /* ---------- mês de referência ---------- */
 function monthsWithData(){const s=new Set(Object.keys(S.months));for(const x of S.log)if(x.dt)s.add(x.dt.slice(0,7));s.add(thisMonth());s.add(S.ref);return[...s].sort().reverse()}
 function prevWith(key){return Object.keys(S.months).filter(m=>m<S.ref&&S.months[m][key]&&S.months[m][key].length).sort().pop()}
+/* O mês anterior mais recente em que a pessoa cuidou das dívidas (um mês marcado "sem dívidas" conta e encerra a busca). */
+function dividasAntes(){const m=Object.keys(S.months).filter(m=>m<S.ref&&((S.months[m].debts||[]).length||S.months[m].debtsSet)).sort().pop();return m&&S.months[m].debts.length?m:null}
+/* Começo do mês: o que dá para trazer do mês anterior e ainda não está neste. */
+function virada(){if(S.ref!==thisMonth())return null;const c=cm(),b=(c.inc||[]).length?null:prevWith('inc'),d=(c.debts||[]).length||c.debtsSet?null:dividasAntes();return b||d?{b:b||null,d}:null}
+/* O id sai do original e do mês: se dois aparelhos trouxerem o mesmo mês, não duplica. */
+const traz=(l,m)=>clone(l||[]).map(x=>({...x,id:String(x.id).split('@')[0]+'@'+m}));
+const rolaDividas=l=>clone(l).map(d=>({...d,s:Math.max(0,Math.round((d.s*(1+d.j/100)-d.p)*100)/100)})).filter(d=>d.s>0);
 function ensureM(){if(!S.months[S.ref])S.months[S.ref]={inc:[],exp:[],debts:[]};return S.months[S.ref]}
 function setRef(m){S.ref=m;save();renderAll()}
 $('#rPrev').onclick=()=>setRef(shiftM(S.ref,-1));
@@ -1545,9 +1559,9 @@ function renderRef(){
   if(!hasD)de.innerHTML=tl`<h3>Nenhuma dívida registrada em ${esc(mn)}</h3>`+`<p>${pd?(S.months[pd].debts.length===1?tl`Em ${esc(monthName(pd))} você tinha 1 dívida. Traga para este mês já com a parcela descontada do saldo, ou copie igual.`:tl`Em ${esc(monthName(pd))} você tinha ${esc(String(S.months[pd].debts.length))} dívidas. Traga para este mês já com a parcela descontada do saldo, ou copie igual.`):'Se você tem alguma dívida, cadastre para montar o plano de quitação.'}</p><div class="seg">${pd?`<button class="pri" data-mk="rollD" data-from="${pd}">${tl`Trazer de ${esc(monthName(pd))} descontando a parcela`}</button><button data-mk="copyD" data-from="${pd}">Copiar igual</button>`:''}<button data-mk="newD">Cadastrar dívida</button><button data-mk="noD">Não tenho dívidas</button></div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk,from=S.months[b.dataset.from];
-  if(k==='copyB'){const m=ensureM();m.inc=clone(from.inc).map(x=>({...x,id:nid()}));m.exp=clone(from.exp).map(x=>({...x,id:nid()}))}
+  if(k==='copyB'){const m=ensureM();m.inc=traz(from.inc,S.ref);m.exp=traz(from.exp,S.ref)}
   if(k==='blank')ensureM();
-  if(k==='rollD'){const m=ensureM();m.debts=clone(from.debts).map(d=>({...d,s:Math.max(0,Math.round((d.s*(1+d.j/100)-d.p)*100)/100)})).filter(d=>d.s>0);m.debtsSet=true}
+  if(k==='rollD'){const m=ensureM();m.debts=rolaDividas(from.debts);m.debtsSet=true}
   if(k==='copyD'){const m=ensureM();m.debts=clone(from.debts);m.debtsSet=true}
   if(k==='newD'){const m=ensureM();m.debts.push({id:nid(),n:'',s:0,j:0,p:0});m.debtsSet=true}
   if(k==='noD'){ensureM().debtsSet=true}
@@ -2061,21 +2075,28 @@ $('#addRecDiv').onclick=()=>addRec('div');$('#addRecAv').onclick=()=>addRec('av'
 $('#rcFil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){recF=b.dataset.f;renderRecList()}});
 
 /* ---------- início ---------- */
-function renderHome(){ntBanner();
+function renderVirada(){const v=virada(),el=$('#vrBan');el.hidden=!v||S.perfil.virada===S.ref;if(el.hidden)return;
+  const de=monthName(v.b||v.d);$('#vrT').textContent=tl`${MES[+S.ref.slice(5)-1].replace(/^./,c=>c.toUpperCase())} começou`;
+  $('#vrP').textContent=v.b&&v.d?tl`Traga as receitas e as dívidas de ${de} com um toque. A parcela já sai do saldo das dívidas, e depois você ajusta o que mudou.`:v.b?tl`Traga as receitas de ${de} com um toque e depois ajuste o que mudou.`:tl`Traga as dívidas de ${de} com um toque. A parcela já sai do saldo.`;
+  $('#vrGo').textContent=tl`Trazer de ${de}`}
+$('#vrGo').onclick=()=>{const v=virada();if(!v)return;const de=monthName(v.b||v.d);snapshotUndo(T('Mês trazido.'));const m=ensureM();
+  if(v.b){m.inc=traz(S.months[v.b].inc,S.ref);m.exp=traz(S.months[v.b].exp,S.ref)}if(v.d){m.debts=rolaDividas(S.months[v.d].debts);m.debtsSet=true}touched();renderAll()};
+$('#vrX').onclick=()=>{S.perfil.virada=S.ref;touched();$('#vrBan').hidden=true};
+function renderHome(){ntBanner();renderVirada();
   const b=budget(),r=reserve();
   $('#kIncL').textContent=tl`Receitas de ${MES[+S.ref.slice(5)-1]}`;$('#kInc').textContent=brl(b.inc);$('#kExp').textContent=brl(b.real);$('#kLeft').textContent=brl(b.left);$('#kRate').textContent=pct(b.saveRate);
   $('#kLeft').style.color=b.left<0?'#ff8a80':'';
-  $('#lead').textContent=!b.inc?'Comece pelo orçamento: lance suas receitas e defina os percentuais.':tl`Você guarda ${pct(b.saveRate)} da sua renda.`+' '+T(b.saveRate>=20?'Bom ritmo para subir a montanha.':'Mire em pelo menos 20%.');
-  const L=monthLog(S.ref),spent=sum(L),debt=cm().debts.reduce((t,d)=>t+(+d.s||0),0),plan=payoff(S.dExtra,true,S.strat),{tot}=goalCalc();
+  $('#lead').textContent=!b.inc&&prevWith('inc')?tl`Falta lançar as receitas de ${monthName(S.ref)} para ver quanto sobra.`:!b.inc?'Comece pelo orçamento: lance suas receitas e defina os percentuais.':tl`Você guarda ${pct(b.saveRate)} da sua renda.`+' '+T(b.saveRate>=20?'Bom ritmo para subir a montanha.':'Mire em pelo menos 20%.');
+  const L=monthLog(S.ref),spent=sum(L),debt=cm().debts.reduce((t,d)=>t+(+d.s||0),0),plan=payoff(S.dExtra,true,S.strat),{tot}=goalCalc(),vr=virada(),dA=vr&&vr.d;
   const TL=[['orcamento','Orçamento',b.inc||b.exp?(b.left>=0?tl`Sobram ${brl(b.left)}`:tl`Faltam ${brl(-b.left)}`):'Comece aqui','o plano do mês'],
     ['gastos','Registro de gastos',brl(spent),b.exp?tl`gastos em ${MES[+S.ref.slice(5)-1]} de ${brl(b.exp)} planejados`:tl`gastos em ${MES[+S.ref.slice(5)-1]}`],
     ['reserva','Reserva de emergência',pct(r.p*100),r.meta?tl`de ${brl(r.meta)}`:'defina sua meta'],
     ['investimentos','Investimentos',(()=>{const c=invCalc();return brl(c.tot)})(),(()=>{const c=invCalc();return c.n?(c.n===1?tl`1 ativo na carteira`:tl`${c.n} ativos na carteira`):'lance sua primeira compra'})()],
     ['metas','Metas',S.goals.length===1?tl`1 meta`:tl`${S.goals.length} metas`,tot?tl`pedem ${brl(tot)} por mês`:'crie a primeira'],
-    ['dividas','Controle de dívidas',debt?brl(debt):'Sem dívidas',debt?(plan.stuck?'parcelas não cobrem os juros':tl`livre em ${dur(plan.months)}`):'cadastre se tiver alguma'],
+    ['dividas','Controle de dívidas',dA?brl(S.months[dA].debts.reduce((t,d)=>t+(+d.s||0),0)):debt?brl(debt):'Sem dívidas',dA?tl`saldo de ${monthName(dA)}, ainda não trazido`:debt?(plan.stuck?'parcelas não cobrem os juros':tl`livre em ${dur(plan.months)}`):'cadastre se tiver alguma'],
     (()=>{const t=recTotais(),n=t.pes.length;return['receber','Acertos',t.falta?brl(t.falta):'Nada pendente',n?(n===1?T('1 pessoa te deve'):tl`${n} pessoas te devem`):recList().length?'todo mundo pagou':'divida uma conta ou cobre alguém']})()];
   if(BR){const tr=trilha(),nx=tr.find(e=>!e.ok);TL.push(['conteudo','Sua trilha',`${tr.filter(e=>e.ok).length} de ${tr.length}`,nx?`próxima: ${nx.t}`:'trilha completa']);}
-  const tc=tileCharts(b,r,spent,plan,tot);
+  const tc=tileCharts(b,r,spent,plan,tot);if(dA)tc.dividas=ringSVG(0,'var(--line)',{sz:76,w:14,a:'…'});
   $('#tiles').innerHTML=TL.map(([h,t,v,s])=>`<a class="tile${tc[h]?' ch':''}" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i>${tc[h]?`<span class="tch">${tc[h]}</span>`:''}</a>`).join('');
   const tr=$('#trail'),Ln=tr.getTotalLength();
   /* Cada bandeira tem a cor da meta na aba Metas; a reserva fica com o coral (emergência), a última cor da paleta, que só se repete a partir da oitava meta. */
@@ -2549,6 +2570,9 @@ function botFor(o){
     if(x.pc){const G=grupo(x).sort((a,c)=>a.pc.i-c.pc.i),tot=sum(G),ult=G[G.length-1],ms=m=>monthName(m.slice(0,7));
       return `<div class="msg b ok">${tl`Compra parcelada anotada: <b>${esc(G.length)}x de ${esc(brl2(x.v))}</b> (total ${esc(brl2(tot))})`}${o.sm?` <span class="soma">(${esc(o.sm)})</span>`:''}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}. ${tl`Uma parcela em cada mês, de ${esc(ms(x.dt))} a ${esc(ms(ult.dt))}.`}${x.ct?esc(ctFatTxt(x.ct,x.dt,true)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('1ª parcela'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(G[0].dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
     return `<div class="msg b ok">${tl`Anotado: <b>${esc(brl2(x.v))}</b>`}${o.sm?` <span class="soma">(${esc(o.sm)})</span>`:''}${x.d?tl` em <span translate="no">${esc(x.d)}</span>`:''}, ${esc(fmtD(x.dt))}${x.dt.startsWith(S.ref)?'':x.dt.slice(0,7)>S.ref?tl` (entra nos gastos de ${esc(monthName(x.dt.slice(0,7)))})`:tl` (fica no histórico de ${esc(monthName(x.dt.slice(0,7)))})`}.${x.ct?esc(ctFatTxt(x.ct,x.dt)):''}<div class="acts"><select data-cat="${esc(x.id)}" aria-label="Categoria">${opts}</select>${cts}<label class="dtl">${esc(T('Data'))}<input type="date" data-dtsel="${esc(x.id)}" value="${esc(x.dt)}"></label><button data-undo="${esc(x.id)}">Desfazer</button></div></div>`}
+  if(o.rid){const x=((S.months[o.rm]||{}).inc||[]).find(x=>x.id===o.rid);if(!x)return `<div class="msg b">${esc(T('Receita removida.'))}</div>`;
+    return `<div class="msg b ok">${tl`Receita anotada: <b>${esc(brl2(x.v))}</b> em <span translate="no">${esc(x.d)}</span>. Está nas receitas de ${esc(monthName(o.rm))}, no Orçamento.`}<div class="acts"><button data-rundo="${esc(x.id)}" data-rm="${esc(o.rm)}">Desfazer</button></div></div>`}
+  if(o.fat)return `<div class="msg b">${esc(o.t)}<div class="acts"><button data-fat="${esc(o.fat)}">${esc(T('Anotar mesmo assim'))}</button></div></div>`;
   if(o.addct!==undefined)return `<div class="msg b">${esc(o.t)}<div class="acts"><button data-addct="${esc(o.addct)}" data-gid="${esc(o.gid||'')}">${esc(T('Cadastrar cartão'))}</button></div></div>`;
   return `<div class="msg b">${esc(o.t)}</div>`}
 /* Dia e hora de cada mensagem e do último registro, para a pessoa saber quando anotou gastos pela última vez.
@@ -2625,19 +2649,37 @@ function arrumaTexto(t){
     /* sem palavra parecida: só os finais que em português quase sempre têm acento */
     if(!EN&&w===w.toLowerCase()||!EN&&w===cap(w,w.toLowerCase()))return w.replace(/cao$/i,'ção').replace(/coes$/i,'ções').replace(/([^cç])ao$/i,'$1ão').replace(/([^cç])oes$/i,'$1ões').replace(/aes$/i,'ães');
     return w})}
-function handle(t){
-  t=t.trim();if(!t)return;say({k:'u',t,ts:Date.now()});const n=norm(t);
-  if(/^(desfaz|apaga|cancela|remove|undo|delete|cancel)/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
+/* "recebi 500 de freela": é dinheiro que entrou, então vai para as Receitas do Orçamento, no mês da data. */
+function recebeu(t0){const sv=somaValores(t0),ad=achaData(sv.t),v=parseValue(ad.t);if(!v||!v.v)return false;
+  const mes=ad.dt.slice(0,7),m=S.months[mes]||(S.months[mes]={inc:[],exp:[],debts:[]}),val=Math.round(v.v*100)/100,nt=norm(t0);
+  let d=describe(ad.t.replace(EN?/^\s*(i\s+)?(received|got paid|earned)\b/i:/^\s*(eu\s+)?(recebi|ganhei|entrou)\b/i,' '),v.raw)||'';
+  const c=/salari|salary|paycheck/.test(nt)?'Salário':/pro.?labore/.test(nt)?'Pró-labore':/alugue|\brent\b/.test(nt)?'Aluguéis':/freela|bico|extra|side/.test(nt)?'Renda extra':'Outros';
+  const ja=m.inc.find(x=>x.c===c&&Math.abs((+x.v||0)-val)<.01&&(c==='Salário'||ckey(x.d)===ckey(d)));
+  if(ja){say({k:'b',t:tl`${brl2(val)} já está nas receitas de ${monthName(mes)}, no Orçamento. Não anotei de novo.`});return true}
+  const x={id:nid(),d:d||T(c),c,v:val};m.inc.push(x);touched();renderAll();say({k:'b',rid:x.id,rm:mes});return true}
+/* Pagar a fatura não é gasto novo quando as compras do cartão já foram anotadas uma a uma. */
+function faturaPaga(t){const v=parseValue(achaData(t).t);if(!v||!v.v)return false;
+  const ac=achaCartao(t),id=ac&&ac.id,lim=addMD(today(),-2),L=S.log.filter(x=>x.ct&&(!id||x.ct===id)&&ctList().some(c=>c.id===x.ct)&&x.dt>=lim&&x.dt<=today());
+  if(!L.length)return false;
+  say({k:'b',fat:t,t:tl`Não anotei para não contar duas vezes: as compras do ${id?ctNome(id):T('cartão')} já estão nos seus gastos. Se as compras desta fatura não foram anotadas, toque em Anotar mesmo assim.`});return true}
+$('#msgs').addEventListener('click',e=>{const f=e.target.closest('[data-fat]'),r=e.target.closest('[data-rundo]');
+  if(f){const o=S.chat.find(o=>o.fat===f.dataset.fat);if(!o)return;const t=o.fat;delete o.fat;handle(t,true)}
+  if(r){const m=S.months[r.dataset.rm];if(m)m.inc=m.inc.filter(x=>x.id!==r.dataset.rundo);touched();renderAll()}});
+function handle(t,forca){
+  t=t.trim();if(!t)return;viraMes();if(!forca)say({k:'u',t,ts:Date.now()});const n=norm(t);
+  if(/^(desfaz|desfaca|desfazer|apaga|apague|apagar|cancela|cancele|cancelar|remove|remova|remover|undo|delete|cancel)\b/.test(n)){const last=[...S.chat].reverse().find(o=>o.id&&S.log.some(l=>l.id===o.id));if(last){tiraGasto(last.id);touched();renderLog();say({k:'b',t:'Pronto, apaguei o último lançamento.'})}else say({k:'b',t:'Não há lançamento para desfazer.'});return}
   if(EN?/^(actually|correction|fix it|no,? it was|oops)\b/.test(n):/^(na verdade|corrig|corrij|era\b|nao,?\s+(foi|era)\b|errei|ops\b|opa,?\s+(foi|era)\b)/.test(n)){corrige(t);return}
   if(/quanto|total|resumo|how much|summary/.test(n)&&!/\d/.test(n)){const m=S.ref,L=monthLog(m),tot=sum(L),b=budget(),by={};for(const x of L)by[x.c]=(by[x.c]||0)+x.v;
     const top=Object.entries(by).sort((a,c)=>c[1]-a[1]).slice(0,3).map(([c,v])=>`${T(c)} ${brl(v)}`).join(', ');
     say({k:'b',t:L.length?(b.exp?tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)} de ${brl(b.exp)} planejados. Maiores categorias: ${top}.`:tl`Em ${monthName(S.ref)} você gastou ${brl2(tot)}. Maiores categorias: ${top}.`):tl`Ainda não há gastos anotados em ${monthName(S.ref)}.`});return}
   t=arrumaTexto(t);if(!EN)t=numFalado(t);
+  if((EN?/^(i )?(received|got paid|earned)\b/:/^(eu )?(recebi|ganhei|entrou)\b/).test(n)&&recebeu(t))return;
+  if(!forca&&(EN?/\b(paid|pay|payment)\b.*\b(bill|statement|credit card)\b/:/\b(pag\w+|quitei|quitar)\b.*\bfatura\b|^fatura\b/).test(n)&&faturaPaga(t))return;
   const sv=somaValores(t);t=sv.t;
   const segs=splitMsg(t);if(!segs.length){say({k:'b',t:'Não encontrei o valor. Tente algo como "gastei 30 na farmácia".'});return}
   for(const sg0 of segs){const sm=sv.contas.length&&sg0.includes(sv.contas[0].res)?{sm:sv.contas.shift().conta}:{};const ad=achaData(sg0),pp=parseParc(ad.t),sg1=pp?pp.t:ad.t,ac=achaCartao(sg1),sg=ac?ac.t:sg1,v=parseValue(sg);if(!v||!v.v){say({k:'b',t:tl`Não entendi o valor em "${sg0}".`});continue}
     const dt=ad.dt,d=describe(sg,v.raw),c=catAprendida(d)||guessCat(sg);
-    const ct=ac&&ac.id?{ct:ac.id}:ac&&ac.pg?{pg:ac.pg}:{},av=ac&&ac.aviso?{k:'b',t:ac.aviso,...(ac.nome!==undefined?{addct:ac.nome}:{})}:null;if(av&&av.addct!==undefined)aviso(ctList().length?tl`Cartão "${ac.nome}" não cadastrado`:T('Nenhum cartão cadastrado'));
+    const ct=forca?{}:ac&&ac.id?{ct:ac.id}:ac&&ac.pg?{pg:ac.pg}:{},av=ac&&ac.aviso?{k:'b',t:ac.aviso,...(ac.nome!==undefined?{addct:ac.nome}:{})}:null;if(av&&av.addct!==undefined)aviso(ctList().length?tl`Cartão "${ac.nome}" não cadastrado`:T('Nenhum cartão cadastrado'));
     if(!pp){const x={id:nid(),dt,d,c,v:Math.round(v.v*100)/100,...ct};S.log.push(x);say({k:'b',id:x.id,...sm});if(av)say({...av,gid:x.id});continue}
     const n=pp.n,cts=Math.round(v.v*100)*(pp.each?n:1),base=Math.floor(cts/n),rest=cts-base*n,g=nid();let first;
     for(let i=0;i<n;i++){const x={id:nid(),dt:somaMesData(dt,i),d,c,v:(base+(i<rest?1:0))/100,pc:{g,i:i+1,n},...ct};S.log.push(x);if(!i)first=x}
@@ -3009,8 +3051,8 @@ function demoLista(erro){const L=S.perfil?.pais&&S.perfil.pais!==LOC.pais?[]:S.l
 function demoAnota(t){t=t.trim();if(!t)return;
   /* guarda o país junto, senão um visitante em inglês com dados voltaria para o Brasil ao recarregar */
   S.perfil=S.perfil||{};if(!S.perfil.pais){S.perfil.pais=LOC.pais;try{localStorage.setItem('pi-pais',LOC.pais)}catch(e){}}
-  const n=S.log.length;handle(t);const ok=S.log.length>n;gcEvento(ok?'experimentou-anotar':'experimentou-nao-entendeu');
-  if(ok)$('#inDemoI').value='';demoLista(S.log.length===n&&/\d/.test(t)===false?'Faltou o valor. Tente algo como "mercado 120".':'')}
+  const n=S.log.length;handle(t);const u=S.chat[S.chat.length-1],rc=!!(u&&u.rid),ok=rc||S.log.length>n;gcEvento(ok?'experimentou-anotar':'experimentou-nao-entendeu');
+  if(ok)$('#inDemoI').value='';demoLista(rc?'Receita anotada. Ela aparece no Orçamento.':S.log.length===n&&/\d/.test(t)===false?'Faltou o valor. Tente algo como "mercado 120".':'')}
 $('#inDemoF').addEventListener('submit',e=>{e.preventDefault();demoAnota($('#inDemoI').value||'')});
 if(EN){$('#inDemoI').placeholder='groceries 120';['groceries 120','uber 23.50 yesterday','coffee 6'].forEach((t,i)=>{$('#inExs').children[i].textContent=t})}
 $('#inExs').onclick=e=>{const b=e.target.closest('button');if(b)demoAnota(b.textContent)};
@@ -3098,12 +3140,58 @@ function setAv(el){const f=S.perfil?.foto,nm=S.perfil?.nome||'',em=(typeof user!
 $('#logout').onclick=async()=>{
   if(!user){try{localStorage.removeItem('pi-anon');sessionStorage.setItem('pi-ir','criar')}catch(e){}location.reload();return}
   try{sessionStorage.setItem('pi-ir','entrar')}catch(e){}
-  clearTimeout(pushT);await push();await ntSair();try{localStorage.removeItem(LKcur)}catch(e){}
+  /* Sem conseguir enviar, sair apagaria o que só está neste aparelho: avisa e só sai no segundo toque. */
+  clearTimeout(pushT);if(!await push()&&!(Date.now()-saiAviso<20000)){saiAviso=Date.now();aviso('Sem conexão: há mudanças que ainda não foram para a sua conta. Conecte e tente de novo. Se sair agora, elas se perdem.');return}
+  await ntSair();try{localStorage.removeItem(LKcur);localStorage.removeItem(LKcur+'|base')}catch(e){}
   await sb.auth.signOut();location.reload()};
-function push(){if(!sb||!user||!ready)return Promise.resolve();const row={user_id:user.id,dados:clone(S),atualizado:new Date().toISOString()};
-  pushing=pushing.then(()=>sb.from('planos').upsert(row)).then(r=>{if(r&&r.error)throw r.error;$('#saveSt').textContent='Salvo na sua conta.'}).catch(()=>{$('#saveSt').textContent='Sem conexão: salvo neste aparelho, envio quando voltar.'});return pushing}
+let saiAviso=0;
+/* ---------- a conta em mais de um aparelho ----------
+   BASE é a última versão que este aparelho sincronizou: {at: a data gravada no banco, dados}. Fica também no navegador, para valer depois de fechar o app.
+   Antes de gravar, o app só substitui a linha do banco se ela ainda for a da BASE. Se outro aparelho gravou no meio,
+   busca a versão dele, junta as duas (juntar.js) e tenta de novo. Assim um aparelho nunca apaga o que o outro anotou. */
+let BASE=null;
+function setBase(at,dados){BASE={at,dados};try{localStorage.setItem(LKcur+'|base',JSON.stringify(BASE))}catch(e){try{localStorage.removeItem(LKcur+'|base')}catch(x){}}}
+function lerBase(){try{const b=JSON.parse(localStorage.getItem(LKcur+'|base'));return b&&b.dados?b:null}catch(e){return null}}
+/* Troca os dados na tela pelos juntados. Com alguém digitando num campo, espera sair dele para redesenhar. */
+let redesenha=false;
+function aplica(dados,at){const b=BASE&&BASE.dados;
+  if(undoStack)undoStack=PI_JUNTAR(b,clone(undoStack),dados);
+  const ref=S.ref,n=normalize(PI_JUNTAR(b,clone(S),dados));n.ref=ref;S=n;setBase(at,dados);
+  try{localStorage.setItem(LKcur,JSON.stringify(S))}catch(e){}desenha()}
+function desenha(){const a=document.activeElement;
+  if(a&&a.id!=='cIn'&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||document.querySelector('dialog[open]')){redesenha=true;return}
+  redesenha=false;const y=scrollY;renderAll();window.scrollTo(0,y)}
+const redesenhaJa=()=>{if(redesenha)setTimeout(()=>{if(redesenha)desenha()},150)};
+document.addEventListener('focusout',redesenhaJa);document.addEventListener('close',redesenhaJa,true);
+async function envia(){
+  for(let i=0;i<5;i++){
+    const dados=clone(S),row={dados,atualizado:new Date().toISOString()};
+    let q;
+    if(BASE&&BASE.at)q=await sb.from('planos').update(row).eq('user_id',user.id).eq('atualizado',BASE.at).select('atualizado');
+    else{q=await sb.from('planos').insert({user_id:user.id,...row}).select('atualizado');if(q.error&&q.error.code==='23505')q={data:[]}}
+    if(q.error)throw q.error;
+    if(q.data&&q.data.length){setBase(q.data[0].atualizado,dados);return}
+    const r=await sb.from('planos').select('dados,atualizado').eq('user_id',user.id).maybeSingle();
+    if(r.error)throw r.error;
+    if(r.data)aplica(r.data.dados,r.data.atualizado);else BASE=null}
+  throw new Error('conflito')}
+/* Devolve true se tudo foi para a conta. */
+function push(){if(!sb||!user||!ready)return Promise.resolve(false);
+  return pushing=pushing.then(envia).then(()=>{$('#saveSt').textContent='Salvo na sua conta.';return true}).catch(()=>{$('#saveSt').textContent='Sem conexão: salvo neste aparelho, envio quando voltar.';return false})}
+/* Ao voltar para o app: traz o que outro aparelho anotou. */
+let puxou=0;
+function puxar(){if(!sb||!user||!ready||Date.now()-puxou<3000)return;puxou=Date.now();
+  pushing=pushing.then(async()=>{const r=await sb.from('planos').select('atualizado').eq('user_id',user.id).maybeSingle();
+    if(r.error||!r.data||BASE&&BASE.at===r.data.atualizado)return true;
+    const d=await sb.from('planos').select('dados,atualizado').eq('user_id',user.id).maybeSingle();if(d.error||!d.data)return true;
+    aplica(d.data.dados,d.data.atualizado);if(!PI_IGUAL(clone(S),d.data.dados))await envia();return true}).catch(()=>false)}
+/* App aberto na virada do mês: quem estava no mês atual passa para o novo. */
+let mesVisto=thisMonth();
+function viraMes(){const m=thisMonth();if(m===mesVisto)return;const era=mesVisto;mesVisto=m;if(S.ref===era){S.ref=m;desenha()}}
+const voltou=()=>{if(document.hidden)return;viraMes();puxar()};
+document.addEventListener('visibilitychange',voltou);addEventListener('focus',voltou);
 window.cloudSave=()=>{if(!user||!ready)return;$('#saveSt').textContent='Salvando...';clearTimeout(pushT);pushT=setTimeout(push,800)};
-addEventListener('online',()=>{if(user&&ready)push()});
+addEventListener('online',()=>{if(user&&ready){push();if(ASS.err){ASS.uid=null;carregarAssinatura()}}});
 /* App instalado (principalmente no iPhone): ao sair e voltar, o app continua com a página antiga na memória e não vê as atualizações do site.
    Ao voltar depois de pelo menos 1 minuto fora, confere se o index.html mudou (Last-Modified/ETag) e, se mudou, recarrega.
    Antes, envia para a conta o que estiver pendente. Não recarrega com alguém digitando nem com uma janela, o passo a passo ou o vídeo abertos. */
@@ -3119,15 +3207,19 @@ addEventListener('online',()=>{if(user&&ready)push()});
     location.reload()})})();
 async function onLogin(u,force){if(user&&user.id===u.id&&!force)return;user=u;ready=false;lock(true);document.body.classList.remove('intro');amsg('Carregando seus dados...');
   LKcur=LK+':'+u.id;let cache=null;try{cache=JSON.parse(localStorage.getItem(LKcur))}catch(e){}
-  const{data,error}=await sb.from('planos').select('dados').eq('user_id',u.id).maybeSingle();
-  if(error){amsg(T('Não foi possível carregar seus dados:')+' '+error.message,true);user=null;return}
-  let first=false;
-  if(data&&data.dados){S=normalize(data.dados);if(cache&&(cache.upd||0)>(S.upd||0))S=normalize(cache)}
-  else{let local=null;try{local=JSON.parse(localStorage.getItem(LK))}catch(e){}S=normalize(local&&!local.sample?local:EMPTY());first=true}
+  BASE=lerBase();
+  let data=null,error=null;if(sb)({data,error}=await sb.from('planos').select('dados,atualizado').eq('user_id',u.id).maybeSingle().retry(!cache)); /* com cópia guardada, não fica insistindo sem internet */
+  /* Sem internet: abre com a cópia deste aparelho; o que mudar vai para a conta quando a conexão voltar. */
+  const fora=!!cache&&(!sb||!!error&&(!navigator.onLine||/fetch|network|load failed|timeout/i.test(error.message||'')));
+  if(error&&!fora){amsg(T('Não foi possível carregar seus dados:')+' '+error.message,true);user=null;return}
+  let first=false,enviar=false;
+  if(fora)S=normalize(cache);
+  else if(data&&data.dados){S=normalize(cache?PI_JUNTAR(BASE&&BASE.dados,cache,data.dados):data.dados);enviar=!!cache&&!PI_IGUAL(clone(cache),data.dados);setBase(data.atualizado,data.dados)}
+  else{let local=null;try{local=JSON.parse(localStorage.getItem(LK))}catch(e){}S=normalize(cache||(local&&!local.sample?local:EMPTY()));first=true;BASE=null}
   try{localStorage.setItem(LKcur,JSON.stringify(S));if(first)localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
-  ready=true;if(first||(cache&&(cache.upd||0)>=(S.upd||0)))push();
+  ready=true;if(first||enviar)push();
   history.replaceState(null,'',location.pathname+(location.hash.startsWith('#access_token')||location.hash.includes('type=')?'':location.hash));
-  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent='Seus dados ficam salvos na sua conta.';maybeTour();dispatchEvent(new Event('pi-login'))}
+  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent=fora?'Sem conexão: salvo neste aparelho, envio quando voltar.':'Seus dados ficam salvos na sua conta.';maybeTour();dispatchEvent(new Event('pi-login'))}
 async function initAuth(){
   if(!SUPA_URL){gcLiberado();return}const rec=/type=recovery/.test(location.hash);
   let anon=false;try{anon=localStorage.getItem('pi-anon')==='1'}catch(e){}
@@ -3137,8 +3229,12 @@ async function initAuth(){
   let ir=null,sess=false;try{ir=sessionStorage.getItem('pi-ir');sessionStorage.removeItem('pi-ir');sess=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){}
   const ap=!rec&&!ir&&!sess&&!/access_token=/.test(location.hash);
   lock(true);authMode(ir==='criar'?'criar':'entrar');if(ap)mostraIntro();else amsg('Carregando...');
+  /* Sem internet, o Supabase não consegue renovar a sessão: quem já entrou neste aparelho abre com a cópia guardada. */
+  const guardada=()=>{if(rec||ir)return null;try{const k=Object.keys(localStorage).find(k=>/^sb-.+-auth-token$/.test(k)),u=k&&JSON.parse(localStorage.getItem(k)).user;return u&&u.id&&localStorage.getItem(LK+':'+u.id)?u:null}catch(e){return null}};
+  if(!navigator.onLine){const u=guardada();if(u){await onLogin(u);loadSb();return}}
   if(!await loadSb()){if(ap)irAuth('entrar');amsg('Não foi possível conectar. Verifique a internet e recarregue a página.',true);gcLiberado();return}
-  const{data}=await sb.auth.getSession();
+  const{data,error}=await sb.auth.getSession();
+  if(!data.session&&error&&/fetch|network|load failed|timeout/i.test(error.message||'')){const u=guardada();if(u){await onLogin(u);return}}
   if(rec){authMode('nova');amsg('Digite sua nova senha.')}else if(data.session)onLogin(data.session.user);else{amsg('');gcLiberado()}
 }
 async function loadSb(){try{await load('vendor/supabase.js');sb=supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -3206,7 +3302,7 @@ async function carregarAssinatura(){
     let{data,error}=await q('plano,status,periodo,valido_ate,valor,ultimo_pagamento,proxima_cobranca');if(error)({data,error}=await q('plano,status,periodo,valido_ate'));if(error)throw error;
     /* Vale o Peregrino+ até o fim do período pago, mesmo depois de cancelar. */
     const ok=data&&data.plano==='plus'&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
-    ASS={uid:user.id,plano:ok?'plus':'gratis',status:data&&data.status,periodo:data&&data.periodo,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca,valido:data&&data.valido_ate}}catch(e){ASS={uid:user.id,plano:'gratis'}}
+    ASS={uid:user.id,plano:ok?'plus':'gratis',status:data&&data.status,periodo:data&&data.periodo,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca,valido:data&&data.valido_ate}}catch(e){ASS={uid:user.id,plano:'gratis',err:true}}
   marcarModulos();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'||pg.page==='perfil'))route()}
 /* Mostra a página Planos e um cadeado no menu nos módulos que a pessoa não tem. */
 function marcarModulos(){const on=cobrando();
@@ -3378,7 +3474,7 @@ $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
   let j=null;try{j=await chamarAssinatura({acao:'excluir'})}catch(e){b.disabled=false;$('#pDelMsg').textContent='Não foi possível excluir agora. Tente de novo mais tarde.';return}
   if(j&&j.devolvido)try{alert(tl`Conta excluída e assinatura cancelada. Como foi em até 7 dias da primeira assinatura, devolvemos ${precoFmt(j.devolvido.valor)} no seu cartão.`)}catch(e){}
   try{const s=await ntSub();if(s)await s.unsubscribe()}catch(e){}
-  try{localStorage.removeItem(LKcur);localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
+  try{localStorage.removeItem(LKcur);localStorage.removeItem(LKcur+'|base');localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   clearTimeout(pushT);ready=false;await sb.auth.signOut({scope:'local'});location.reload()};
 
 /* ---------- Avisos (notificações no celular e no computador) ----------

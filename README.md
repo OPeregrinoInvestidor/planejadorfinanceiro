@@ -8,6 +8,10 @@ A aba **Acertos** (`#receber`) guarda o que as pessoas te devem, em `S.rec`: con
 
 Na aba **Gastos**, o chat entende **compras parceladas**: "geladeira 1200 em 12x" (valor total) ou "12x de 150 no celular" (valor de cada parcela) viram uma parcela por mês a partir da data da compra, cada uma com `pc:{g,i,n}` em `S.log`. Remover, desfazer ou trocar a categoria de uma parcela vale para a compra inteira.
 
+O chat também entende **dinheiro que entrou** ("recebi 500 de freela" vai para as Receitas do Orçamento) e **pagamento de fatura** ("paguei a fatura do nubank 900"): se as compras daquele cartão já foram anotadas nos últimos dois meses, não anota de novo e oferece "Anotar mesmo assim".
+
+**Virada do mês:** enquanto o mês atual está sem receitas ou sem dívidas e há um mês anterior com elas, o Início mostra "Janeiro começou" com um botão que traz tudo de uma vez (`virada()`), já descontando a parcela do saldo das dívidas.
+
 **Cartões de crédito** (opcional, em `S.cartoes`: nome, dia que fecha, dia que vence, avisar): um gasto ligado a um cartão tem `ct`. Liga escrevendo o nome do cartão no chat ("... no nubank", "no cartão do itaú"; "no cartão" sem nome vale quando só há um) ou escolhendo o cartão na resposta do chat. Cada cartão mostra a fatura que vem (gastos depois do fechamento anterior até o fechamento dela; sem dia de fechamento, 7 dias antes do vencimento) e as próximas, já com as parcelas.
 
 O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as bibliotecas em `vendor/`.
@@ -33,6 +37,8 @@ A aba **Empresas** (`#empresas`, só no Brasil) é o planejador financeiro do CN
 
 - **Sem conta:** os dados ficam só no navegador do visitante (localStorage).
 - **Com conta:** e-mail e senha são gerenciados pelo Supabase Auth, e o planejamento fica na tabela `planos` do Supabase, protegida por Row Level Security para que cada pessoa acesse apenas a própria linha. Uma cópia fica no navegador e é apagada ao sair.
+- **Mais de um aparelho:** antes de gravar, o app confere se a linha do banco ainda é a última que ele sincronizou (`atualizado`). Se outro aparelho gravou no meio, `juntar.js` junta as duas versões, comparando com essa última versão comum (guardada em `peregrino-investidor-v1:<id>|base`), e nada do outro aparelho se perde. Ao voltar para o app, ele também busca o que mudou.
+- **Sem internet:** quem já entrou no aparelho abre com a cópia guardada, e o que mudar vai para a conta quando a conexão voltar. Sair sem internet avisa antes, porque apagaria o que ainda não foi enviado.
 - A pessoa pode excluir a conta e todos os dados pelo Perfil (função `excluir_conta`).
 
 A chave do Supabase no código é a chave pública (publishable), feita para ficar no navegador. Nunca coloque a chave secreta (service_role / secret) no site.
