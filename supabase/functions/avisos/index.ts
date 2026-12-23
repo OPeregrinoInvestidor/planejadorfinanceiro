@@ -186,6 +186,25 @@ function mensagens(dados: any, pref: any, t: ReturnType<typeof agoraNoFuso>, for
       (en ? "Coming up: " : "Prepare o pagamento: ") + jun(logo) + ".", "./#gastos");
   }
 
+  // Contas fixas: na véspera e no dia do vencimento de cada conta ainda não paga com "avisar" marcado. Mesmas regras de fxMes no site.
+  {
+    const amanhaD = new Date(t.hoje + "T12:00:00Z"); amanhaD.setUTCDate(amanhaD.getUTCDate() + 1);
+    const amanha = amanhaD.toISOString().slice(0, 10), nomes: Record<string, string[]> = { [t.hoje]: [], [amanha]: [] };
+    for (const dia of [t.hoje, amanha]) {
+      const ym = dia.slice(0, 7), [y, mm] = ym.split("-").map(Number);
+      for (const f of dados?.fixas || []) {
+        if (f.av === false || !f.ini || f.ini > ym || (f.fim && ym > f.fim) || f.pul?.[ym] || diaEm(y, mm - 1, +f.dia || 1) !== dia) continue;
+        if ((dados?.log || []).some((x: Rec) => x.fx === f.id && x.fxm === ym)) continue;
+        const v = +(f.vs?.[ym] ?? f.v) || 0, nome = String(f.d || "").trim() || (en ? "Bill" : "Conta");
+        nomes[dia].push(v > 0 ? `${nome} (${moeda(v)})` : nome);
+      }
+    }
+    const lista = (xs: string[]) => xs.length > 4 ? xs.slice(0, 4).join(", ") + (en ? ` and ${xs.length - 4} more` : ` e mais ${xs.length - 4}`) : xs.length > 1 ? xs.slice(0, -1).join(", ") + (en ? " and " : " e ") + xs[xs.length - 1] : xs[0];
+    const h = nomes[t.hoje], a = nomes[amanha];
+    if (h.length || a.length) m("fixas", h.length ? (en ? (h.length > 1 ? "Bills due today" : "Bill due today") : (h.length > 1 ? "Contas vencem hoje" : "Conta vence hoje")) : (en ? (a.length > 1 ? "Bills due tomorrow" : "Bill due tomorrow") : (a.length > 1 ? "Contas vencem amanhã" : "Conta vence amanhã")),
+      [h.length ? (en ? "Today: " : "Hoje: ") + lista(h) + "." : "", a.length ? (en ? "Tomorrow: " : "Amanhã: ") + lista(a) + "." : "", en ? "Already paid? Tap Paid in the app." : "Já pagou? Toque em Paguei no app."].filter(Boolean).join(" "), "./#gastos");
+  }
+
   if (pref.gastos) {
     const anotou = (dados?.log || []).some((x: Rec) => x.dt === t.hoje);
     if (!anotou) m("gastos", en ? "Logged today’s spending?" : "Já anotou seus gastos hoje?",

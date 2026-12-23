@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <script src="juntar.js?v=1"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -563,7 +563,7 @@ body.locked.intro #auth{display:none}
 .fxbox{margin-top:clamp(16px,2.5vw,24px)}.fxbox .bh{flex-wrap:wrap;gap:10px}.fxr{display:grid;grid-template-columns:minmax(0,1fr) 8.5em auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.fxr .fxn{background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px}.fxr .fxn b{display:block;overflow-wrap:anywhere}.fxr .fxn small{color:var(--mut)}.fxr .fxn small.at{color:var(--red);font-weight:600}.fxr input{width:100%;min-width:0;text-align:right}.fxr>b{text-align:right}.fxr .st{color:var(--mut);font-size:14px;min-width:5.5em;text-align:center}.fxr .st.ok{color:var(--up);font-weight:700}
 @media(max-width:520px){.fxr{grid-template-columns:minmax(0,1fr) auto}.fxr .fxn{grid-column:1/-1}.fxr.pg{grid-template-columns:minmax(0,1fr) auto auto}.fxr.pg .fxn{grid-column:auto}}
 a.nt-go{display:flex;align-items:center;justify-content:center;text-decoration:none}
-#fixD fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}#fixD fieldset label{display:flex;gap:8px;align-items:center;font-weight:500}#fixD fieldset input{width:auto}#fixD .lk{display:flex;gap:18px;flex-wrap:wrap}
+#fixD .chk input{width:22px}#fixD .chk{align-items:flex-start}#fixD fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}#fixD fieldset label{display:flex;gap:8px;align-items:center;font-weight:500}#fixD fieldset input{width:auto}#fixD .lk{display:flex;gap:18px;flex-wrap:wrap}
 .gsep{border:0;height:2px;background:var(--line);margin:clamp(28px,4vw,44px) 0;border-radius:2px}
 .ctbox .bh{flex-wrap:wrap;gap:10px}.ctbox .ctact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ctbox .seg button{min-height:40px;padding:0 14px}
 .ctbox .card{border-top:5px solid var(--ctc,var(--line))}.ctbox .ctdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ctc);margin-right:8px;vertical-align:1px}
@@ -1397,6 +1397,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
   <div class="two"><label>Valor<input id="fixV" inputmode="decimal" autocomplete="off"></label><label>Dia do vencimento<input id="fixDia" type="number" inputmode="numeric" min="1" max="31"></label></div>
   <fieldset id="fixS"><label><input type="radio" name="fixS" value="todos" checked><span id="fixS1"></span></label><label><input type="radio" name="fixS" value="um"><span id="fixS2"></span></label></fieldset>
   <div class="two"><label>Categoria<select id="fixC"></select></label><label>Pagamento<select id="fixP" translate="no"></select></label></div>
+  <label class="chk"><input type="checkbox" id="fixAv"> <span>Avisar na véspera e no dia do vencimento<br><small class="note" id="fixAvN"></small></span></label>
   <div class="lk" id="fixL"><button type="button" class="glnk" id="fixPula"></button><button type="button" class="glnk" id="fixPara" style="color:var(--red)">Parar de repetir</button></div>
   <p id="fixErr" role="alert" hidden></p>
   <div class="act"><button type="button" id="fixNo">Cancelar</button><button class="pri">Salvar</button></div>
@@ -1782,7 +1783,7 @@ function fixOpen(f){fixId=f?f.id:null;const mes=monthName(S.ref),p=f&&fxPago(f,S
   $('#fixT').textContent=T(f?'Conta fixa':'Nova conta fixa');$('#fixN').value=f?f.d:'';$('#fixV').value=f?fin(fxVal(f,S.ref)):'';$('#fixDia').value=f?f.dia:+today().slice(8,10);
   $('#fixS').hidden=!f||!!p;$('#fixS1').textContent=tl`Valor vale de ${mes} em diante`;$('#fixS2').textContent=tl`Valor vale só em ${mes}`;$('#fixS').querySelector('[value=todos]').checked=true;
   $('#fixC').innerHTML=Object.keys(CAT).map(c=>`<option value="${esc(c)}"${c===(f?f.c:'Custos fixos')?' selected':''}>${esc(c)}</option>`).join('');$('#fixP').innerHTML=fpOpts(f);
-  $('#fixL').hidden=!f;$('#fixPula').hidden=!!p;$('#fixPula').textContent=tl`Não tem em ${mes}`;$('#fixErr').hidden=true;$('#fixD').showModal();if(!f)$('#fixN').focus()}
+  $('#fixAv').checked=!f||f.av!==false;{const nt=on=>{$('#fixAvN').textContent=T(on?'O aviso chega neste aparelho, no horário escolhido no Perfil.':'Para receber, ligue os avisos no Perfil.')};nt(false);if(user)ntSub().then(x=>nt(!!x)).catch(()=>{})}$('#fixL').hidden=!f;$('#fixPula').hidden=!!p;$('#fixPula').textContent=tl`Não tem em ${mes}`;$('#fixErr').hidden=true;$('#fixD').showModal();if(!f)$('#fixN').focus()}
 $('#fxAdd').onclick=()=>fixOpen(null);
 $('#fixNo').onclick=()=>$('#fixD').close();
 $('#fixD').addEventListener('click',e=>{if(e.target.id==='fixD')$('#fixD').close()});
@@ -1796,7 +1797,7 @@ $('#fixF').addEventListener('submit',e=>{e.preventDefault();const err=m=>{$('#fi
     if(!$('#fixS').hidden&&$('#fixS').querySelector('[value=um]').checked)f.vs={...f.vs,[m]:v};
     else{/* os meses de antes ficam com o valor antigo; pago neste mês, o novo valor começa no mês que vem */
       const vs={...f.vs};for(let k=f.ini;k<m||k===m&&fxPago(f,m);k=shiftM(k,1))if(vs[k]==null)vs[k]=+f.v||0;for(const k of Object.keys(vs))if(k>m||k===m&&!fxPago(f,m))delete vs[k];f.vs=vs;f.v=v}}
-  f.d=d;f.dia=dia;f.c=$('#fixC').value;fpSet(f,$('#fixP').value);
+  f.d=d;f.dia=dia;f.c=$('#fixC').value;fpSet(f,$('#fixP').value);if($('#fixAv').checked)delete f.av;else f.av=false;
   if(!fixId)for(const x of S.log)if(x.dt.slice(0,7)===m)fxLiga(x);
   fixFim()});
 $('#fixPula').onclick=()=>{const f=fxDe(fixId);if(!f)return;snapshotUndo(tl`Conta tirada de ${monthName(S.ref)}.`);f.pul={...f.pul,[S.ref]:1};fixFim()};
