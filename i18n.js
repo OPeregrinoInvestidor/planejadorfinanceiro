@@ -137,7 +137,7 @@ var EN = {
 "Traga as receitas de {0} com um toque e depois ajuste o que mudou.": "Bring your income from {0} with one tap, then adjust what changed.",
 "Traga as dívidas de {0} com um toque. A parcela já sai do saldo.": "Bring your debts from {0} with one tap. The payment is already taken off the balance.",
 "Trazer de {0}": "Bring from {0}",
-"Pronto: {0} foi trazido para este mês.": "Done: {0} was brought into this month.",
+"Mês trazido.": "Month brought over.",
 "saldo de {0}, ainda não trazido": "balance from {0}, not brought over yet",
 "Falta lançar as receitas de {0} para ver quanto sobra.": "Add your {0} income to see how much is left.",
 'Compra parcelada anotada: <b>{0}x de {1}</b> (total {2})': 'Installment purchase logged: <b>{0} payments of {1}</b> ({2} total)',
