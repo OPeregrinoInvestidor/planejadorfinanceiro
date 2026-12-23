@@ -10,6 +10,8 @@ Na aba **Gastos**, o chat entende **compras parceladas**: "geladeira 1200 em 12x
 
 O chat também entende **dinheiro que entrou** ("recebi 500 de freela" vai para as Receitas do Orçamento) e **pagamento de fatura** ("paguei a fatura do nubank 900"): se as compras daquele cartão já foram anotadas nos últimos dois meses, não anota de novo e oferece "Anotar mesmo assim".
 
+**Contas fixas** (`S.fixas`): aluguel, internet, assinaturas. A pessoa cria no botão "+ Conta fixa", em "Repetir todo mês" na resposta do chat ou escrevendo "aluguel 1800 todo dia 5" / "netflix 55,90 todo mês". Em cada mês a conta aparece como prevista e **não conta como gasto** até ela tocar em **Paguei**, que cria um gasto comum em `S.log` com `fx` (a conta) e `fxm` (o mês). O valor pode mudar só num mês (`vs`) ou de um mês em diante, dá para pular um mês (`pul`) ou parar (`fim`). Um gasto com o mesmo nome anotado à mão ou vindo do extrato vira o pagamento da conta, para não contar duas vezes.
+
 **Virada do mês:** enquanto o mês atual está sem receitas ou sem dívidas e há um mês anterior com elas, o Início mostra "Janeiro começou" com um botão que traz tudo de uma vez (`virada()`), já descontando a parcela do saldo das dívidas.
 
 **Cartões de crédito** (opcional, em `S.cartoes`: nome, dia que fecha, dia que vence, avisar): um gasto ligado a um cartão tem `ct`. Liga escrevendo o nome do cartão no chat ("... no nubank", "no cartão do itaú"; "no cartão" sem nome vale quando só há um) ou escolhendo o cartão na resposta do chat. Cada cartão mostra a fatura que vem (gastos depois do fechamento anterior até o fechamento dela; sem dia de fechamento, 7 dias antes do vencimento) e as próximas, já com as parcelas.
