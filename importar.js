@@ -427,6 +427,7 @@ function save() {
   S.impCat = S.impCat || {};
   for (const r of sel) {
     S.log.push({ id: PI.nid(), dt: r.dt, d: r.d.trim(), c: r.c, v: r.v, imp: r.key });
+    PI.fxLiga(S.log[S.log.length - 1], true);
     const k = learnKey(r.d);
     if (k && (r.c !== r.c0 || S.impCat[k])) { delete S.impCat[k]; S.impCat[k] = r.c; } // aprende a categoria que a pessoa escolheu
   }
