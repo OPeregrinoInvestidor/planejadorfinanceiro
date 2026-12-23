@@ -14,7 +14,11 @@ O site é estático (GitHub Pages), em um único arquivo (`index.html`) com as b
 
 ## Apresentação (antes de entrar)
 
-Quem abre o site sem estar logado vê primeiro a apresentação (`#intro` em `index.html`): o que o Peregrino é, os módulos, como funciona, privacidade e planos. "Começar grátis" abre a tela de entrar em Criar conta, "Entrar" e "Já tenho conta" em Entrar, e o voltar do navegador (ou "Conheça o Peregrino") volta para a apresentação. Vai direto para a tela de entrar quem já entrou neste aparelho, quem acabou de sair e quem abriu o link de nova senha. No contador de visitas ela aparece como `/apresentacao`. Os textos em inglês ficam em `i18n.js`.
+Quem abre o site sem estar logado vê primeiro a apresentação (`#intro` em `index.html`): o que o Peregrino é, os módulos, como funciona, privacidade e planos. "Criar conta grátis" abre a tela de entrar em Criar conta, "Entrar" e "Já tenho conta" em Entrar, e o voltar do navegador (ou "Conheça o Peregrino") volta para a apresentação. Vai direto para a tela de entrar quem já entrou neste aparelho, quem acabou de sair e quem abriu o link de nova senha. No contador de visitas ela aparece como `/apresentacao`. No topo, **Experimente agora** deixa anotar um gasto antes de ter conta (usa o leitor do chat de Gastos); o gasto fica no aparelho e vai junto quando a conta é criada. A chamada do topo muda conforme o anúncio (`utm_content`) ou o link (`#dividas`, `#metas`...): os textos ficam em `CHAMADAS`.
+
+Eventos no GoatCounter para ver onde as pessoas param: `experimentou-anotar`, `quero-criar-conta/<lugar>` (topo, experimente, como-funciona, planos, fixo e, para quem usa sem conta, inicio, chat, perfil, avisos), `cadastro-comecou`, `cadastro-erro` e `conta-criada`. Quem usa sem conta e já tem dados vê o convite no Início e, no 3º gasto, uma vez no chat.
+
+Os textos em inglês ficam em `i18n.js`.
 
 ## Peregrino Empresas
 
