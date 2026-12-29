@@ -180,7 +180,7 @@ a.li:hover b,button.li:hover b{text-decoration:underline}
 .dt{flex:none;width:54px;text-align:center;line-height:1.1;font-size:14px;color:var(--mut)}.dt b{display:block;font-size:22px;color:var(--ink)}
 .txt{max-width:68ch;display:grid;gap:14px;font-size:17px}.txt h3{font-size:21px;margin-top:10px}.txt ul,.txt ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .ex{background:color-mix(in srgb,var(--sun) 16%,var(--bg));border-radius:14px;padding:14px 18px}
-table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut)}
+.rol{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut)}
 .calc{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px}
 .cf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label.c{display:grid;gap:5px;font-size:14px;font-weight:600}
