@@ -130,6 +130,7 @@ button.dng:hover{border-color:var(--red)}
 .brand svg{flex:none}
 .top nav{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
 .top nav a{flex:none;text-decoration:none;color:var(--on2);font-weight:600;padding:10px 12px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+@media(min-width:1000px) and (max-width:1500px){.top .wrap{column-gap:12px}.top nav{gap:0}.top nav a{padding-inline:8px;font-size:14.5px}}
 .top nav a:hover{color:var(--on);background:color-mix(in srgb,var(--pine),#fff 12%)}
 .top nav a[aria-current=page]{background:var(--sun);color:var(--sunink)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -712,6 +713,7 @@ body.locked .lat{display:none!important}
 .plano{background:var(--card);border:2px solid transparent;border-radius:20px;padding:clamp(18px,2.4vw,28px);display:grid;gap:14px;align-content:start;position:relative}
 .plano.plus{background:var(--pine);color:#fff;border-color:var(--sun)}
 .plano.plus .note,.plano.plus small{color:#cfe7e4}
+@media(min-width:1000px){html[data-pais=BR] .planos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .plano h3{font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .plano .preco{font-size:clamp(28px,3.4vw,38px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .plano .preco small{font-size:16px;font-weight:600}
@@ -737,7 +739,7 @@ body.locked .lat{display:none!important}
 .pa-acoes button{min-height:46px;padding:10px 20px;border-radius:99px}
 .pa-fatos div{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
 .pa-fatos span{font-size:13px;color:var(--mut)}.pa-fatos b{font-size:16.5px}
-#paSt{white-space:nowrap}
+#paSt{white-space:nowrap;flex:none}
 #paCancel,#pCancel{color:var(--red);border-color:var(--red)}
 #pCancel{min-height:40px;padding:8px 16px;border-radius:99px}
 .pfaq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:clamp(22px,3vw,36px)}
@@ -858,7 +860,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#empresas" class="br-only nav-emp">Empresas</a><a href="#conteudo" class="br-only">Conteúdo</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#empresas" class="br-only nav-emp">Empresas</a><a href="#aulas" class="br-only">Aulas</a><a href="#conteudo" class="br-only">Conteúdo</a>
   </nav>
   <div class="lang-top" id="langTop"><button id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma e moeda"></button>
     <div class="menu" id="langMenu" role="menu" hidden></div></div>
@@ -868,6 +870,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
       <div class="mh"><b id="mName"></b><small id="whoEmail"></small></div>
       <a href="#perfil" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
       <a href="#planos" role="menuitem" class="plan-only" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>Planos</a>
+      <a href="#aulas/alunos" role="menuitem" class="br-only"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.6 8.5 2.6 12 0v-5.5M22 9v6"/></svg>Alunos</a>
       <button role="menuitem" class="br-only" data-consultoria><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M16 4.5h5.5v5H19l-3 2.3z"/></svg>Consultoria financeira</button>
       <button role="menuitem" id="vidM"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="14" height="14" rx="3"/><path d="M16.5 10.2 21.5 7v10l-5-3.2"/></svg>Ver o tutorial</button>
       <button role="menuitem" id="tourM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Conhecer o app</button>
@@ -1246,6 +1249,20 @@ body:has(#pinConv) .cs-dica{display:none!important}
       <div id="plCancelBox" hidden><button type="button" id="plCancel" style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">Cancelar assinatura</button></div>
       <p class="note" id="plPlusMsg" role="status" style="margin:0"></p>
     </div>
+    <div class="plano br-only" id="plEst" style="border-color:var(--line)">
+      <h3>Peregrino Estudioso <span class="selo mut" id="plEstSelo">Em breve</span></h3>
+      <div id="plEstVal" style="display:grid;gap:10px">
+        <div class="seg" style="justify-self:start" role="group" aria-label="Período"><button type="button" data-eper="mes">Mensal</button><button type="button" data-eper="ano">Anual</button></div>
+        <div><div class="preco" id="plEstPreco"></div><small id="plEstSub"></small></div>
+      </div>
+      <p style="margin:0">Tudo do Peregrino+ e mais as aulas de investimentos:</p>
+      <ul><li><span>Aulas ao vivo com o Ramon</span></li><li><span>Trilha de 12 módulos</span></li><li><span>Questões, mini-provas e provas simuladas</span></li><li><span>Dicionário e materiais</span></li></ul>
+      <label id="plEstMpBox" hidden>Seu e-mail para o pagamento<input type="email" id="plEstEmail" autocomplete="email"></label>
+      <p class="note" id="plEstNota" style="margin:0"></p>
+      <button type="button" class="btn-plus" id="plEstAssinar" hidden>Assinar o Peregrino Estudioso</button>
+      <a href="#aulas">Conhecer as aulas</a>
+      <p class="note" id="plEstMsg" role="status" style="margin:0"></p>
+    </div>
   </div>
   <div class="pfaq">
     <div><b>Como funciona o mês grátis?</b><span>No primeiro acesso, você ganha 30 dias de Peregrino+, sem cartão de crédito. No fim, a conta volta sozinha para o Grátis, sem cobrança nenhuma.</span></div>
@@ -1338,6 +1355,8 @@ body:has(#pinConv) .cs-dica{display:none!important}
 <!-- A RECEBER: contas divididas (churrasco, viagem) e valores avulsos (venda, empréstimo, parcelas que alguém te paga) -->
 <!-- PEREGRINO EMPRESAS: apresentação, cadastro pelo CNPJ e o planejador da empresa. Tudo é montado por empresas.js. -->
 <section data-page="empresas" id="pj"></section>
+<!-- AULAS: apresentação, área de estudos e a página do professor. Tudo é montado por aulas.js (veja AULAS.md). -->
+<section data-page="aulas" id="au"></section>
 
 <section data-page="receber" class="band"><div class="wrap">
   <div class="sec-head"><div><h2 id="hRec">Acertos</h2><p>O que as pessoas te devem: contas divididas, vendas e parcelas. Marque quem já pagou e guarde o histórico.</p></div>
@@ -1646,7 +1665,7 @@ const ORIGEM=(()=>{try{
 const origemRotulo=()=>ORIGEM?(ORIGEM.campaign||ORIGEM.source||'')+(ORIGEM.content?'/'+ORIGEM.content:''):'';
 
 /* ---------- roteamento ---------- */
-const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','empresas','conteudo','perfil','planos'].filter(p=>BR||(p!=='conteudo'&&p!=='empresas'));
+const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','empresas','aulas','conteudo','perfil','planos'].filter(p=>BR||!['conteudo','empresas','aulas'].includes(p));
 function route(){
   /* #empresas/painel, #empresas/lancamentos...: a parte depois da barra é a aba dentro do Peregrino Empresas (empresas.js). */
   const h=location.hash.slice(1).split('/')[0],pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
@@ -1655,13 +1674,14 @@ function route(){
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const cur=$('.top nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
   if(route.done)window.scrollTo(0,0);route.done=true;
-  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',empresas:'Peregrino Empresas',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
+  const t={inicio:'',orcamento:'Orçamento',gastos:'Registro de gastos',dividas:'Controle de dívidas',reserva:'Reserva de emergência',investimentos:'Investimentos',metas:'Metas',receber:'Acertos',empresas:'Peregrino Empresas',aulas:'Aulas',conteudo:'Conteúdo',perfil:'Perfil',planos:'Planos'}[pg];
   document.title=t?`${T(t)} · Planejador Peregrino`:T('Planejador Peregrino · Organização e planejamento financeiro');
   gcTela(pg,t);
   $('#refbar').hidden=blq||!['inicio','orcamento','gastos','dividas'].includes(pg);
   if(blq){renderBloqueado(pg);return}
   if(pg==='inicio')renderHome();if(pg==='perfil')renderPerfil();if(pg==='investimentos'){renderInv();refreshQuotes(false).then(fillHistBR)}else renderCharts(pg);if(pg==='conteudo')renderConteudo();else{const v=document.querySelector('#ctHv video');if(v)v.pause()}if(pg==='planos')renderPlanos();if(pg==='receber')renderRecList();
   if(pg==='empresas'&&window.PJ)PJ.render();else document.body.classList.remove('pj');
+  if(pg==='aulas'&&window.AU)AU.render();else document.body.classList.remove('aul');
 }
 addEventListener('hashchange',route);
 
@@ -3377,9 +3397,14 @@ const PAGAMENTO={BR:'mercadopago',US:null};
 /* Preços por país, na moeda de cada um. Os preços do Brasil também estão em supabase/functions/assinatura/index.ts: mude nos dois. */
 const PRECOS={BR:{mes:14.90,ano:119},US:{mes:2.99,ano:24}};
 const PLANO_NOME={gratis:'Grátis',plus:'Peregrino+'};
+/* Peregrino Estudioso: o Peregrino+ mais as aulas (aulas.js). Só no Brasil, sem mês grátis. Os preços também estão em supabase/functions/assinatura/index.ts.
+   Enquanto ESTUDOS_ABERTO for false, o cartão mostra "Em breve", sem preço, e ninguém consegue assinar. Alunos liberados pelo CPF entram mesmo assim.
+   Para ver aberto antes, no computador de quem desenvolve: ?estudos=aberto. */
+const PRECOS_ESTUDOS={mes:197,ano:1997};
 /* Segurança: as simulações (?planos=...) só valem no computador de quem desenvolve (localhost). No site de verdade, ninguém libera o Peregrino+ pela URL. */
 const SIM_LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.protocol==='file:';
-let PL_TESTE=null;try{if(!SIM_LOCAL)localStorage.removeItem('pi-planos-teste');else{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real'||q==='assinante')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}}catch(e){}
+const ESTUDOS_ABERTO=false||(SIM_LOCAL&&/[?&]estudos=aberto/.test(location.search));
+let PL_TESTE=null;try{if(!SIM_LOCAL)localStorage.removeItem('pi-planos-teste');else{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real'||q==='assinante'||q==='estudos')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}}catch(e){}
 /* ?planos=real liga a cobrança de verdade só neste navegador, para testar o pagamento antes de ligar para todos. */
 const PL_REAL=PL_TESTE==='real';if(PL_REAL)PL_TESTE=null;
 const COBRA=COBRANCA_ATIVA||PL_REAL;
@@ -3387,6 +3412,7 @@ const cobrando=()=>COBRA||!!PL_TESTE;
 let ASS={uid:null,plano:'gratis'},plPer='ano';
 /* ?planos=assinante simula, só neste navegador, alguém que assina o mensal (para ver a tela "Seu plano"). */
 if(PL_TESTE==='assinante'){PL_TESTE='plus';const d=n=>new Date(Date.now()+n*864e5).toISOString();ASS={uid:'sim',plano:'plus',status:'authorized',periodo:'mes',valor:14.9,ultimo:null,proxima:d(30),valido:d(33),sim:true}}
+if(PL_TESTE==='estudos'){PL_TESTE='plus';const d=n=>new Date(Date.now()+n*864e5).toISOString();ASS={uid:'sim',plano:'estudos',status:'authorized',periodo:'mes',valor:197,ultimo:d(0),proxima:d(30),valido:d(33),sim:true}}
 /* Teste grátis: todo mundo ganha TESTE_DIAS de Peregrino+ a partir do primeiro acesso (com conta, a data de criação da conta;
    sem conta, o primeiro acesso neste aparelho). Quem já usava antes de a cobrança ligar ganha os mesmos dias a partir de INICIO_COBRANCA.
    Ao ligar a cobrança, preencha INICIO_COBRANCA com a data do dia (AAAA-MM-DD). Para não dar teste, use TESTE_DIAS=0. */
@@ -3397,7 +3423,9 @@ function fimTeste(){let ini=new Date(user&&user.created_at||PRIMEIRO);
   if(INICIO_COBRANCA){const c=new Date(INICIO_COBRANCA+'T00:00:00-03:00');if(c>ini)ini=c}
   return new Date(ini.getTime()+TESTE_DIAS*864e5)}
 function diasDeTeste(){if(!TESTE_DIAS)return 0;const resta=(fimTeste().getTime()-Date.now())/864e5;return resta>0?Math.ceil(resta):0}
-const assinante=()=>COBRA&&!!user&&ASS.uid===user.id&&ASS.plano==='plus';
+const assinante=()=>COBRA&&!!user&&ASS.uid===user.id&&(ASS.plano==='plus'||ASS.plano==='estudos');
+/* O nome do plano pago da pessoa: quem tem o Estudioso também tem tudo do Peregrino+. */
+const nomeAss=()=>ASS.plano==='estudos'?'Peregrino Estudioso':'Peregrino+';
 function planoAtual(){if(PL_TESTE)return PL_TESTE;if(!COBRA)return 'gratis';return assinante()||diasDeTeste()>0?'plus':'gratis'}
 /* temRecurso('investimentos') diz se a pessoa pode usar o módulo. Com a cobrança desligada, sempre true. */
 function temRecurso(k){return !cobrando()||!MODULOS[k]||MODULOS[k][0]==='gratis'||planoAtual()==='plus'}
@@ -3407,8 +3435,8 @@ async function carregarAssinatura(){
     /* As colunas de valor e datas vêm de supabase/assinaturas.sql; se ainda não existirem, lê só o básico. */
     let{data,error}=await q('plano,status,periodo,valido_ate,valor,ultimo_pagamento,proxima_cobranca');if(error)({data,error}=await q('plano,status,periodo,valido_ate'));if(error)throw error;
     /* Vale o Peregrino+ até o fim do período pago, mesmo depois de cancelar. */
-    const ok=data&&data.plano==='plus'&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
-    ASS={uid:user.id,plano:ok?'plus':'gratis',status:data&&data.status,periodo:data&&data.periodo,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca,valido:data&&data.valido_ate}}catch(e){ASS={uid:user.id,plano:'gratis',err:true}}
+    const ok=data&&(data.plano==='plus'||data.plano==='estudos')&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
+    ASS={uid:user.id,plano:ok?data.plano:'gratis',status:data&&data.status,periodo:data&&data.periodo,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca,valido:data&&data.valido_ate}}catch(e){ASS={uid:user.id,plano:'gratis',err:true}}
   marcarModulos();renderFim();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'||pg.page==='perfil'))route()}
 /* Mostra a página Planos e um cadeado no menu nos módulos que a pessoa não tem. */
 function marcarModulos(){const on=cobrando();
@@ -3420,9 +3448,9 @@ const modsDe=p=>Object.entries(MODULOS).filter(([k,[pl]])=>(p==='plus'||pl==='gr
 function renderPlanos(){
   const pais=PRECOS[LOC.pais]?LOC.pais:'BR',pr=PRECOS[pais],cur=planoAtual(),pago=ASS.sim||(PL_TESTE?cur==='plus':assinante()),dt=PL_TESTE&&!ASS.sim?0:COBRA||ASS.sim?diasDeTeste():0;
   /* Quem assina o mensal só vê a troca para o anual; quem assina o anual não vê o botão de assinar. */
-  const ativo=pago&&ASS.status==='authorized',mensal=ativo&&ASS.periodo!=='ano',anual=ativo&&ASS.periodo==='ano';if(mensal)plPer='ano';
+  const ativo=pago&&ASS.status==='authorized',est=ativo&&ASS.plano==='estudos',mensal=ativo&&!est&&ASS.periodo!=='ano',anual=ativo&&!est&&ASS.periodo==='ano';if(mensal)plPer='ano';
   renderPlanoAtivo(pago,dt,pr);
-  $('#plPlus .per').hidden=mensal||anual;
+  $('#plPlus .per').hidden=mensal||anual||est;renderEstudos(est);
   const li=([k,[pl,n]])=>`<li class="${pl==='plus'?'pl':''}"><span>${esc(T(n))}</span></li>`;
   $('#plGratisL').innerHTML=modsDe('gratis').map(li).join('');
   $('#plPlusL').innerHTML=modsDe('plus').map(li).join('');
@@ -3433,8 +3461,8 @@ function renderPlanos(){
     $('#plPlusSub').textContent=tl`Dá ${precoFmt(Math.floor(pr.ano/12*100)/100)} por mês. Economia de ${Math.round((1-pr.ano/(pr.mes*12))*100)}% sobre o mensal.`}
   else{$('#plPlusPreco').innerHTML=`${esc(precoFmt(pr.mes))}<small> ${esc(T('por mês'))}</small>`;$('#plPlusSub').textContent=T('Cancele quando quiser.')}
   const aberto=COBRA&&!PL_TESTE&&!!PAGAMENTO[LOC.pais];
-  $('#plPlusSelo').textContent=mensal?T('Economize no anual'):pago?T('Seu plano'):dt&&!pago?(dt===1?T('Teste grátis: último dia'):tl`Teste grátis: faltam ${dt} dias`):aberto?T('Novo'):T('Em breve');
-  const ab=$('#plAssinar');ab.hidden=!(aberto||ASS.sim)||(ativo&&!mensal);ab.textContent=T(!user&&!ASS.sim?'Entre na sua conta para assinar':mensal?'Mudar para o anual':ASS.status==='cancelled'||ASS.status==='refunded'?'Assinar de novo':'Assinar o Peregrino+');
+  $('#plPlusSelo').textContent=est?'Incluído no seu plano':mensal?T('Economize no anual'):pago?T('Seu plano'):dt&&!pago?(dt===1?T('Teste grátis: último dia'):tl`Teste grátis: faltam ${dt} dias`):aberto?T('Novo'):T('Em breve');
+  const ab=$('#plAssinar');ab.hidden=!(aberto||ASS.sim)||(ativo&&!mensal)||est;ab.textContent=T(!user&&!ASS.sim?'Entre na sua conta para assinar':mensal?'Mudar para o anual':ASS.status==='cancelled'||ASS.status==='refunded'?'Assinar de novo':'Assinar o Peregrino+');
   $('#plAviso').hidden=aberto||pago;$('#plFaqBreve').hidden=aberto||pago;
   $('#plMpBox').hidden=!aberto||(ativo&&!mensal)||!user;
   {/* Quando a primeira cobrança acontece: no fim do mês grátis ou, para quem cancelou com período pago, no fim desse período. */
@@ -3449,13 +3477,30 @@ function renderPlanos(){
     chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;history.replaceState(null,'',location.pathname+location.hash);$('#plPlusMsg').textContent='';return carregarAssinatura()}).then(()=>renderPlanos());return}
   carregarAssinatura();
 }
+/* O cartão do Peregrino Estudioso. est: a pessoa já assina este plano. */
+let estPer='ano';
+function renderEstudos(est){if(!BR)return;const p=PRECOS_ESTUDOS,anual=est&&ASS.periodo==='ano',mensal=est&&!anual,pode=ESTUDOS_ABERTO&&(COBRA&&!PL_TESTE||!!ASS.sim)&&!anual;if(mensal)estPer='ano';
+  document.querySelectorAll('[data-eper]').forEach(b=>b.classList.toggle('on',b.dataset.eper===estPer));
+  $('#plEstVal').hidden=!ESTUDOS_ABERTO&&!est;$('#plEstVal .seg').hidden=est;
+  $('#plEstSelo').textContent=mensal?'Seu plano (mensal)':est?'Seu plano':ESTUDOS_ABERTO?'Novo':'Em breve';
+  const ano=est?anual||mensal:estPer==='ano';
+  $('#plEstPreco').innerHTML=`${precoFmt(ano?p.ano:p.mes)}<small> ${ano?'por ano':'por mês'}</small>`;
+  $('#plEstSub').textContent=ano?`Dá ${precoFmt(Math.floor(p.ano/12*100)/100)} por mês. Economia de ${Math.round((1-p.ano/(p.mes*12))*100)}% sobre o mensal.`:'Cancele quando quiser.';
+  const b=$('#plEstAssinar');b.hidden=!pode;b.textContent=!user&&!ASS.sim?'Entre na sua conta para assinar':mensal?'Mudar para o anual':'Assinar o Peregrino Estudioso';
+  $('#plEstMpBox').hidden=!pode||!user;if(user&&!$('#plEstEmail').value)$('#plEstEmail').value=user.email||'';
+  /* Quem já paga o Peregrino+ precisa saber que ele é encerrado, porque o Estudioso o substitui. */
+  const troca=pode&&!est&&assinante()&&ASS.status==='authorized';
+  $('#plEstNota').textContent=!ESTUDOS_ABERTO&&!est?'As assinaturas ainda não abriram. Se você já é aluno do Ramon, entre pela aba Aulas com o seu CPF.'
+    :!pode?'':troca?'O Estudioso já inclui o Peregrino+. Quando o pagamento for aprovado, a sua assinatura atual é encerrada, sem devolver o período já pago, e a cobrança do novo plano é feita na hora.'
+    :mensal?'O anual só começa a cobrar na data da sua próxima mensalidade.':'A cobrança é feita na hora, sem mês grátis. Você tem 7 dias para desistir e receber o dinheiro de volta.'}
+$('#plEst').addEventListener('click',e=>{const b=e.target.closest('[data-eper]');if(b){estPer=b.dataset.eper;renderPlanos()}});
 /* Seção "Seu plano" no topo de Planos: plano ativo, valor, datas, dias de teste, trocar para o anual e cancelar. */
 function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');
   /* Sempre mostra, para quem está logado, qual plano está valendo agora: assinatura, cancelada, teste grátis ou Grátis. */
   const temAss=!!(ASS.sim||(ASS.uid&&ASS.status&&ASS.status!=='inactive'&&ASS.status!=='pending'));
   box.hidden=!(user||ASS.sim)||!cobrando();if(box.hidden)return;
-  const ativo=temAss&&ASS.status==='authorized',ano=ASS.periodo==='ano',v=ASS.valor||(ano?pr.ano:pr.mes),st=$('#paSt'),f=[];
-  if(temAss){$('#paNome').textContent=T(ano?'Peregrino+ Anual':'Peregrino+ Mensal');st.textContent=T(ativo?'Ativo':'Cancelado');st.classList.toggle('off',!ativo);
+  const ativo=temAss&&ASS.status==='authorized',ano=ASS.periodo==='ano',eEst=ASS.plano==='estudos';if(eEst)pr=PRECOS_ESTUDOS;const v=ASS.valor||(ano?pr.ano:pr.mes),st=$('#paSt'),f=[];
+  if(temAss){$('#paNome').textContent=eEst?'Peregrino Estudioso '+(ano?'Anual':'Mensal'):T(ano?'Peregrino+ Anual':'Peregrino+ Mensal');st.textContent=T(ativo?'Ativo':'Cancelado');st.classList.toggle('off',!ativo);
     f.push([T('Valor'),`${precoFmt(v)} ${T(ano?'por ano':'por mês')}`]);
     const dev=ASS.status==='refunded';if(ASS.ultimo)f.push([T(dev?'Pagamento devolvido':'Último pagamento'),dataFmt(ASS.ultimo)])}
   else{$('#paNome').textContent=dt?T('Peregrino+ (teste grátis)'):T('Grátis');st.textContent=T(dt?'Teste grátis':'Ativo');st.classList.toggle('off',false)}
@@ -3463,7 +3508,7 @@ function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');
   if(ativo&&ASS.proxima)f.push([T(semPagar?'Primeira cobrança':'Próxima cobrança'),dataFmt(ASS.proxima)]);
   const comAcesso=temAss&&!ativo&&ASS.valido&&new Date(ASS.valido)>new Date();
   if(comAcesso)f.push([T('Acesso até'),dataFmt(ASS.valido)]);
-  if(dt)f.push([T('Teste grátis'),dt===1?T('último dia'):tl`faltam ${dt} dias`]);
+  if(dt&&!eEst)f.push([T('Teste grátis'),dt===1?T('último dia'):tl`faltam ${dt} dias`]);
   $('#paFatos').innerHTML=f.map(([k,x])=>`<div><span>${esc(k)}</span><b>${esc(x)}</b></div>`).join('');$('#paFatos').hidden=!f.length;
   $('#paAnual').hidden=!ativo||ano;$('#paAnual').textContent=tl`Mudar para o anual e economizar ${Math.round((1-pr.ano/(pr.mes*12))*100)}%`;
   $('#paCancelBox').hidden=!ativo;
@@ -3472,8 +3517,9 @@ function renderPlanoAtivo(pago,dt,pr){const box=$('#plAtivo');
     :ASS.status==='refunded'?(ASS.ultimo?tl`O pagamento de ${precoFmt(v)} de ${dataFmt(ASS.ultimo)} foi devolvido para você. A assinatura está cancelada e não haverá novas cobranças. Para assinar de novo, é só usar o botão aqui embaixo.`:T('O pagamento foi devolvido para você. A assinatura está cancelada e não haverá novas cobranças. Para assinar de novo, é só usar o botão aqui embaixo.'))
     :temAss?(comAcesso?tl`Assinatura cancelada. Não haverá novas cobranças, e você continua com o Peregrino+ até ${dataFmt(ASS.valido)}. Para assinar de novo, é só usar o botão aqui embaixo.`:ASS.ultimo?T('Assinatura cancelada. Não haverá novas cobranças. Para assinar de novo, é só usar o botão aqui embaixo.'):T('Assinatura cancelada antes da primeira cobrança: nada foi cobrado e não haverá cobranças. Para assinar de novo, é só usar o botão aqui embaixo.'))
     :dt?tl`Você ainda não assinou. Está usando o Peregrino+ de graça até ${dataFmt(fimTeste())}. Depois disso, volta para o Grátis, a menos que assine.`
-    :T('Você está no plano Grátis. Para usar todos os módulos, assine o Peregrino+ aqui embaixo.')}
-$('#paAnual').addEventListener('click',()=>{plPer='ano';renderPlanos();$('#plPlus').scrollIntoView({behavior:'smooth',block:'start'})});
+    :T('Você está no plano Grátis. Para usar todos os módulos, assine o Peregrino+ aqui embaixo.');
+  if(eEst){const n=$('#paNota');n.textContent=n.textContent.replace('com o Peregrino+','com o Peregrino Estudioso')}}
+$('#paAnual').addEventListener('click',()=>{plPer=estPer='ano';renderPlanos();$(ASS.plano==='estudos'?'#plEst':'#plPlus').scrollIntoView({behavior:'smooth',block:'start'})});
 function renderBloqueado(k){const n=MODULOS[k]?MODULOS[k][1]:'';$('#blqT').textContent=T(n);
   $('#blqL').innerHTML=modsDe('plus').filter(([m,[pl]])=>pl==='plus'&&m!==k).map(([,[,n]])=>`<li>${esc(T(n))}</li>`).join('')}
 $('#plPlus').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(b){plPer=b.dataset.per;renderPlanos()}});
@@ -3481,16 +3527,19 @@ $('#plPlus').addEventListener('click',e=>{const b=e.target.closest('[data-per]')
 async function chamarAssinatura(corpo){const{data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)throw new Error('sem sessão');
   const r=await fetch(SUPA_URL+'/functions/v1/assinatura',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(corpo)}),j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.erro||r.status);return j}
-$('#plAssinar').addEventListener('click',async()=>{const m=$('#plPlusMsg');
+async function assinar(bt,campo,m,corpo,ev){
   if(!user){try{localStorage.removeItem('pi-anon');sessionStorage.setItem('pi-ir','criar')}catch(e){}location.reload();return}
-  $('#plAssinar').disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
-  try{const em=$('#plMpEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plAssinar').disabled=false;$('#plMpEmail').focus();return}
-  const j=await chamarAssinatura({acao:'assinar',periodo:plPer,email:em});if(!j.link)throw 0;gcEvento('assinatura-iniciada-'+plPer);location.href=j.link}
-  catch(e){$('#plAssinar').disabled=false;
-    /* Já assina este período: atualiza o plano na tela em vez de mostrar erro. */
-    if(e&&e.message==='Você já assina este plano.'){m.textContent=T('Você já assina este plano. Atualizando...');
-      chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;return carregarAssinatura()}).then(()=>{m.textContent=T('Você já assina este plano.');renderPlanos()});return}
-    m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.')}});
+  bt.disabled=true;m.textContent=T('Abrindo o Mercado Pago...');
+  try{const em=campo.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');bt.disabled=false;campo.focus();return}
+  const j=await chamarAssinatura({acao:'assinar',...corpo,email:em});if(!j.link)throw 0;gcEvento(ev);location.href=j.link}
+  catch(e){bt.disabled=false;
+    /* Já assina este plano: atualiza a tela em vez de mostrar erro. */
+    const ja=e&&(e.message==='Você já assina este plano.'||/já inclui o Peregrino\+/.test(e.message))&&e.message;
+    if(ja){m.textContent=T('Você já assina este plano. Atualizando...');
+      chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;return carregarAssinatura()}).then(()=>{m.textContent=T(ja);renderPlanos()});return}
+    m.textContent=T('Não deu para abrir o pagamento agora. Tente de novo em instantes.')}}
+$('#plAssinar').addEventListener('click',()=>assinar($('#plAssinar'),$('#plMpEmail'),$('#plPlusMsg'),{periodo:plPer},'assinatura-iniciada-'+plPer));
+$('#plEstAssinar').addEventListener('click',()=>ASS.sim?$('#plEstMsg').textContent='Simulação: o pagamento não foi aberto.':assinar($('#plEstAssinar'),$('#plEstEmail'),$('#plEstMsg'),{produto:'estudos',periodo:estPer},'estudos-iniciada-'+estPer));
 /* Cancelar a assinatura: o mesmo fluxo em Planos e no Perfil, com um segundo toque para confirmar. */
 async function cancelarAssinatura(b,m){if(ASS.sim){m.textContent=T('Simulação: nada foi cancelado.');return}
   if(!b.dataset.ok){b.dataset.ok='1';b.textContent=T('Toque de novo para confirmar');setTimeout(()=>{delete b.dataset.ok;b.textContent=T('Cancelar assinatura')},5000);return}
@@ -3514,7 +3563,7 @@ $('#plAvisar').addEventListener('click',async()=>{const em=$('#plEmail').value.t
 /* Importar extrato e baixar Excel/PDF: antes de abrir, confere o plano (roda antes dos botões, na fase de captura). */
 document.addEventListener('click',e=>{const imp=e.target.closest('#impOpen'),ex=e.target.closest('.exp');const k=imp?'importar':ex?'exportar':null;
   if(k&&!temRecurso(k)){e.preventDefault();e.stopImmediatePropagation();location.hash='planos'}},true);
-window.PI_PLANOS={COBRANCA_ATIVA,MODULOS,planoAtual,temRecurso};
+window.PI_PLANOS={COBRANCA_ATIVA,MODULOS,planoAtual,temRecurso,ESTUDOS:{...PRECOS_ESTUDOS,aberto:ESTUDOS_ABERTO}};
 
 /* ---------- perfil e aparência ---------- */
 const PRESETS=[['claro','Claro','Padrão do site',{p:'#12453f',b:'#ffffff',a:'#ffb000'}],['escuro','Escuro','Fundo escuro para a noite',{p:'#0d332e',b:'#0b1413',a:'#ffb000'}],['auto','Automático','Segue o claro/escuro do aparelho',{p:'#12453f',b:'#ffffff',a:'#ffb000',half:'#0b1413'}],
@@ -3544,7 +3593,7 @@ function renderAv(){const a=avOf(S.perfil.av),hum=a.k==='homem'||a.k==='mulher',
 $('#avOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-avk]').dataset.avk,v=b.dataset.v,a=avOf(S.perfil.av);
   if(k==='ac')a[v]=!a[v];else if(k==='pelo')a.pelo[a.k]=v;else if(k==='k'){if(v==='mulher'&&a.k!=='mulher'&&a.cab==='curto')a.cab='longo';if(v==='homem'&&a.k!=='homem'&&a.cab==='longo')a.cab='curto';a.k=v}else a[k]=v;
   S.perfil.av=a;touched();renderAv()};
-function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const ass=assinante()||ASS.sim,dt=COBRA||ASS.sim?diasDeTeste():0,at=ass&&ASS.status==='authorized';$('#pPlano').textContent=(ass?T(ASS.periodo==='ano'?'Peregrino+ Anual':'Peregrino+ Mensal'):T(PLANO_NOME[planoAtual()]))+(at&&ASS.proxima?' · '+(!ASS.ultimo&&new Date(ASS.proxima)>new Date()?tl`primeira cobrança em ${dataFmt(ASS.proxima)}`:tl`próxima cobrança em ${dataFmt(ASS.proxima)}`):ass&&!at&&ASS.valido?' · '+tl`acesso até ${dataFmt(ASS.valido)}`:!ass&&ASS.uid&&ASS.status==='refunded'?' · '+T('assinatura cancelada, pagamento devolvido'):!ass&&ASS.uid&&ASS.status==='cancelled'?' · '+T('assinatura cancelada'):'')+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(ass?'Gerenciar assinatura':'Ver planos');$('#pCancel').hidden=!at;$('#pCancelMsg').hidden=!$('#pCancelMsg').textContent}
+function renderPerfil(){const P=S.perfil;renderAv();carregarAssinatura();{const ass=assinante()||ASS.sim,dt=COBRA||ASS.sim?diasDeTeste():0,at=ass&&ASS.status==='authorized';$('#pPlano').textContent=(ass?ASS.plano==='estudos'?'Peregrino Estudioso '+(ASS.periodo==='ano'?'Anual':'Mensal'):T(ASS.periodo==='ano'?'Peregrino+ Anual':'Peregrino+ Mensal'):T(PLANO_NOME[planoAtual()]))+(at&&ASS.proxima?' · '+(!ASS.ultimo&&new Date(ASS.proxima)>new Date()?tl`primeira cobrança em ${dataFmt(ASS.proxima)}`:tl`próxima cobrança em ${dataFmt(ASS.proxima)}`):ass&&!at&&ASS.valido?' · '+tl`acesso até ${dataFmt(ASS.valido)}`:!ass&&ASS.uid&&ASS.status==='refunded'?' · '+T('assinatura cancelada, pagamento devolvido'):!ass&&ASS.uid&&ASS.status==='cancelled'?' · '+T('assinatura cancelada'):'')+(dt?' · '+tl`teste grátis, faltam ${dt} dias`:'');$('#pPlanoL').textContent=T(ass?'Gerenciar assinatura':'Ver planos');$('#pCancel').hidden=!at;$('#pCancelMsg').hidden=!$('#pCancelMsg').textContent}
   setAv($('#pAv'));$('#pFotoX').hidden=!P.foto;$('#pEmail').textContent=user?user.email:'Sem conta';
   $('#pTipo').textContent=user?'Conta conectada: seus dados ficam salvos na nuvem.':'Usando sem conta: os dados ficam só neste aparelho.';
   if(document.activeElement!==$('#pNome'))$('#pNome').value=P.nome||'';$('#pSenhaBox').hidden=!user;$('#pEntrar').hidden=!!user||!SUPA_URL;
@@ -3574,7 +3623,7 @@ $('#pSenha').onclick=async()=>{if(!sb||!user)return;const b=$('#pSenha');b.disab
 
 $('#pDelNo').onclick=()=>{$('#pDel').textContent='Excluir minha conta';$('#pDel').dataset.ok='';$('#pDelNo').hidden=true;$('#pDelMsg').textContent=''};
 $('#pDel').onclick=async()=>{if(!sb||!user)return;const b=$('#pDel');
-  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sim, excluir tudo';$('#pDelNo').hidden=false;$('#pDelMsg').textContent=(assinante()?'Tem certeza? Sua assinatura do Peregrino+ será cancelada e sua conta e todos os seus dados serão apagados.':'Tem certeza? Sua conta e todos os seus dados serão apagados.');return}
+  if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sim, excluir tudo';$('#pDelNo').hidden=false;$('#pDelMsg').textContent=(assinante()?'Tem certeza? Sua assinatura do '+nomeAss()+' será cancelada e sua conta e todos os seus dados serão apagados.':'Tem certeza? Sua conta e todos os seus dados serão apagados.');return}
   b.disabled=true;$('#pDelMsg').textContent='Excluindo...';
   /* A exclusão passa pela função "assinatura": ela cancela o Peregrino+ no Mercado Pago antes de apagar a conta. */
   let j=null;try{j=await chamarAssinatura({acao:'excluir'})}catch(e){b.disabled=false;$('#pDelMsg').textContent='Não foi possível excluir agora. Tente de novo mais tarde.';return}
@@ -3663,7 +3712,7 @@ $('#ntDesligar').onclick=async()=>{const b=$('#ntDesligar');b.disabled=true;ntMs
 /* Ponte para importar.js (importar extrato do banco). */
 window.PI={get S(){return S},fxLiga,usd2,fxNow,CATS,CAT,guessCat,touched,snapshotUndo,renderAll,setRef,monthName,brl2,esc,nid,load,renderInv,refreshQuotes,carteira,fin,
   /* usados por empresas.js */
-  get user(){return user},get sb(){return sb},get cobra(){return COBRA},chamarAssinatura,brl,pct,num,fmtD,fmtDM,mLbl,shiftM,today,thisMonth,barChart,lineChart,donut,kcard,ringSVG,chVazio,aviso,fmtAll,cobrando,route,SUPA_URL,SUPA_KEY,gcEvento};
+  avatarSVG,get user(){return user},get sb(){return sb},get cobra(){return COBRA},chamarAssinatura,brl,pct,num,fmtD,fmtDM,mLbl,shiftM,today,thisMonth,barChart,lineChart,donut,kcard,ringSVG,chVazio,aviso,fmtAll,cobrando,route,SUPA_URL,SUPA_KEY,gcEvento};
 /* ---------- "Conhecer o app": passo a passo em bolhas (abre sozinho no primeiro acesso; dá para rever pelo "?" do Início e pelo menu do perfil) ----------
    Cada passo: t título, p texto (ou função), pg página que abre, el o que fica em destaque, se condição para aparecer, on ação ao entrar no passo. */
 const aba=h=>()=>$(`.top nav a[href="#${h}"]`);
@@ -3680,7 +3729,7 @@ const PASSOS=[
   {t:'Ajuda e sugestões',p:'Ficou com dúvida, achou um erro ou teve uma ideia? Toque neste botão e me conte. Eu leio todas as mensagens.',el:()=>{const b=$('.fb-btn');return b&&!b.classList.contains('fb-hide')?b:null},se:()=>!!$('.fb-btn')},
   {t:'Seu menu',p:()=>user?'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Sair.':'Toque na sua foto para abrir este menu: Perfil, Planos, o vídeo tutorial, este passo a passo e Entrar ou criar conta.',on:()=>setMenu(true),el:()=>$('#menu')},
   {t:()=>user?'Sua conta':'Entre ou crie sua conta',p:()=>user?'No Perfil você troca a foto, o nome e a senha e vê o seu plano. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.':'Você está usando sem conta, então os dados ficam só neste aparelho. Crie uma conta grátis para guardar tudo com segurança e usar no celular e no computador. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.',pg:'perfil',el:()=>$('[data-page=perfil] .box')},
-  {t:'Planos e mês grátis',p:()=>{const d=diasDeTeste();if(assinante())return 'Você assina o Peregrino+. Aqui você vê o seu plano, a próxima cobrança e pode cancelar quando quiser.';
+  {t:'Planos e mês grátis',p:()=>{const d=diasDeTeste();if(assinante())return 'Você assina o '+nomeAss()+'. Aqui você vê o seu plano, a próxima cobrança e pode cancelar quando quiser.';
       if(d>0)return tl`Você está no mês grátis do Peregrino+, com todos os módulos liberados. Faltam ${d} dias. No fim, a conta volta sozinha para o Grátis, sem cobrança nenhuma.`;
       return 'O Grátis tem orçamento e registro de gastos. O Peregrino+ libera todos os módulos, e no primeiro acesso você ganha 30 dias grátis, sem cartão de crédito.'},
     pg:'planos',el:()=>{const a=$('#plAtivo');return a&&!a.hidden?a:$('#plPlus')},se:()=>cobrando()},
@@ -3839,5 +3888,6 @@ initAuth();
 <script src="lancar-lote.js" defer></script>
 <script src="posicao-inicial.js" defer></script>
 <script src="empresas.js" defer></script>
+<script src="aulas.js" defer></script>
 </body>
 </html>

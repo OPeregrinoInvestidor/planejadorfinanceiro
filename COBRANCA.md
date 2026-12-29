@@ -7,7 +7,7 @@ A estrutura já está pronta para, quando você quiser, ligar a cobrança mudand
 
 - **Peregrino Empresas** é outro produto, com assinatura própria (tabela `assinaturas_empresas`). Veja `EMPRESAS.md`.
 
-- **Dois planos:** Grátis e Peregrino+. O Peregrino+ sempre tem todos os módulos.
+- **Três planos:** Grátis, Peregrino+ e Peregrino Estudioso. O Peregrino+ sempre tem todos os módulos. O Estudioso é o Peregrino+ mais as aulas; as vendas dele abrem em `ESTUDOS_ABERTO`. Os dois ficam na mesma tabela e um substitui o outro. Veja `AULAS.md`.
 - **Cada parte do app é um módulo.** A lista fica em `MODULOS`, no `index.html` (procure por `const MODULOS`). Ao lado de cada módulo está o plano dele, `'gratis'` ou `'plus'`. Para mover um módulo de plano, troque só essa palavra.
 - **Quem não tem o módulo** vê um cadeado no menu e, ao abrir a página, um convite para o Peregrino+. Os dados dele continuam guardados e voltam quando a pessoa assina.
 - **Mês grátis:** todo mundo ganha `TESTE_DIAS` (30) dias de Peregrino+ a partir do primeiro acesso: com conta, conta da data de criação da conta; sem conta, do primeiro acesso naquele aparelho. Ao ligar a cobrança, preencha `INICIO_COBRANCA` com a data do dia, para quem já usava também ganhar os 30 dias a partir dali. Não pede cartão e não cobra nada no fim.
