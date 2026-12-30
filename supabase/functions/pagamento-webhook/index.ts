@@ -40,15 +40,23 @@ async function ultimoPagamento(preapprovalId: string) {
 
 async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
-  // external_reference: o id da pessoa (Peregrino+) ou "emp:" + o id (Peregrino Empresas, que fica em outra tabela).
+  // external_reference: o id da pessoa (Peregrino+), "est:" + o id (Peregrino Estudioso, que inclui o Peregrino+ e as aulas)
+  // ou "emp:" + o id (Peregrino Empresas, que fica em outra tabela).
   const ref = String(a.external_reference ?? "");
   const emp = ref.startsWith("emp:");
-  const uid = emp ? ref.slice(4) : ref;
+  const est = ref.startsWith("est:");
+  const uid = emp || est ? ref.slice(4) : ref;
   if (!/^[0-9a-f-]{36}$/.test(uid)) return null;
   const tabela = emp ? "assinaturas_empresas" : "assinaturas";
   const { data: antes } = await db.from(tabela).select("*").eq("user_id", uid).maybeSingle();
   // Só a assinatura atual manda na linha. Outra só a substitui quando fica ativa (por exemplo, na troca do mensal para o anual).
-  if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") return null;
+  if (antes?.assinatura_id && antes.assinatura_id !== a.id && a.status !== "authorized") {
+    // Um Estudioso antigo devolvido ou contestado ainda tira as aulas que estavam pagas por ele.
+    if (est && antes.aulas_ate && new Date(antes.aulas_ate) > new Date() && DEVOLVIDO.includes((await ultimoPagamento(a.id))?.status ?? "")) {
+      await db.from(tabela).update({ aulas_ate: new Date().toISOString() }).eq("user_id", uid);
+    }
+    return null;
+  }
   // Se o último pagamento foi devolvido ou contestado, a assinatura é cancelada e o Peregrino+ pago acaba na hora.
   const ult = await ultimoPagamento(a.id);
   const devolvido = !!ult && DEVOLVIDO.includes(ult.status);
@@ -66,7 +74,7 @@ async function sincronizar(preapprovalId: string) {
   const resumo = a.summarized ?? {};
   const linha: Record<string, unknown> = {
     user_id: uid,
-    plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? (emp ? "empresas" : "plus") : "gratis",
+    plano: a.status === "authorized" || (validoAte && new Date(validoAte) > new Date()) ? (emp ? "empresas" : est ? "estudos" : "plus") : "gratis",
     // "refunded" quando o pagamento foi devolvido; senão, o mesmo status do Mercado Pago.
     status: devolvido ? "refunded" : a.status,
     periodo: a.auto_recurring?.frequency === 12 ? "ano" : "mes",
@@ -75,6 +83,8 @@ async function sincronizar(preapprovalId: string) {
     cliente_id: a.payer_id ? String(a.payer_id) : null,
     assinatura_id: a.id,
     atualizado: new Date().toISOString(),
+    // Só o Estudioso mexe nesta data. Quem troca para o Peregrino+ continua com as aulas até o fim do que já pagou.
+    ...(est ? { aulas_ate: validoAte } : {}),
   };
   // Colunas novas (rode supabase/assinaturas.sql de novo para criá-las). Se ainda não existirem, grava sem elas.
   const extra = {
@@ -88,12 +98,15 @@ async function sincronizar(preapprovalId: string) {
   if (error && error.code === "23503") return null;
   if (error) throw error;
   // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa e do mesmo produto (troca de plano).
+  // O Peregrino+ e o Estudioso são o mesmo produto em dois níveis: um substitui o outro, para ninguém pagar os dois.
   // Confere a referência exata: a do Peregrino+ nunca cancela a do Peregrino Empresas, nem o contrário.
   if (a.status === "authorized") {
-    const busca = await mp(`/preapproval/search?external_reference=${encodeURIComponent(ref)}&limit=20`).catch(() => ({ results: [] }));
-    for (const o of busca.results ?? []) {
-      if (o.external_reference === ref && o.id !== a.id && (o.status === "authorized" || o.status === "paused")) {
-        await mp(`/preapproval/${o.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) }).catch(() => {});
+    for (const r of emp ? [ref] : [uid, `est:${uid}`]) {
+      const busca = await mp(`/preapproval/search?external_reference=${encodeURIComponent(r)}&limit=20`).catch(() => ({ results: [] }));
+      for (const o of busca.results ?? []) {
+        if (o.external_reference === r && o.id !== a.id && (o.status === "authorized" || o.status === "paused")) {
+          await mp(`/preapproval/${o.id}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) }).catch(() => {});
+        }
       }
     }
   }
@@ -140,7 +153,7 @@ Deno.serve(async (req) => {
       if (DEVOLVIDO.includes(p.status)) {
         const pre = p.metadata?.preapproval_id ?? p.point_of_interaction?.transaction_data?.subscription_id;
         if (pre) await cancelarPorDevolucao(String(pre));
-        else if (/^(emp:)?[0-9a-f-]{36}$/.test(p.external_reference ?? "")) {
+        else if (/^(emp:|est:)?[0-9a-f-]{36}$/.test(p.external_reference ?? "")) {
           const busca = await mp(`/preapproval/search?external_reference=${encodeURIComponent(p.external_reference)}&limit=20`).catch(() => ({ results: [] }));
           for (const o of busca.results ?? []) if (o.external_reference === p.external_reference && (o.status === "authorized" || o.status === "paused")) await cancelarPorDevolucao(o.id);
         }

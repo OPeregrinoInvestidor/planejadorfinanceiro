@@ -30,6 +30,10 @@ Os textos em inglês ficam em `i18n.js`.
 
 A aba **Empresas** (`#empresas`, só no Brasil) é o planejador financeiro do CNPJ, um módulo à parte com preço próprio. Tem apresentação, cadastro só com o CNPJ (dados da Receita pela BrasilAPI) e um planejador separado do pessoal: painel, lançamentos (contas a pagar e a receber), fluxo de caixa, DRE, orçamento, impostos (MEI, Simples, Presumido e Real) e dados da empresa. Dentro dele o menu mostra só as abas da empresa, e **Peregrino PF** volta para o pessoal. Os dados ficam em `S.emp`. Código em `empresas.js`; como funciona, regras de impostos e o que falta para cobrar: `EMPRESAS.md`.
 
+## Aulas
+
+A aba **Aulas** (`#aulas`, só no Brasil) leva à área de estudos de investimentos, para quem assina o plano Peregrino Estudioso ou foi liberado pelo CPF. Código em `aulas.js`, tabelas em `supabase/aulas.sql`. O conteúdo é pago e **não fica neste repositório**. Como ligar e abrir as vendas: `AULAS.md`.
+
 ## Consultoria financeira
 
 `consultoria.js` coloca uma bolha com a foto do Ramon no canto inferior esquerdo (a de sugestões fica no direito), na apresentação, na tela de entrar, dentro do app e nas páginas de Conteúdo. Ela abre um painel que apresenta a consultoria de planejamento financeiro e tem um chat guiado (nome, o que a pessoa quer resolver, a situação de hoje e o melhor horário, sem IA) que monta a mensagem e abre o WhatsApp do Ramon com ela, ou leva direto ao WhatsApp com uma mensagem curta (número e texto em `WHATS` e `TEXTO`, no começo do arquivo). O valor não é fixo: depende do tema e do tempo, e é combinado no WhatsApp. Na primeira visita aparece uma vez um balãozinho "Quer ajuda com o seu planejamento?". A apresentação tem uma seção própria e o menu do perfil tem o item "Consultoria financeira"; qualquer elemento com `data-consultoria` abre o painel. Só aparece no Brasil, e some no celular na aba Gastos para não cobrir o chat.
