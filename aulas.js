@@ -489,6 +489,11 @@ addEventListener('pi-login',()=>{let ir=null;try{ir=localStorage.getItem('pi-aul
     f.innerHTML=FASES.map(x=>`<div><h3>${x.t}</h3><p>${x.d}</p>${x.mods.map(n=>{const m=mod(n);return`<details id="inM${n}"><summary><i>${n}</i><span>${m.t}</span></summary><p>${m.d}</p><ul>${m.tp.map(t=>`<li>${t[0]}</li>`).join('')}</ul></details>`}).join('')}</div>`).join('');
     const abre=e=>{const s=e.target.closest('.st'),d=s&&document.getElementById('inM'+s.dataset.m);if(!d)return;e.preventDefault();d.open=true;d.scrollIntoView({block:'center'});d.firstChild.focus({preventScroll:true})};
     c.addEventListener('click',abre);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')abre(e)})}}
-window.AU={render,esquece(){A={uid:null}}};
+/* Para o cadeado do menu no Grátis: diz se a pessoa tem as aulas. Pergunta ao servidor uma vez por conta, sem baixar o conteúdo, e chama "depois" se a resposta for sim. */
+let lib={uid:null};
+function liberada(depois){const u=uid();if(!u||!PI.sb)return false;if(A.uid===u&&!A.erro)return !!A.acesso;
+  if(lib.uid!==u){const l=lib={uid:u,ok:false};PI.sb.rpc('aulas_acesso').then(({data})=>{l.ok=!!(data&&data.acesso);if(l.ok&&l===lib)depois()},()=>{})}
+  return lib.ok}
+window.AU={render,liberada,esquece(){A={uid:null};lib={uid:null}}};
 if(root.classList.contains('show'))render();
 })();

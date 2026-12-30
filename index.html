@@ -883,7 +883,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><circle cx="21" cy="6" r="3" fill="#ffb000"/></svg>O Peregrino</a>
   <nav aria-label="Páginas">
-    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#empresas" class="br-only nav-emp">Empresas</a><a href="#aulas" class="br-only">Aulas</a><a href="#conteudo" class="br-only">Conteúdo</a>
+    <a href="#inicio">Início</a><a href="#orcamento">Orçamento</a><a href="#gastos">Gastos</a><a href="#reserva">Reserva</a><a href="#investimentos">Investimentos</a><a href="#metas">Metas</a><a href="#dividas">Dívidas</a><a href="#receber">Acertos</a><a href="#empresas" class="br-only nav-emp">Empresas</a><a href="#aulas" class="br-only">Aulas</a><a href="#conteudo" class="br-only">Conteúdo</a><a href="#planos" id="navPlus" hidden>Peregrino+</a>
   </nav>
   <div class="lang-top" id="langTop"><button id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma e moeda"></button>
     <div class="menu" id="langMenu" role="menu" hidden></div></div>
@@ -1733,7 +1733,7 @@ const origemRotulo=()=>ORIGEM?(ORIGEM.campaign||ORIGEM.source||'')+(ORIGEM.conte
 const PAGES=['inicio','orcamento','gastos','reserva','investimentos','metas','dividas','receber','empresas','aulas','conteudo','perfil','planos'].filter(p=>BR||!['conteudo','empresas','aulas'].includes(p));
 function route(){
   /* #empresas/painel, #empresas/lancamentos...: a parte depois da barra é a aba dentro do Peregrino Empresas (empresas.js). */
-  const h=location.hash.slice(1).split('/')[0],pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)?S.perfil.inicio:'inicio');
+  const h=location.hash.slice(1).split('/')[0],pg=PAGES.includes(h)&&(h!=='planos'||cobrando())?h:(PAGES.includes(S.perfil?.inicio)&&temRecurso(S.perfil.inicio)?S.perfil.inicio:'inicio');
   const blq=!temRecurso(pg);marcarModulos();
   document.querySelectorAll('[data-page]').forEach(s=>s.classList.toggle('show',s.dataset.page===(blq?'bloqueado':pg)));
   document.querySelectorAll('.top nav a').forEach(a=>{if(a.getAttribute('href')==='#'+pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -2281,6 +2281,7 @@ function renderHome(){ntBanner();renderVirada();renderFim();carregarAssinatura()
     ['dividas','Controle de dívidas',dA?brl(S.months[dA].debts.reduce((t,d)=>t+(+d.s||0),0)):debt?brl(debt):'Sem dívidas',dA?tl`saldo de ${monthName(dA)}, ainda não trazido`:debt?(plan.stuck?'parcelas não cobrem os juros':tl`livre em ${dur(plan.months)}`):'cadastre se tiver alguma'],
     (()=>{const t=recTotais(),n=t.pes.length;return['receber','Acertos',t.falta?brl(t.falta):'Nada pendente',n?(n===1?T('1 pessoa te deve'):tl`${n} pessoas te devem`):recList().length?'todo mundo pagou':'divida uma conta ou cobre alguém']})()];
   if(BR){const tr=trilha(),nx=tr.find(e=>!e.ok);TL.push(['conteudo','Sua trilha',`${tr.filter(e=>e.ok).length} de ${tr.length}`,nx?`próxima: ${nx.t}`:'trilha completa']);}
+  if(menuGratis())TL.splice(0,TL.length,...TL.filter(([h])=>!foraDoMenu(h)));
   const tc=tileCharts(b,r,spent,plan,tot);if(dA)tc.dividas=ringSVG(0,'var(--line)',{sz:76,w:14,a:'…'});
   $('#tiles').innerHTML=TL.map(([h,t,v,s])=>`<a class="tile${tc[h]?' ch':''}" href="#${h}"><span>${esc(t)}</span><b>${esc(v)}</b><em>${esc(s)}</em><i>Abrir →</i>${tc[h]?`<span class="tch">${tc[h]}</span>`:''}</a>`).join('');
   const tr=$('#trail'),Ln=tr.getTotalLength();
@@ -3414,7 +3415,7 @@ async function onLogin(u,force){if(user&&user.id===u.id&&!force)return;user=u;re
   try{localStorage.setItem(LKcur,JSON.stringify(S));if(first)localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   ready=true;if(first||enviar)push();
   history.replaceState(null,'',location.pathname+(location.hash.startsWith('#access_token')||location.hash.includes('type=')?'':location.hash));
-  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();amsg('');$('#saveSt').textContent=fora?'Sem conexão: salvo neste aparelho, envio quando voltar.':'Seus dados ficam salvos na sua conta.';maybeTour();dispatchEvent(new Event('pi-login'))}
+  gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();carregarAssinatura();amsg('');$('#saveSt').textContent=fora?'Sem conexão: salvo neste aparelho, envio quando voltar.':'Seus dados ficam salvos na sua conta.';maybeTour();dispatchEvent(new Event('pi-login'))}
 async function initAuth(){
   if(!SUPA_URL){gcLiberado();return}const rec=/type=recovery/.test(location.hash);
   let anon=false;try{anon=localStorage.getItem('pi-anon')==='1'}catch(e){}
@@ -3506,11 +3507,17 @@ async function carregarAssinatura(){
     /* Vale o Peregrino+ até o fim do período pago, mesmo depois de cancelar. */
     const ok=data&&(data.plano==='plus'||data.plano==='estudos')&&(data.valido_ate?new Date(data.valido_ate)>new Date():data.status==='authorized');
     ASS={uid:user.id,plano:ok?data.plano:'gratis',status:data&&data.status,periodo:data&&data.periodo,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca,valido:data&&data.valido_ate}}catch(e){ASS={uid:user.id,plano:'gratis',err:true}}
-  marcarModulos();renderFim();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'||pg.page==='perfil'))route()}
-/* Mostra a página Planos e um cadeado no menu nos módulos que a pessoa não tem. */
-function marcarModulos(){const on=cobrando();
+  marcarModulos();renderHome();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'||pg.page==='perfil'))route()}
+/* Menu do Grátis: quem está no Grátis, já sem o mês de teste, não vê no menu (nem nos cartões do Início) os módulos que não tem.
+   Os de VITRINE continuam no menu, com cadeado, e a aba Peregrino+ aparece no fim. Para um módulo voltar ao menu do Grátis, ponha o nome dele em VITRINE.
+   Só vale depois de saber quem é a pessoa e o plano dela: se a consulta falhar, quem assina não perde as abas. */
+const VITRINE=['conteudo','aulas'];
+const menuGratis=()=>cobrando()&&planoAtual()==='gratis'&&(!!PL_TESTE||(user?ASS.uid===user.id&&!ASS.err:gcAuth));
+const foraDoMenu=k=>menuGratis()&&!temRecurso(k)&&!VITRINE.includes(k);
+/* Mostra a página Planos e, no menu, esconde ou marca com cadeado o que a pessoa não tem. */
+function marcarModulos(){const on=cobrando(),mg=menuGratis(),semAulas=mg&&!(window.AU&&AU.liberada(marcarModulos));
   document.querySelectorAll('.plan-only').forEach(el=>el.hidden=!on);
-  document.querySelectorAll('.top nav a').forEach(a=>{const k=a.getAttribute('href').slice(1);a.classList.toggle('lock',on&&!temRecurso(k))})}
+  document.querySelectorAll('.top nav a').forEach(a=>{const k=a.getAttribute('href').slice(1);a.hidden=k==='planos'?!mg:foraDoMenu(k);a.classList.toggle('lock',on&&!temRecurso(k)||k==='aulas'&&semAulas)})}
 const dataFmt=v=>v?new Date(v).toLocaleDateString(LG,{day:'numeric',month:'long',year:'numeric'}):'';
 const precoFmt=v=>(+v).toLocaleString(LG,{style:'currency',currency:LOC.cur,minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const modsDe=p=>Object.entries(MODULOS).filter(([k,[pl]])=>(p==='plus'||pl==='gratis')&&(BR||!SO_BR.includes(k)));
@@ -3837,7 +3844,7 @@ function tourShow(i){tourI=i;const st=TOUR[i],v=x=>typeof x==='function'?x():x;s
 function startTour(){if(document.body.classList.contains('locked'))return;
   if(!S.perfil.tour){S.perfil.tour=Date.now();touched()}
   tourHash=location.hash.slice(1);tourFoco=document.activeElement;const p=$('#fbP');if(p&&!p.hidden)$('.fb-btn').click();
-  TOUR=PASSOS.filter(x=>!x.se||x.se());tourBox.hidden=false;tourShow(0)}
+  TOUR=PASSOS.filter(x=>(!x.se||x.se())&&!foraDoMenu(x.pg));tourBox.hidden=false;tourShow(0)}
 function endTour(){tourBox.hidden=true;setMenu(false);if(TOUR.some(x=>x.pg&&location.hash==='#'+x.pg))location.hash=tourHash||'inicio';if(tourFoco&&tourFoco.focus)tourFoco.focus()}
 $('#tourNext').onclick=()=>tourI<TOUR.length-1?tourShow(tourI+1):endTour();
 $('#tourBack').onclick=()=>tourI>0&&tourShow(tourI-1);
