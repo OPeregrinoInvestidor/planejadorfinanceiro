@@ -204,6 +204,7 @@ input,select{border:1px solid var(--line);background:var(--bg);border-radius:12p
 .rel{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .grade{display:flex;flex-wrap:wrap;gap:6px}.grade button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}.grade .r{background:var(--trk)}.grade .a{border-color:var(--ink);border-width:2.5px}
 .nota{font-size:clamp(54px,9vw,84px);font-weight:800;line-height:1}
+.termos a{white-space:nowrap}.letras{display:flex;flex-wrap:wrap;gap:4px}.letras button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--card);font-weight:700}.letras button:hover{background:var(--sun);color:var(--sunink)}.letra{margin:26px 0 2px;scroll-margin-top:calc(var(--topo) + 70px)}.letra:focus{outline:none}
 .termos{columns:2;column-gap:36px}.termos div{break-inside:avoid;padding:11px 0;border-bottom:1px solid var(--line)}.termos p{color:var(--mut);font-size:15.5px}@media(max-width:700px){.termos{columns:1}}
 .vaz{background:var(--pine);color:var(--on);border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}.vaz>div{padding:28px;display:grid;gap:12px;align-self:center;justify-items:start}.vaz h2{color:#fff}.vaz p{color:var(--on2)}
 @media(max-width:700px){.vaz{grid-template-columns:minmax(0,1fr)}}
@@ -348,9 +349,15 @@ const resultado=()=>{const{p,a,n,nota}=res,er=p.ids.filter(id=>p.r[id]!==QI[id].
   <h2 style="font-size:24px">Gabarito comentado</h2>${p.ids.map((id,i)=>`<section class="qst"><p class="en" style="font-size:18px">${i+1}. ${esc(QI[id].q)}</p>${alt(QI[id],p.r[id],true)}<div class="exp">${id in p.r?'':'<b>Sem resposta.</b> '}${esc(QI[id].e)}</div></section>`).join('')}`};
 const tique=()=>{const p=S.prova,e=$('#rel');if(!p||!e||!location.hash.startsWith('#aulas'))return;const s=Math.floor((Date.now()-p.ini)/1000),v=p.min?p.min*60-s:s;if(p.min&&v<=0){toast('O tempo acabou e a prova foi entregue.');return entrega()}e.textContent=String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};setInterval(tique,250);
 
-T.dicionario=()=>`<header><h1>Dicionário</h1><p>${DICIONARIO.length} termos do mercado em linguagem simples.</p></header><label class="c" style="max-width:420px">Buscar um termo<input id="dB" type="search" placeholder="Ex.: liquidez" autocomplete="off"></label><div class="termos" id="dL"></div>`;
+T.dicionario=()=>`<header><h1>Dicionário</h1><p>${DICIONARIO.length} termos do mercado em linguagem simples.</p></header><div class="duas" style="align-items:end"><label class="c">Buscar um termo<input id="dB" type="search" placeholder="Ex.: liquidez" autocomplete="off"></label><label class="c">Assunto<select id="dM"><option value="0">Todos os assuntos</option>${MODULOS.map(m=>`<option value="${m.n}">${m.n}. ${m.t}</option>`).join('')}</select></label></div><nav class="letras" id="dA" aria-label="Ir para a letra"></nav><p class="mut sm" id="dN" role="status"></p><div id="dL"></div>`;
 const lim=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const dic=()=>{const b=lim($('#dB').value.trim()),l=DICIONARIO.filter(d=>!b||lim(d[0]+' '+d[1]).includes(b));$('#dL').innerHTML=l.length?l.map(d=>`<div><b>${d[0]}</b><p>${d[1]} <a class="sm" href="#aulas/modulo-${d[2]}">Módulo ${d[2]}</a></p></div>`).join(''):'<p>Nenhum termo encontrado. Tente outra palavra.</p>'};
+/* Sem busca, a lista vem por letra. Com busca, primeiro os termos com a palavra no nome e depois os que só a têm na explicação. */
+const dic=()=>{const b=lim($('#dB').value.trim()),mo=+$('#dM').value,peso=d=>{const n=lim(d[0]);return n.startsWith(b)?0:n.includes(b)?1:2},
+    l=DICIONARIO.filter(d=>(!mo||d[2]===mo)&&(!b||lim(d[0]+' '+d[1]).includes(b))),lista=x=>`<div class="termos">${x.map(d=>`<div><b>${esc(d[0])}</b><p>${esc(d[1])} <a class="sm" href="#aulas/modulo-${d[2]}">Módulo ${d[2]}</a></p></div>`).join('')}</div>`,g={};
+  if(b)l.sort((x,y)=>peso(x)-peso(y));else l.forEach(d=>{const c=lim(d[0])[0].toUpperCase();(g[c]=g[c]||[]).push(d)});
+  $('#dA').hidden=!!b||l.length<30;$('#dA').innerHTML=Object.keys(g).map(c=>`<button type="button" data-let="${c}" aria-label="Letra ${c}">${c}</button>`).join('');
+  $('#dN').textContent=b||mo?(l.length===1?'1 termo':l.length+' termos'):'';
+  $('#dL').innerHTML=!l.length?'<p>Nenhum termo encontrado. Tente outra palavra ou outro assunto.</p>':b?lista(l):Object.keys(g).map(c=>`<h2 class="letra" id="let-${c}" tabindex="-1">${c}</h2>${lista(g[c])}`).join('')};
 
 T.gravadas=()=>`<header><h1>Aulas gravadas</h1></header><section class="vaz"><div><h2>As gravações chegam mais para a frente</h2><p>Por enquanto, as aulas são só ao vivo. Quando houver gravação, ela aparece aqui, separada por módulo.</p><a class="go" href="#aulas/ao-vivo">Ver a próxima aula ao vivo</a></div><svg viewBox="0 40 640 360" aria-hidden="true"><circle cx="520" cy="110" r="36" fill="#ffb000"/><path d="M0 400L190 170 300 300 430 130 640 330V400Z" style="fill:color-mix(in srgb,var(--pine),#fff 16%)"/><path d="M0 350C160 310 420 370 640 330V400H0Z" style="fill:color-mix(in srgb,var(--pine),#fff 7%)"/><g transform="translate(250 372) scale(2.5)">${AV}</g></svg></section>`;
 T.materiais=()=>`<header><h1>Materiais</h1><p>Folhas, planilhas e listas para usar junto com as aulas.</p></header>${MATERIAIS.length?`<div class="lst">${MATERIAIS.map(m=>`<div><span class="num">${+m.m}</span><span class="f"><b>${esc(m.t)}</b><span class="mut sm">${esc(m.tipo)} · ${mod(m.m).t}</span></span><a class="lin" href="${esc(linkOk(m.link)||'#aulas/materiais')}" target="_blank" rel="noopener noreferrer">Abrir</a></div>`).join('')}</div>`:'<div class="box"><h3>Nenhum material por enquanto</h3><p class="mut">Os materiais de cada aula aparecem aqui conforme a turma avança.</p></div>'}`;
@@ -370,7 +377,7 @@ function buscaAcesso(){const u=uid();if(!u||!PI.sb)return Promise.resolve();if(b
         const[c,v]=await Promise.all([tinha?null:PI.sb.from('aulas_conteudo').select('chave,dados'),PI.sb.from('aulas_ao_vivo').select('*').gte('inicio',new Date(Date.now()-864e5).toISOString()).order('inicio').limit(60)]);
         if(c&&c.error)throw c.error;if(v.error)throw v.error;
         if(uid()!==u)return;
-        VIVO=v.data;if(c){const d=Object.fromEntries(c.data.map(x=>[x.chave,x.dados]));AULAS=d.aulas||{};DICIONARIO=d.dicionario||[];MATERIAIS=d.materiais||[];montaQuestoes(d.questoes||[]);fila=null}}
+        VIVO=v.data;if(c){const d=Object.fromEntries(c.data.map(x=>[x.chave,x.dados]));AULAS=d.aulas||{};DICIONARIO=(d.dicionario||[]).sort((a,b)=>a[0].localeCompare(b[0],'pt',{sensitivity:'base'}));MATERIAIS=d.materiais||[];montaQuestoes(d.questoes||[]);fila=null}}
       if(n.professor)await buscaAlunos()}
     catch(e){n=A.uid===u&&A.acesso?{...A}:{uid:u,erro:true}}   /* sem internet: quem já entrou continua estudando */
     if(uid()!==u)return;n.em=Date.now();A=n})().finally(()=>{buscando=null});
@@ -454,6 +461,7 @@ DOM.addEventListener('click',e=>{const b=e.target.closest('button,a,.st');if(!b)
   if(d.login){try{localStorage.setItem('pi-aulas-ir','1');localStorage.removeItem('pi-anon');sessionStorage.setItem('pi-ir',d.login)}catch(x){}location.reload();return}
   if(d.a||d.resp||d.rem||d.des)return acao(b);
   if(d.m&&b.classList.contains('st'))return vai('modulo-'+d.m);
+  if(d.let){const h=$('#let-'+d.let);h.scrollIntoView();h.focus({preventScroll:true});return}
   if(d.mini)return comeca(emb(qsDe(+d.mini)).map(q=>q.id),6,+d.mini);
   if(d.treino){tr={m:+d.treino,f:'todas',i:0,r:null};fila=null;return vai('questoes')}
   if(d.lido){const[n,t]=d.lido.split('-').map(Number);S.lidos[d.lido]=1;grava();return vai(t<4?`aula-${n}-${t+1}`:`modulo-${n}`)}
@@ -470,7 +478,7 @@ DOM.addEventListener('click',e=>{const b=e.target.closest('button,a,.st');if(!b)
   if(b.id==='refe'){const i=res.p.ids.filter(id=>res.p.r[id]!==QI[id].c);return comeca(emb(i),res.p.min?Math.ceil(i.length*1.5):0)}
 });
 DOM.addEventListener('keydown',e=>{const s=e.target.closest?.('.st');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();vai('modulo-'+s.dataset.m)}});
-DOM.addEventListener('input',e=>{if(e.target.classList.contains('cpf')){const c=soDig(e.target.value).slice(0,11);e.target.value=c.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/,'$1-$2');return}if(e.target.id==='dB')dic();else if(e.target.id==='qM'){tr.m=+e.target.value;tr.i=0;tr.r=null;fila=null;mostra()}else calc()});
+DOM.addEventListener('input',e=>{if(e.target.classList.contains('cpf')){const c=soDig(e.target.value).slice(0,11);e.target.value=c.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/,'$1-$2');return}if(e.target.id==='dB'||e.target.id==='dM')dic();else if(e.target.id==='qM'){tr.m=+e.target.value;tr.i=0;tr.r=null;fila=null;mostra()}else calc()});
 
 /* Quem entrou pelo botão "Entrar" da área de estudos volta para ela. */
 addEventListener('pi-login',()=>{let ir=null;try{ir=localStorage.getItem('pi-aulas-ir');localStorage.removeItem('pi-aulas-ir')}catch(x){}
