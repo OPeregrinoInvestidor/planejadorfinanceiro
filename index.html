@@ -3414,7 +3414,8 @@ async function onLogin(u,force){if(user&&user.id===u.id&&!force)return;user=u;re
   else{let local=null;try{local=JSON.parse(localStorage.getItem(LK))}catch(e){}S=normalize(cache||(local&&!local.sample?local:EMPTY()));first=true;BASE=null}
   try{localStorage.setItem(LKcur,JSON.stringify(S));if(first)localStorage.removeItem(LK);localStorage.removeItem('pi-anon')}catch(e){}
   ready=true;if(first||enviar)push();
-  history.replaceState(null,'',location.pathname+(location.hash.startsWith('#access_token')||location.hash.includes('type=')?'':location.hash));
+  /* ?assinatura=ok fica: é a volta do Mercado Pago, e quem confere o pagamento (renderPlanos e empresas.js) limpa depois. */
+  history.replaceState(null,'',location.pathname+(/[?&]assinatura=ok/.test(location.search)?'?assinatura=ok':'')+(location.hash.startsWith('#access_token')||location.hash.includes('type=')?'':location.hash));
   gcAuth=true;gcEvento('cadastrado-abriu-o-app');lock(false);showWho();renderAll();carregarAssinatura();amsg('');$('#saveSt').textContent=fora?'Sem conexão: salvo neste aparelho, envio quando voltar.':'Seus dados ficam salvos na sua conta.';maybeTour();dispatchEvent(new Event('pi-login'))}
 async function initAuth(){
   if(!SUPA_URL){gcLiberado();return}const rec=/type=recovery/.test(location.hash);
@@ -3549,7 +3550,7 @@ function renderPlanos(){
   try{if(localStorage.getItem('pi-plus-aviso'))$('#plMsg').textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}catch(e){}
   /* Voltando do Mercado Pago (?assinatura=ok): confere a assinatura na hora, sem esperar o aviso do Mercado Pago. */
   if(COBRA&&user&&!renderPlanos.conf&&/[?&]assinatura=ok/.test(location.search)){renderPlanos.conf=1;$('#plPlusMsg').textContent=T('Conferindo seu pagamento...');
-    chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;history.replaceState(null,'',location.pathname+location.hash);$('#plPlusMsg').textContent='';return carregarAssinatura()}).then(()=>renderPlanos());return}
+    chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;history.replaceState(null,'',location.pathname+location.hash);$('#plPlusMsg').textContent='';return carregarAssinatura()}).then(()=>{if(PI_PLANOS.estudioso()){aviso('Assinatura confirmada!');location.hash='aulas/painel'}else renderPlanos()});return}
   carregarAssinatura();
 }
 /* O cartão do Peregrino Estudioso. est: a pessoa já assina este plano. */
@@ -3648,7 +3649,7 @@ $('#plAvisar').addEventListener('click',async()=>{const em=$('#plEmail').value.t
 /* Importar extrato e baixar Excel/PDF: antes de abrir, confere o plano (roda antes dos botões, na fase de captura). */
 document.addEventListener('click',e=>{const imp=e.target.closest('#impOpen'),ex=e.target.closest('.exp');const k=imp?'importar':ex?'exportar':null;
   if(k&&!temRecurso(k)){e.preventDefault();e.stopImmediatePropagation();location.hash='planos'}},true);
-window.PI_PLANOS={COBRANCA_ATIVA,MODULOS,planoAtual,temRecurso,ESTUDOS:{...PRECOS_ESTUDOS,aberto:ESTUDOS_ABERTO}};
+window.PI_PLANOS={COBRANCA_ATIVA,MODULOS,planoAtual,temRecurso,ESTUDOS:{...PRECOS_ESTUDOS,aberto:ESTUDOS_ABERTO},estudioso:()=>!!user&&ASS.uid===user.id&&ASS.plano==='estudos'&&ASS.status==='authorized'};
 
 /* ---------- perfil e aparência ---------- */
 const PRESETS=[['claro','Claro','Padrão do site',{p:'#12453f',b:'#ffffff',a:'#ffb000'}],['escuro','Escuro','Fundo escuro para a noite',{p:'#0d332e',b:'#0b1413',a:'#ffb000'}],['auto','Automático','Segue o claro/escuro do aparelho',{p:'#12453f',b:'#ffffff',a:'#ffb000',half:'#0b1413'}],

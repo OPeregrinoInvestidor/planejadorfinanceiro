@@ -81,6 +81,8 @@ drop policy if exists "aluno le o conteudo" on public.aulas_conteudo;
 create policy "aluno le o conteudo" on public.aulas_conteudo for select to authenticated using ((select public.aulas_tem_acesso()));
 
 grant select, insert, update, delete on public.aulas_ao_vivo to authenticated;
+-- A função "avisos" precisa saber quem é o professor para avisá-lo de uma assinatura nova.
+grant select on public.aulas_professores to service_role;
 drop policy if exists "aluno ve as aulas ao vivo" on public.aulas_ao_vivo;
 create policy "aluno ve as aulas ao vivo" on public.aulas_ao_vivo for select to authenticated using ((select public.aulas_tem_acesso()));
 drop policy if exists "professor cria aula" on public.aulas_ao_vivo;
