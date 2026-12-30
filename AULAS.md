@@ -30,15 +30,15 @@ O repositório é público e as aulas são pagas. Textos, questões e dicionári
 
 As funções precisam da coluna `aulas_ate`, criada no passo 1. Por isso o SQL vem antes delas.
 
-## Abrir as vendas
+## Vendas
 
-As vendas começam **fechadas**: em `index.html`, `ESTUDOS_ABERTO=false` mostra "Em breve", sem preço. Para abrir, confira o preço e troque por `true`.
+As vendas estão **abertas** desde 29/12/2026 (`ESTUDOS_ABERTO=true`, em `index.html`). Para fechar, troque por `false`: o cartão volta a mostrar "Em breve", sem preço, e quem já assina continua com acesso.
 
-- **Preço** (provisório: R$ 197 por mês ou R$ 1.997 por ano): `PRECOS_ESTUDOS` em `index.html` **e** em `supabase/functions/assinatura/index.ts`. Mude nos dois.
-- **Nome:** "Peregrino Estudioso" também é provisório. Aparece em `index.html`, `aulas.js`, na função `assinatura`, em `termos.html` e em `privacidade.html`.
+- **Preço** (R$ 197 por mês ou R$ 1.997 por ano): `PRECOS_ESTUDOS` em `index.html` **e** em `supabase/functions/assinatura/index.ts`. Mude nos dois.
+- **Nome:** "Peregrino Estudioso" aparece em `index.html`, `aulas.js`, na função `assinatura`, em `termos.html` e em `privacidade.html`.
 - **Sem mês grátis:** a cobrança é na hora. Vale a devolução em 7 dias da primeira assinatura.
 - **Inclui o Peregrino+.** Quem tem o Peregrino+ e assina o Estudioso deixa de pagar o Peregrino+, que é cancelado sozinho. O tempo que restava dele não é devolvido.
 
 ## Ver antes, no seu computador
 
-Só em `localhost`: `?estudos=aberto` mostra o cartão com preço e botão, e `?planos=estudos` simula um assinante na página Planos. As aulas em si continuam pedindo acesso de verdade.
+Só em `localhost`: `?planos=estudos` simula um assinante na página Planos. As aulas em si continuam pedindo acesso de verdade.
