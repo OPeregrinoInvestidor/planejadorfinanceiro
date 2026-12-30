@@ -483,6 +483,11 @@ DOM.addEventListener('input',e=>{if(e.target.classList.contains('cpf')){const c=
 /* Quem entrou pelo botão "Entrar" da área de estudos volta para ela. */
 addEventListener('pi-login',()=>{let ir=null;try{ir=localStorage.getItem('pi-aulas-ir');localStorage.removeItem('pi-aulas-ir')}catch(x){}
   if(ir&&!subDe())location.hash='aulas/painel';else if(subDe()!==null)render()});
-window.AU={render,esquece(){A={uid:null}}};
+/* Para o cadeado do menu no Grátis: diz se a pessoa tem as aulas. Pergunta ao servidor uma vez por conta, sem baixar o conteúdo, e chama "depois" se a resposta for sim. */
+let lib={uid:null};
+function liberada(depois){const u=uid();if(!u||!PI.sb)return false;if(A.uid===u&&!A.erro)return !!A.acesso;
+  if(lib.uid!==u){const l=lib={uid:u,ok:false};PI.sb.rpc('aulas_acesso').then(({data})=>{l.ok=!!(data&&data.acesso);if(l.ok&&l===lib)depois()},()=>{})}
+  return lib.ok}
+window.AU={render,liberada,esquece(){A={uid:null};lib={uid:null}}};
 if(root.classList.contains('show'))render();
 })();
