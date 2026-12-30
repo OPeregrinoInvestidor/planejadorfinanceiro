@@ -570,7 +570,7 @@ var EN = {
 'Saldo devedor mês a mês': 'Balance owed month by month', 'Com o plano de quitação': 'With the payoff plan', 'Pagando só as parcelas': 'Paying only the minimums', 'Com o plano': 'With the plan', 'Só as parcelas': 'Minimums only',
 'Quem você deve': 'Who you owe', '{0} · {1} a.m.': '{0} · {1}/mo',
 /* ---------- planos ---------- */
-'Planos': 'Plans', 'Seu plano:': 'Your plan:', 'Ver planos': 'See plans', 'Gerenciar assinatura': 'Manage subscription', 'Grátis': 'Free', 'Seu plano': 'Your plan',
+'Planos': 'Plans', 'Ir para um plano': 'Go to a plan', 'Seu plano:': 'Your plan:', 'Ver planos': 'See plans', 'Gerenciar assinatura': 'Manage subscription', 'Grátis': 'Free', 'Seu plano': 'Your plan',
 'Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro.': 'Start with Free, with your budget and spending log. Peregrino+ unlocks every module so you can manage all your money.',
 'Para sempre, sem cartão de crédito.': 'Forever, no credit card needed.', 'Em breve': 'Coming soon', 'Novo': 'New', 'Período': 'Billing period', 'Mensal': 'Monthly', 'Anual': 'Yearly',
 'Todos os módulos do Peregrino:': 'Every Peregrino module:', 'Quer saber quando abrir?': 'Want to know when it opens?', 'Seu e-mail': 'Your email', 'Quero ser avisado': 'Notify me',

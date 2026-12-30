@@ -757,9 +757,22 @@ document.addEventListener('change',ev=>{const t=ev.target,e=EMP();if(!e||!t.clos
   if(t.dataset.folant){e.folhaAnt=e.folhaAnt||{};const v=num(t.value);if(v>0)e.folhaAnt[t.dataset.folant]=v;else delete e.folhaAnt[t.dataset.folant];salvar();t.value=v?fin(v):'';return}});
 
 /* ---------- Planos: um cartão do Peregrino Empresas ---------- */
-{const pl=document.querySelector('[data-page=planos] .planos');if(pl)pl.insertAdjacentHTML('afterend',`<div class="box" style="margin-top:16px;display:flex;gap:14px 24px;align-items:center;flex-wrap:wrap;border:1px solid var(--line)">
-  <div style="flex:1 1 320px"><span class="pj-kick" style="color:var(--pine2)">Para o seu CNPJ</span><h3 style="margin:4px 0 6px">Peregrino Empresas</h3><p class="note" style="margin:0">O planejador financeiro da sua empresa: fluxo de caixa, DRE, contas a pagar e a receber e impostos do MEI e do Simples. Cobrado à parte do Peregrino+: ${esc(precoTxt())}, com ${TESTE} dias grátis.</p></div>
-  <a href="#empresas" class="pri" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--pine);color:#fff;text-decoration:none;font-weight:700">Conhecer</a></div>`)}
+{const pl=document.querySelector('[data-page=planos] .planos');if(pl){
+  const st=document.createElement('style');st.textContent=`
+.pl-emp{position:relative;color:#fff;background:linear-gradient(120deg,#1b74d1,#0d4f9e 45%,#082f66);border:2px solid #6db7ff;border-radius:20px;margin-top:clamp(14px,2.4vw,28px);padding:clamp(20px,2.8vw,34px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px clamp(20px,4vw,56px);align-items:center}
+.pl-emp>svg{position:absolute;right:-10px;bottom:-26px;width:300px;height:auto;z-index:-1;fill:#fff;opacity:.09}
+.pl-emp .pj-kick svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-emp h3{font-size:clamp(24px,2.6vw,32px);margin:6px 0 8px}.pl-emp p{color:#dcecff;max-width:56ch}
+.pl-emp ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.pl-emp li{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 13px;font-size:15px;font-weight:600}
+.pl-emp li svg{width:17px;height:17px;flex:none;fill:none;stroke:#ffd166;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-emp .vv{display:grid;gap:8px;justify-items:start}.pl-emp .vv b{font-size:clamp(30px,3.4vw,40px);font-weight:800;line-height:1.1}.pl-emp .vv b small{font-size:16px;font-weight:600}.pl-emp .vv span:not(.selo){color:#dcecff;font-size:15px}
+.pl-emp .btn-plus{min-height:52px;font-size:17px;margin-top:6px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.pl-emp .btn-plus:hover{filter:brightness(1.07)}
+@media(max-width:820px){.pl-emp{grid-template-columns:minmax(0,1fr)}}`;document.head.appendChild(st);
+  pl.insertAdjacentHTML('afterend',`<div class="pl-emp" id="plEmp">
+  <svg viewBox="0 0 300 190" aria-hidden="true"><path d="M20 190V92h52v98ZM88 190V30h76v160h-24v-34h-28v34ZM180 190V70h50v120ZM246 190v-76h40v76ZM102 48v14h16V48ZM134 48v14h16V48ZM102 78v14h16V78ZM134 78v14h16V78ZM102 108v14h16v-14ZM134 108v14h16v-14Z" fill-rule="evenodd"/></svg>
+  <div><span class="pj-kick" style="color:#ffd166">${ic('emp')}Para o seu CNPJ</span><h3>Peregrino Empresas</h3><p>O planejador financeiro da sua empresa, separado do seu dinheiro pessoal.</p>
+    <ul>${['Fluxo de caixa','Resultado (DRE)','Contas a pagar e a receber','Impostos do MEI e do Simples'].map(x=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${x}</li>`).join('')}</ul></div>
+  <div class="vv"><span class="selo">${TESTE} dias grátis, sem cartão</span><b>${esc(brl2(PRECO.mes))}<small> por mês</small></b><span>ou ${esc(brl(PRECO.ano))} por ano. Cobrado à parte do Peregrino+.</span><a href="#empresas" class="btn-plus">Conhecer o Empresas</a></div></div>`)}}
 
 /* Quem entrou pelo botão "Entrar" do cadastro volta para o cadastro da empresa. */
 addEventListener('pi-login',()=>{let ir=null;try{ir=localStorage.getItem('pi-emp-ir');localStorage.removeItem('pi-emp-ir')}catch(x){}

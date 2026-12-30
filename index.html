@@ -779,6 +779,41 @@ body.locked .lat{display:none!important}
 .blq .seg a:not(.btn-plus){display:inline-flex;align-items:center;min-height:46px;padding:10px 16px}
 .top nav a.lock::after{content:'';display:inline-block;width:11px;height:12px;margin-inline-start:5px;vertical-align:-1px;background:currentColor;opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 12'%3E%3Crect y='5' width='11' height='7' rx='1.6'/%3E%3Cpath d='M2.5 5V3.6a3 3 0 0 1 6 0V5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 12'%3E%3Crect y='5' width='11' height='7' rx='1.6'/%3E%3Cpath d='M2.5 5V3.6a3 3 0 0 1 6 0V5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:760px){.planos{grid-template-columns:minmax(0,1fr)}.plano.plus{order:-1}}
+/* topo colorido, marca d'água e cores dos cartões de Planos */
+[data-page=planos]{position:relative;isolation:isolate;--est:#4c2a9c;--est2:#2a1560;--lilas:#ddd0ff}
+[data-page=planos]::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--pine2);opacity:.09;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 112 62 46l20 28 13-17 33 55ZM50 66l8 9 9-7 7 6'/%3E%3Ccircle cx='106' cy='40' r='10'/%3E%3Cpath d='m236 44 8 17 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2Z'/%3E%3Cpath d='M190 186h12l12 48h46l11-34h-65'/%3E%3Ccircle cx='222' cy='252' r='6'/%3E%3Ccircle cx='252' cy='252' r='6'/%3E%3Cpath d='m76 206 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z'/%3E%3C/svg%3E") center top/320px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 112 62 46l20 28 13-17 33 55ZM50 66l8 9 9-7 7 6'/%3E%3Ccircle cx='106' cy='40' r='10'/%3E%3Cpath d='m236 44 8 17 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2Z'/%3E%3Cpath d='M190 186h12l12 48h46l11-34h-65'/%3E%3Ccircle cx='222' cy='252' r='6'/%3E%3Ccircle cx='252' cy='252' r='6'/%3E%3Cpath d='m76 206 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z'/%3E%3C/svg%3E") center top/320px}
+.pl-topo{position:relative;overflow:hidden;isolation:isolate;text-align:center;color:var(--on);background:linear-gradient(180deg,color-mix(in srgb,var(--pine),#000 22%),var(--pine) 70%);border-radius:28px;padding:clamp(26px,3.6vw,44px) clamp(16px,4vw,48px) clamp(34px,4.4vw,58px);margin-bottom:clamp(18px,2.4vw,28px);display:grid;justify-items:center;gap:14px}
+.pl-topo::after{content:'';position:absolute;inset:auto 0 0;height:62%;z-index:-1;background:#fff;opacity:.07;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 190' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 190 95 78l42 46L214 20l70 92 34-34 82 112Z'/%3E%3C/svg%3E") center bottom/auto 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 190' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 190 95 78l42 46L214 20l70 92 34-34 82 112Z'/%3E%3C/svg%3E") center bottom/auto 100% repeat-x}
+.pl-tit{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,56px)}
+.pl-tit h2{font-size:clamp(44px,7vw,84px);letter-spacing:-.03em;line-height:1}
+.pl-car{width:clamp(58px,10vw,124px);height:auto;flex:none;overflow:visible}.pl-car.dir{transform:scaleX(-1)}
+.pl-est{display:flex;align-items:flex-end;gap:clamp(6px,1vw,12px);height:44px}
+.pl-est svg{width:22px;fill:var(--sun);animation:plBrilha 3.6s ease-in-out infinite}
+.pl-est svg:nth-child(2),.pl-est svg:nth-child(4){width:28px;margin-bottom:7px;animation-delay:.5s}.pl-est svg:nth-child(3){width:36px;margin-bottom:8px;animation-delay:1s}
+@keyframes plBrilha{50%{opacity:.55;transform:scale(.9)}}
+.pl-topo p{max-width:60ch;color:var(--on2);font-size:clamp(16px,1.4vw,18px);text-wrap:pretty}
+.pl-ir{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.pl-ir button{display:inline-flex;align-items:center;gap:8px;border-radius:99px;border:1px solid color-mix(in srgb,var(--on) 35%,transparent);background:color-mix(in srgb,var(--on) 10%,transparent);color:var(--on);padding:8px 16px}
+.pl-ir button:hover{background:color-mix(in srgb,var(--on) 20%,transparent)}
+.pl-ir i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
+.pa-acoes:not(:has(>:not([hidden]))),#paMsg:empty,.plano>.note:empty{display:none}
+.plano,.pl-emp{scroll-margin-top:90px}
+.plano.plus,.plano.est,.pl-emp{overflow:hidden;isolation:isolate}
+.plano.plus{background:linear-gradient(165deg,color-mix(in srgb,var(--pine),#fff 7%),var(--pine) 45%,color-mix(in srgb,var(--pine),#000 22%))}
+.plano.plus::after{content:'';position:absolute;inset:auto 0 0;height:190px;z-index:-1;background:#fff;opacity:.07;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 190' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 190 95 78l42 46L214 20l70 92 34-34 82 112Z'/%3E%3C/svg%3E") center bottom/auto 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 190' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 190 95 78l42 46L214 20l70 92 34-34 82 112Z'/%3E%3C/svg%3E") center bottom/auto 100% repeat-x}
+.plano.est{background:linear-gradient(165deg,#6a41c6,var(--est) 42%,var(--est2));color:#fff;border-color:#a98bf0}
+.plano.est::after{content:'';position:absolute;right:-34px;bottom:-24px;width:250px;height:250px;z-index:-1;background:#fff;opacity:.09;transform:rotate(-10deg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9 12 4l10.5 5L12 14ZM6 11.4V17c3.5 2.6 8.5 2.6 12 0v-5.6M22.5 9v6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 9 12 4l10.5 5L12 14ZM6 11.4V17c3.5 2.6 8.5 2.6 12 0v-5.6M22.5 9v6'/%3E%3C/svg%3E") center/contain no-repeat}
+.plano.est .note,.plano.est small{color:var(--lilas)}
+.plano.est label{color:#fff}.plano.est>a{color:#fff;font-weight:700;text-underline-offset:3px}
+.plano.est .selo{background:var(--lilas);color:#2a1560}
+.plano.est .seg{background:rgba(255,255,255,.14);border-color:transparent}
+.plano.est .seg button{color:#fff;font-weight:700;font-size:16px;min-height:36px;padding:6px 14px}.plano.est .seg button.on{background:var(--lilas);color:#2a1560}
+.plano.est li::before{background-color:var(--lilas);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%232a1560' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plano .btn-plus{gap:9px;min-height:52px;padding-inline:12px;letter-spacing:-.01em;box-shadow:0 6px 18px rgba(0,0,0,.25)}.plano .btn-plus:hover{filter:brightness(1.07)}
+.plano .btn-plus::before{content:'';width:21px;height:21px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h3l2.6 11.5h10.6L20.5 7H6'/%3E%3Ccircle cx='9' cy='19.5' r='1.4'/%3E%3Ccircle cx='17' cy='19.5' r='1.4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h3l2.6 11.5h10.6L20.5 7H6'/%3E%3Ccircle cx='9' cy='19.5' r='1.4'/%3E%3Ccircle cx='17' cy='19.5' r='1.4'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-page=planos] .pfaq div{align-content:start;border:1px solid var(--line)}
+@media(max-width:480px){.pl-ir button{padding:8px 13px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.pl-est svg{animation:none}}
 /* ---------- Acertos ---------- */
 .rc-add{display:flex;gap:10px;flex-wrap:wrap}
 .rc-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
@@ -1282,7 +1317,12 @@ body:has(#pinConv) .cs-dica{display:none!important}
 
 <!-- PLANOS: o Grátis e o Peregrino+. A cobrança fica desligada (COBRANCA_ATIVA=false) até tudo estar pronto: até lá, todos usam tudo. -->
 <section data-page="planos" class="band"><div class="wrap">
-  <div class="sec-head"><div><h2>Planos</h2><p>Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro, e no primeiro mês ele é por nossa conta.</p></div></div>
+  <div class="pl-topo">
+    <div class="pl-est" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8 15.1 8.5l7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8Z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8 15.1 8.5l7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8Z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8 15.1 8.5l7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8Z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8 15.1 8.5l7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8Z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8 15.1 8.5l7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8Z"/></svg></div>
+    <div class="pl-tit"><svg class="pl-car esq" viewBox="0 0 120 104" aria-hidden="true"><path d="m52 6 4.3 9.200 10 1.1-7.400 6.900 2 9.900-8.900-4.900-8.900 4.900 2-9.900-7.400-6.900 10-1.1Z" fill="var(--sun)"/><circle cx="82" cy="24" r="11" fill="var(--sun)" opacity=".75"/><path d="M34 36h74l-11 36H43Z" fill="var(--on)" opacity=".18"/><path d="M6 16h15l20 56h57l10-36H29M52 36l5 36M72 36v36M92 36l-6 36M32 50h72M37 62h64" fill="none" stroke="var(--on)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="89" r="8" fill="var(--sun)"/><circle cx="88" cy="89" r="8" fill="var(--sun)"/></svg><h2>Planos</h2><svg class="pl-car dir" viewBox="0 0 120 104" aria-hidden="true"><path d="m52 6 4.3 9.200 10 1.1-7.400 6.900 2 9.900-8.900-4.900-8.900 4.900 2-9.900-7.400-6.900 10-1.1Z" fill="var(--sun)"/><circle cx="82" cy="24" r="11" fill="var(--sun)" opacity=".75"/><path d="M34 36h74l-11 36H43Z" fill="var(--on)" opacity=".18"/><path d="M6 16h15l20 56h57l10-36H29M52 36l5 36M72 36v36M92 36l-6 36M32 50h72M37 62h64" fill="none" stroke="var(--on)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="89" r="8" fill="var(--sun)"/><circle cx="88" cy="89" r="8" fill="var(--sun)"/></svg></div>
+    <p>Comece pelo Grátis, com orçamento e registro de gastos. O Peregrino+ libera todos os módulos para cuidar do dinheiro inteiro, e no primeiro mês ele é por nossa conta.</p>
+    <div class="pl-ir" id="plIr" role="group" aria-label="Ir para um plano"><button type="button" data-pl="plGratis" style="--c:var(--on)"><i></i>Grátis</button><button type="button" data-pl="plPlus" style="--c:var(--sun)"><i></i>Peregrino+</button><button type="button" data-pl="plEst" class="br-only" style="--c:#b79bff"><i></i>Peregrino Estudioso</button><button type="button" data-pl="plEmp" class="br-only" style="--c:#5fb4ff"><i></i>Peregrino Empresas</button></div>
+  </div>
   <div class="pativo" id="plAtivo" hidden>
     <div class="pa-top"><div><span class="note" style="margin:0">Seu plano</span><h3 id="paNome">Peregrino+</h3></div><span class="selo" id="paSt">Ativo</span></div>
     <div class="pa-fatos" id="paFatos"></div>
@@ -1314,8 +1354,8 @@ body:has(#pinConv) .cs-dica{display:none!important}
       <div id="plCancelBox" hidden><button type="button" id="plCancel" style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">Cancelar assinatura</button></div>
       <p class="note" id="plPlusMsg" role="status" style="margin:0"></p>
     </div>
-    <div class="plano br-only" id="plEst" style="border-color:var(--line)">
-      <h3>Peregrino Estudioso <span class="selo mut" id="plEstSelo">Em breve</span></h3>
+    <div class="plano est br-only" id="plEst">
+      <h3>Peregrino Estudioso <span class="selo" id="plEstSelo">Em breve</span></h3>
       <div id="plEstVal" style="display:grid;gap:10px">
         <div class="seg" style="justify-self:start" role="group" aria-label="Período"><button type="button" data-eper="mes">Mensal</button><button type="button" data-eper="ano">Anual</button></div>
         <div><div class="preco" id="plEstPreco"></div><small id="plEstSub"></small></div>
@@ -3552,6 +3592,8 @@ function renderPlanos(){
     chamarAssinatura({acao:'conferir'}).catch(()=>{}).then(()=>{ASS.uid=null;history.replaceState(null,'',location.pathname+location.hash);$('#plPlusMsg').textContent='';return carregarAssinatura()}).then(()=>renderPlanos());return}
   carregarAssinatura();
 }
+/* Botões do topo de Planos: descem até o cartão escolhido. */
+$('#plIr').addEventListener('click',e=>{const b=e.target.closest('[data-pl]'),c=b&&document.getElementById(b.dataset.pl);if(c)c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 /* O cartão do Peregrino Estudioso. est: a pessoa já assina este plano. */
 let estPer='ano';
 function renderEstudos(est){if(!BR)return;const p=PRECOS_ESTUDOS,anual=est&&ASS.periodo==='ano',mensal=est&&!anual,pode=ESTUDOS_ABERTO&&(COBRA&&!PL_TESTE||!!ASS.sim)&&!anual;if(mensal)estPer='ano';
