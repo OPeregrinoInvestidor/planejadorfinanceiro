@@ -39,6 +39,12 @@ As vendas estão **abertas** desde 29/12/2026 (`ESTUDOS_ABERTO=true`, em `index.
 - **Sem mês grátis:** a cobrança é na hora. Vale a devolução em 7 dias da primeira assinatura.
 - **Inclui o Peregrino+.** Quem tem o Peregrino+ e assina o Estudioso deixa de pagar o Peregrino+, que é cancelado sozinho. O tempo que restava dele não é devolvido.
 
+## Quando alguém assina
+
+- A pessoa volta do Mercado Pago direto para o painel das aulas, com o aviso "Sua primeira aula ao vivo será agendada em até 7 dias". Ele some quando há uma aula na agenda ou depois de 7 dias. Quem ligou os avisos no Perfil também recebe a notificação no aparelho.
+- O professor recebe uma notificação nos aparelhos em que ligou os avisos com a conta de professor. Em **Alunos**, a pessoa fica em "Novos assinantes" até ele tocar em "Já agendei".
+- As funções `assinatura` e `pagamento-webhook` percebem a assinatura nova e chamam a função `avisos`. Renovação e troca do mensal para o anual não avisam de novo.
+
 ## Ver antes, no seu computador
 
 Só em `localhost`: `?planos=estudos` simula um assinante na página Planos. As aulas em si continuam pedindo acesso de verdade.

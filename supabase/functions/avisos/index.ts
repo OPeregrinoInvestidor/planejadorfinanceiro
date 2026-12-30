@@ -2,6 +2,8 @@
 // - De hora em hora, o agendamento do Supabase (supabase/avisos-agendamento.sql) chama esta função com o cabeçalho x-avisos.
 //   Ela olha quem escolheu receber naquela hora (no fuso da pessoa) e manda: lembrete de anotar os gastos,
 //   Acertos que vencem hoje ou venceram ontem (e um resumo na segunda), fatura de cartão (3 dias antes e no dia) e, no dia 1, o orçamento do mês.
+// - Quando alguém assina o Peregrino Estudioso, as funções de pagamento chamam esta com x-avisos e { assinou: id da pessoa }:
+//   a pessoa recebe a confirmação e o professor (aulas_professores) recebe o pedido para agendar a primeira aula.
 // - Pelo site, a pessoa logada pode pedir um "aviso de teste" ({ teste: true }).
 // Chaves: nos segredos da função (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, AVISOS_SEGREDO) ou no Vault (veja AVISOS.md).
 // Desligue "Verify JWT" nesta função: quem chama de hora em hora é o agendamento, não um usuário (o login é conferido aqui dentro).
@@ -239,6 +241,26 @@ async function rodada(simular: boolean) {
   return res;
 }
 
+// ---------- Assinatura nova do Peregrino Estudioso ----------
+async function assinou(uid: string) {
+  const { data: profs, error } = await db.from("aulas_professores").select("user_id");
+  if (error) throw error;
+  const ids = (profs ?? []).map((p) => p.user_id);
+  const { data: aps, error: e2 } = await db.from("avisos_aparelhos").select("endpoint,user_id,p256dh,auth").in("user_id", [uid, ...ids]);
+  if (e2) throw e2;
+  const { data: u } = await db.auth.admin.getUserById(uid);
+  const m = { tipo: "estudioso", lang: "pt-BR" };
+  const aluno = await enviar((aps ?? []).filter((a) => a.user_id === uid), {
+    ...m, tag: "estudioso", url: "./#aulas/painel", title: "Assinatura confirmada!",
+    body: "Sua primeira aula ao vivo será agendada em até 7 dias. Enquanto isso, comece pela trilha.",
+  });
+  const professor = await enviar((aps ?? []).filter((a) => ids.includes(a.user_id)), {
+    ...m, tag: "estudioso-" + uid, url: "./#aulas/alunos", title: "Novo assinante do Peregrino Estudioso",
+    body: `${u?.user?.email ?? "Uma pessoa"} assinou. Agende a primeira aula em até 7 dias.`,
+  });
+  return { aluno, professor };
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-avisos",
@@ -252,6 +274,11 @@ Deno.serve(async (req) => {
   if (!VAPID.pub || !VAPID.priv) return resp({ erro: "Faltam as chaves VAPID (veja AVISOS.md)." }, 500);
   const corpo = await req.json().catch(() => ({}));
   try {
+    if (corpo.assinou !== undefined) {
+      if (!SEGREDO || req.headers.get("x-avisos") !== SEGREDO) return resp({ erro: "Não autorizado." }, 401);
+      if (!/^[0-9a-f-]{36}$/.test(String(corpo.assinou))) return resp({ erro: "Pedido inválido." }, 400);
+      return resp(await assinou(String(corpo.assinou)));
+    }
     // Agendamento (ou o dono, para conferir sem enviar: { "simular": true }).
     if (SEGREDO && req.headers.get("x-avisos") === SEGREDO) return resp(await rodada(!!corpo.simular));
 

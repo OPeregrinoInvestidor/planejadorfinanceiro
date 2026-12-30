@@ -35,6 +35,23 @@ async function ultimoPagamento(preapprovalId: string) {
   return { id: String(p.id), status: String(p.status), valor: Number(p.transaction_amount ?? 0), data: String(p.date_approved ?? p.date_created ?? "") };
 }
 
+// Assinatura nova do Peregrino Estudioso: a função "avisos" manda uma notificação para a pessoa e outra para o professor.
+// Se o aviso falhar, a assinatura continua valendo.
+async function avisarAssinatura(uid: string) {
+  try {
+    const { data } = await db.rpc("avisos_chaves");
+    const segredo = Deno.env.get("AVISOS_SEGREDO") || (Array.isArray(data) ? data[0] : data)?.seg;
+    if (!segredo) return;
+    const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/avisos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-avisos": segredo },
+      body: JSON.stringify({ assinou: uid }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error(`Aviso de assinatura nova: ${r.status}`);
+  } catch (e) { console.error("Aviso de assinatura nova:", String(e)); }
+}
+
 async function sincronizar(preapprovalId: string) {
   const a = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`);
   // external_reference: o id da pessoa (Peregrino+), "est:" + o id (Peregrino Estudioso, que inclui o Peregrino+ e as aulas)
@@ -94,6 +111,8 @@ async function sincronizar(preapprovalId: string) {
   // Conta já excluída (a assinatura foi cancelada na exclusão): não há linha para gravar.
   if (error && error.code === "23503") return null;
   if (error) throw error;
+  // Só na primeira vez que o Estudioso fica ativo: renovação e troca do mensal para o anual não avisam de novo.
+  const nova = est && a.status === "authorized" && !(antes?.plano === "estudos" && ["authorized", "paused"].includes(antes.status));
   // Quando uma assinatura fica ativa, cancela as outras ativas da mesma pessoa e do mesmo produto (troca de plano).
   // O Peregrino+ e o Estudioso são o mesmo produto em dois níveis: um substitui o outro, para ninguém pagar os dois.
   // Confere a referência exata: a do Peregrino+ nunca cancela a do Peregrino Empresas, nem o contrário.
@@ -107,6 +126,7 @@ async function sincronizar(preapprovalId: string) {
       }
     }
   }
+  if (nova) await avisarAssinatura(uid);
   return linha;
 }
 // ---------- fim da parte comum ----------
