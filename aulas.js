@@ -475,6 +475,12 @@ DOM.addEventListener('input',e=>{if(e.target.classList.contains('cpf')){const c=
 /* Quem entrou pelo botão "Entrar" da área de estudos volta para ela. */
 addEventListener('pi-login',()=>{let ir=null;try{ir=localStorage.getItem('pi-aulas-ir');localStorage.removeItem('pi-aulas-ir')}catch(x){}
   if(ir&&!subDe())location.hash='aulas/painel';else if(subDe()!==null)render()});
+/* A parte das aulas na página de apresentação do site (#intro em index.html): a montanha e os 12 módulos. */
+{const c=document.getElementById('inCena'),f=document.getElementById('inFases');
+  if(c&&f){AV=PI.avatarSVG();S={lidos:{},mini:{}};c.innerHTML=cenas({id:'i',at:1,y:20});
+    f.innerHTML=FASES.map(x=>`<div><h3>${x.t}</h3><p>${x.d}</p>${x.mods.map(n=>{const m=mod(n);return`<details id="inM${n}"><summary><i>${n}</i><span>${m.t}</span></summary><p>${m.d}</p><ul>${m.tp.map(t=>`<li>${t[0]}</li>`).join('')}</ul></details>`}).join('')}</div>`).join('');
+    const abre=e=>{const s=e.target.closest('.st'),d=s&&document.getElementById('inM'+s.dataset.m);if(!d)return;e.preventDefault();d.open=true;d.scrollIntoView({block:'center'});d.firstChild.focus({preventScroll:true})};
+    c.addEventListener('click',abre);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')abre(e)})}}
 window.AU={render,esquece(){A={uid:null}}};
 if(root.classList.contains('show'))render();
 })();

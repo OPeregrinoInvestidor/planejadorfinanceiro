@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=13"></script>
+<script src="i18n.js?v=14"></script>
 <script src="juntar.js?v=1"></script>
 <meta name="description" content="Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,7 +31,7 @@
 {"@type":"WebApplication","name":"Planejador Peregrino","alternateName":"O Peregrino","url":"https://planejadorperegrino.com.br/","applicationCategory":"FinanceApplication","operatingSystem":"Web, Android, iOS","inLanguage":"pt-BR","isAccessibleForFree":true,
 "description":"Planejador financeiro pessoal gratuito em português: monte seu orçamento, registre gastos, controle dívidas, crie sua reserva de emergência, acompanhe investimentos e metas. Funciona no celular e no computador.","image":"https://planejadorperegrino.com.br/icons/og-image.png",
 "offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"creator":{"@type":"Organization","name":"O Peregrino Investidor","sameAs":["https://www.instagram.com/operegrinoinvestidor/","https://www.youtube.com/@operegrinoinvestidor"]},
-"featureList":["Orçamento mensal por categorias","Registro de gastos por chat, texto ou voz","Controle de dívidas","Reserva de emergência","Acompanhamento de investimentos","Metas financeiras"]}
+"featureList":["Orçamento mensal por categorias","Registro de gastos por chat, texto ou voz","Cartões de crédito, parcelas e contas fixas","Controle de dívidas","Reserva de emergência","Acompanhamento de investimentos","Metas financeiras","Divisão de contas e cobrança pelo WhatsApp","Importação de extrato do banco e da planilha da B3"]}
 ]}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -516,11 +516,35 @@ body.locked.intro #auth{display:none}
 .in-band h2{font-size:clamp(28px,3.4vw,40px)}
 .in-sub{color:var(--mut);margin:10px 0 0;max-width:60ch}
 .in-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:28px}
-.in-mod{background:var(--card);border-radius:18px;padding:20px;display:grid;gap:8px;align-content:start;border-top:4px solid var(--c)}
+.in-mod{background:var(--card);border-radius:18px;padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
 .in-mod i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent)}
 .in-mod i svg{width:24px;height:24px;fill:none;stroke:color-mix(in srgb,var(--c),var(--ink) 45%);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.in-mod h3{font-size:19px;margin-top:4px}
-.in-mod p{margin:0;color:var(--mut);font-size:15px}
+.in-mod h3{font-size:19px}
+.in-mod p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.in-nav{display:flex;gap:4px;margin-left:auto}.in-nav button{background:none;border:0;color:var(--on2);padding:8px 12px;font-size:15px;font-weight:600;border-radius:999px}.in-nav button:hover{color:#fff;background:rgba(255,255,255,.1)}
+.in-gdes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}.in-gdes+.in-mods{margin-top:16px}
+.in-gde{background:var(--pine);color:var(--on);border-radius:22px;padding:clamp(20px,2.4vw,32px);display:grid;gap:22px;align-content:space-between}
+.in-gde h3{font-size:clamp(22px,2vw,26px);color:#fff}.in-gde p{margin:8px 0 0;color:var(--on2);max-width:48ch}
+.in-tela{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px;display:grid;gap:8px;font-size:15px;align-content:center;min-height:206px}
+.in-chat span{padding:9px 14px;border-radius:16px;max-width:88%}.in-chat .eu{justify-self:end;background:var(--pine);color:#fff;border-bottom-right-radius:4px}.in-chat .ele{justify-self:start;background:var(--card);border-bottom-left-radius:4px}
+.in-lin{gap:0}.in-lin span{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:9px 4px}.in-lin span+span{border-top:1px solid var(--line)}.in-lin small{grid-row:2;color:var(--mut);font-size:14px}.in-lin em{grid-area:1/2/3/3;font-style:normal;font-weight:700}.in-lin em.ok{background:var(--sun);color:var(--sunink);border-radius:99px;padding:3px 12px;font-size:14px}
+.in-h3{font-size:24px;margin:clamp(36px,4vw,52px) 0 0}
+.in-junto{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(16px,2.4vw,32px)}.in-junto li{display:grid;gap:4px;align-content:start}.in-junto b{font-size:17px}.in-junto span{color:var(--mut);font-size:15px}
+.in-au{background:var(--pine);color:var(--on);padding-top:clamp(44px,6vw,84px);overflow:hidden;scroll-margin-top:-80px}
+.in-au .in-tag,.in-cs .in-tag{display:inline-block;background:var(--sun);color:var(--sunink);font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px;margin-bottom:12px}
+.in-au h2{font-size:clamp(32px,4.2vw,52px);color:#fff;text-wrap:balance}.in-autx{max-width:580px;position:relative;z-index:1}.in-autx>p{margin:14px 0 0;color:var(--on2);font-size:clamp(17px,1.4vw,19px)}
+#inAuF{margin-top:22px;display:grid;gap:8px}#inAuF[hidden]{display:none}#inAuF label{color:#fff;font-weight:700}#inAuF div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#inAuF input{min-height:52px;font-size:17px}#inAuF p{margin:0;color:var(--on2);font-size:14px}
+.in-aluno{background:none;border:0;padding:8px 0;margin-top:8px;color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:600}#inAuP:not([hidden]){display:block;margin-top:22px}
+.in-cena{max-width:1400px;margin:0 auto}.in-cena svg{width:100%;height:auto;vertical-align:bottom}.in-cena .st{cursor:pointer}.in-cena .st:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:50%}.in-cena .so-g{display:none}
+@media(min-width:600px){.in-cena .so-g{display:block}.in-cena .so-p{display:none}}@media(min-width:900px){.in-cena{margin-top:-250px}}
+.in-fases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.4vw,32px);margin:28px 0 clamp(36px,4vw,52px)}.in-fases h3{font-size:21px}.in-fases p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.in-fases details{border-top:1px solid var(--line)}.in-fases details:first-of-type{margin-top:14px}.in-fases summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:11px 0;min-height:56px;font-weight:700;line-height:1.3}.in-fases summary::-webkit-details-marker{display:none}
+.in-fases summary i{width:32px;height:32px;border-radius:50%;background:var(--pine);color:#fff;font-style:normal;font-size:15px;display:grid;place-items:center}.in-fases details[open] summary i{background:var(--sun);color:var(--sunink)}
+.in-fases ul{margin:8px 0 16px;padding:0 0 0 18px;font-size:15px;display:grid;gap:4px}
+.in-edu{color:var(--mut);font-size:14px;margin:28px 0 0}
+@media(max-width:1000px){.in-nav{display:none}.in-fases,.in-junto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.in-gdes,.in-fases{grid-template-columns:minmax(0,1fr)}.in-mod{padding:16px;gap:12px}}
+@media(max-width:480px){.in-junto{grid-template-columns:minmax(0,1fr)}#inAuF div{grid-template-columns:minmax(0,1fr)}}
 .in-steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);counter-reset:p}
 .in-steps li{counter-increment:p;display:grid;gap:6px;align-content:start}
 .in-steps li::before{content:counter(p);width:44px;height:44px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:6px}
@@ -536,7 +560,6 @@ body.locked.intro #auth{display:none}
 .in-cs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;background:var(--card);border-radius:22px;padding:clamp(22px,3vw,36px)}
 .in-cs img{width:clamp(96px,14vw,148px);height:clamp(96px,14vw,148px);border-radius:50%;object-fit:cover;border:4px solid var(--sun);display:block}
 .in-cs h2{margin:0}.in-cs p{margin:8px 0 0;color:var(--mut);max-width:62ch}.in-cs .in-go{margin-top:16px}
-.in-cs .in-tag{display:inline-block;background:var(--sun);color:var(--sunink);font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px;margin-bottom:10px}
 @media(max-width:600px){.in-cs{grid-template-columns:minmax(0,1fr);justify-items:start}}
 .in-foot{border-top:1px solid var(--line);padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
 .in-foot .wrap{display:grid;gap:10px;justify-items:center;text-align:center}
@@ -883,6 +906,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
 <section id="intro" aria-label="Conheça o Peregrino">
   <div class="in-top"><div class="wrap">
     <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 24 L11 9 L16 16 L19 12 L26 24Z" fill="#cfe7e4"/><path d="M11 9 L14.5 14.5 L12.5 15.5 L11 13 L9.3 15.6 L8 14Z" fill="#fff"/><circle cx="21" cy="6" r="3.4" fill="#ffb000"/></svg><span><b>O Peregrino</b><small>Planejador financeiro pessoal</small></span></div>
+    <nav class="in-nav" aria-label="Nesta página"><button type="button" data-rola="inFaz">O que faz</button><button type="button" data-rola="inPlan" class="plan-only">Planos</button><button type="button" data-rola="inAulas" class="br-only">Aulas</button><button type="button" data-rola="inCons" class="br-only">Consultoria</button></nav>
     <div class="in-acts"><div class="lang" id="iLang" role="group" aria-label="País e idioma"></div><button type="button" class="in-ent" data-ir="entrar">Entrar</button></div>
   </div></div>
   <div class="in-hero"><div class="wrap">
@@ -906,21 +930,37 @@ body:has(#pinConv) .cs-dica{display:none!important}
     </div>
   </div></div>
 
-  <div class="in-band"><div class="wrap">
+  <div class="in-band" id="inFaz"><div class="wrap">
     <h2>O que o Peregrino faz</h2>
     <p class="in-sub">Cada parte da sua vida financeira tem uma página própria, e todas conversam entre si.</p>
-    <div class="in-mods">
-      <div class="in-mod" style="--c:#5ac8fa"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg></i><h3>Orçamento do mês</h3><p>Divida a renda em seis categorias (custos fixos, conforto, metas, prazeres, liberdade financeira e conhecimento) e veja quanto sobra.</p></div>
-      <div class="in-mod" style="--c:#f99be8"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></i><h3>Gastos por chat e voz</h3><p>Escreva ou fale "mercado 120", como numa conversa, e o gasto é anotado na hora. Depois compare com o que planejou.</p></div>
-      <div class="in-mod" style="--c:#ff8a65"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 10 12l3 3 7-8"/><path d="M15 7h5v5"/></svg></i><h3>Controle de dívidas</h3><p>Liste cada dívida com saldo, juros e parcela e veja a ordem de quitação e quando você fica livre.</p></div>
-      <div class="in-mod" style="--c:#7bd88f"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/></svg></i><h3>Reserva de emergência</h3><p>Descubra de quanto você precisa para imprevistos e acompanhe mês a mês até chegar lá.</p></div>
-      <div class="in-mod" style="--c:#ffb000"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></i><h3>Metas</h3><p>Viagem, carro, casa: veja quanto guardar por mês para cada sonho e quanto já conquistou.</p></div>
-      <div class="in-mod" style="--c:#6e8ff5"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><h3>Investimentos</h3><p>Sua carteira com preço médio, cotações do dia e gráficos.<span class="br-only"> Importe direto a planilha da B3.</span></p></div>
-      <div class="in-mod" style="--c:#c792ea"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M13 14.8c1-.2 2.3-.3 3.5-.3 2.5 0 4.2 1.5 5 4.5"/></svg></i><h3>Acertos</h3><p>Dividiu a conta do churrasco ou emprestou dinheiro? Anote quem te deve e cobre pelo WhatsApp com um toque.</p></div>
-      <div class="in-mod br-only" style="--c:#4dd0e1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg></i><h3>Importar extrato do banco</h3><p>Traga os gastos do extrato do Nubank, Inter, Itaú e outros bancos, sem digitar um por um.</p></div>
-      <div class="in-mod br-only" style="--c:#f48fb1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></i><h3>Conteúdo do Peregrino Investidor</h3><p>Artigos e vídeos sobre orçamento, dívidas, reserva e primeiros investimentos, numa trilha passo a passo.</p></div>
-      <div class="in-mod br-only" style="--c:#ffb000"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9.5 10h1M13.5 10h1M9.5 14h1M13.5 14h1M10.5 21v-3h3v3"/></svg></i><h3>Peregrino Empresas</h3><p>Novo, à parte: o planejador do seu CNPJ, com fluxo de caixa, DRE, contas a pagar e a receber e impostos do MEI e do Simples.</p></div>
+    <div class="in-gdes">
+      <div class="in-gde">
+        <div><h3>Gastos por chat e voz</h3><p>Escreva ou fale, como numa conversa. O Peregrino separa o valor, a data, a categoria e até as parcelas.</p></div>
+        <div class="in-tela in-chat" aria-hidden="true"><span class="eu">mercado 120 ontem</span><span class="ele"><b>Mercado</b> anotado em Custos fixos</span><span class="eu">geladeira 1200 em 12x</span><span class="ele"><b>12 parcelas de R$ 100</b>, uma em cada mês</span></div>
+      </div>
+      <div class="in-gde">
+        <div><h3>Cartões e contas fixas</h3><p>Veja a fatura de cada cartão, com as próximas parcelas, e as contas que se repetem todo mês. O aviso chega antes de vencer.</p></div>
+        <div class="in-tela in-lin" aria-hidden="true"><span><b>Aluguel</b><small>todo dia 5</small><em class="ok">Pago</em></span><span><b>Internet</b><small>vence amanhã</small><em>R$ 99,90</em></span><span><b>Fatura do cartão</b><small>vence dia 20</small><em>R$ 640,00</em></span></div>
+      </div>
     </div>
+    <div class="in-mods">
+      <div class="in-mod" style="--c:#5ac8fa"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg></i><div><h3>Orçamento do mês</h3><p>Divida a renda em seis categorias, veja quanto sobra e, na virada do mês, traga tudo com um toque.</p></div></div>
+      <div class="in-mod" style="--c:#ff8a65"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 10 12l3 3 7-8"/><path d="M15 7h5v5"/></svg></i><div><h3>Controle de dívidas</h3><p>Liste cada dívida com saldo, juros e parcela e veja a ordem de quitação e quando você fica livre.</p></div></div>
+      <div class="in-mod" style="--c:#7bd88f"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/></svg></i><div><h3>Reserva de emergência</h3><p>Descubra de quanto você precisa para imprevistos e acompanhe mês a mês até chegar lá.</p></div></div>
+      <div class="in-mod" style="--c:#ffb000"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></i><div><h3>Metas</h3><p>Viagem, carro, casa: veja quanto guardar por mês para cada sonho e quanto já conquistou.</p></div></div>
+      <div class="in-mod" style="--c:#6e8ff5"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><div><h3>Investimentos</h3><p>Sua carteira com preço médio, cotações do dia e gráficos.<span class="br-only"> Importe a planilha da B3, cole a sua lista ou lance só a posição de hoje.</span></p></div></div>
+      <div class="in-mod" style="--c:#c792ea"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M13 14.8c1-.2 2.3-.3 3.5-.3 2.5 0 4.2 1.5 5 4.5"/></svg></i><div><h3>Acertos</h3><p>Dividiu a conta do churrasco ou emprestou dinheiro? Anote quem te deve e cobre pelo WhatsApp com um toque.</p></div></div>
+      <div class="in-mod br-only" style="--c:#4dd0e1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg></i><div><h3>Importar extrato do banco</h3><p>Traga os gastos do extrato do Nubank, Inter, Itaú e outros bancos, sem digitar um por um.</p></div></div>
+      <div class="in-mod br-only" style="--c:#f48fb1"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></i><div><h3>Conteúdo do Peregrino Investidor</h3><p>Artigos e vídeos sobre orçamento, dívidas, reserva e primeiros investimentos, numa trilha passo a passo.</p></div></div>
+      <div class="in-mod br-only" style="--c:#ffb000"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9.5 10h1M13.5 10h1M9.5 14h1M13.5 14h1M10.5 21v-3h3v3"/></svg></i><div><h3>Peregrino Empresas</h3><p>À parte: o planejador do seu CNPJ, com fluxo de caixa, DRE, contas a pagar e a receber e impostos do MEI e do Simples.</p></div></div>
+    </div>
+    <h3 class="in-h3">Sempre com você</h3>
+    <ul class="in-junto">
+      <li><b>App na tela de início</b><span>Instale direto do navegador, no celular ou no computador.</span></li>
+      <li><b>Avisos na hora certa</b><span>Lembrete para anotar os gastos e aviso de fatura e conta que vai vencer.</span></li>
+      <li><b>Em todos os aparelhos</b><span>Anote no celular e veja no computador. Sem internet, ele guarda e envia depois.</span></li>
+      <li><b>Trava com PIN</b><span>Se quiser, o app pede o seu PIN sempre que for aberto.</span></li>
+    </ul>
   </div></div>
 
   <div class="in-band in-alt"><div class="wrap">
@@ -940,12 +980,12 @@ body:has(#pinConv) .cs-dica{display:none!important}
         <li>Só você acessa o seu planejamento, protegido pela sua senha.</li>
         <li class="br-only">O extrato do banco e a planilha da B3 são lidos no seu aparelho e não são enviados para nenhum servidor.</li>
         <li>Não pedimos senha de banco nem acesso às suas contas.</li>
-        <li>Você pode baixar tudo ou excluir a conta e os dados quando quiser.</li>
+        <li>Você pode excluir a conta e todos os dados quando quiser, direto no Perfil.</li>
       </ul>
     </div>
     <div class="in-plan" id="inPlan">
       <h2>Comece grátis</h2>
-      <p><b>Grátis, para sempre:</b> orçamento do mês e registro de gastos, sem cartão de crédito.</p>
+      <p><b>Grátis, para sempre:</b> orçamento do mês e registro de gastos, com faturas, parcelas e contas fixas.</p>
       <p><b>Peregrino+:</b> todos os módulos<span id="inPreco"></span>.</p>
       <p class="in-teste">O primeiro mês do Peregrino+ é por nossa conta.</p>
       <p class="in-teste2">Acabou o mês, você escolhe: assina ou continua no Grátis. Nada é cobrado sozinho.</p>
@@ -953,7 +993,32 @@ body:has(#pinConv) .cs-dica{display:none!important}
     </div>
   </div></div>
 
-  <div class="in-band br-only"><div class="wrap">
+  <!-- Aulas: a montanha e os 12 módulos vêm de aulas.js (AU.intro). Com ESTUDOS_ABERTO, o formulário dá lugar ao botão dos planos. -->
+  <div class="in-au br-only" id="inAulas">
+    <div class="wrap"><div class="in-autx">
+      <span class="in-tag" id="inAuSelo">Em breve</span>
+      <h2>Aprenda a investir, um passo de cada vez</h2>
+      <p>Aulas ao vivo com o Ramon, O Peregrino Investidor, e uma área de estudos dentro do próprio planejador. Você começa organizando a casa e chega à carteira completa, sem pular etapas.</p>
+      <form id="inAuF"><label for="inAuE">Quer ser avisado quando as inscrições abrirem?</label><div><input type="email" id="inAuE" autocomplete="email" maxlength="200" placeholder="Seu e-mail"><button type="submit" class="in-go" id="inAuB">Quero ser avisado</button></div><p id="inAuM" role="status">Seu e-mail é usado só para esse aviso.</p></form>
+      <button type="button" class="in-go" id="inAuP" hidden>Criar conta e ver os planos</button>
+      <button type="button" class="in-aluno" id="inAuA">Já sou aluno do Ramon</button>
+    </div></div>
+    <div class="in-cena" id="inCena"></div>
+  </div>
+  <div class="in-band in-alt br-only"><div class="wrap">
+    <h2>Uma trilha de 12 módulos</h2>
+    <p class="in-sub">São quatro fases. Toque em um módulo para ver o que você vai aprender.</p>
+    <div class="in-fases" id="inFases"></div>
+    <ul class="in-junto">
+      <li><b>Aulas ao vivo</b><span>Turma com data marcada e espaço para as suas perguntas.</span></li>
+      <li><b>48 tópicos para estudar</b><span>Textos curtos, com exemplos em reais e calculadoras.</span></li>
+      <li><b>Questões e provas</b><span>Correção na hora, com a explicação de cada resposta, e medalha a cada módulo.</span></li>
+      <li><b>Prática com os seus números</b><span>Cada módulo termina com um exercício no seu próprio planejamento.</span></li>
+    </ul>
+    <p class="in-edu">As aulas são educativas: ensinam como cada investimento funciona e não indicam onde investir.</p>
+  </div></div>
+
+  <div class="in-band br-only" id="inCons"><div class="wrap">
     <div class="in-cs">
       <img src="midia/ramon.jpg" alt="Foto do Ramon" width="148" height="148" loading="lazy">
       <div>
@@ -3151,12 +3216,16 @@ $('#authTabs').onclick=e=>{const b=e.target.closest('[data-am]');if(b)authMode(b
 $('#aForgot').onclick=()=>authMode(am==='esqueci'?'entrar':'esqueci');
 $('#aAnon').onclick=()=>{try{localStorage.setItem('pi-anon','1')}catch(e){}if(!(window.PI_PAISES||{})[S.perfil.pais]&&!temValores()){S.perfil.pais=LOC.pais;save()}lock(false);gcTela((location.hash.slice(1)&&PAGES.includes(location.hash.slice(1)))?location.hash.slice(1):'inicio');showWho();maybeTour()};
 /* Apresentação: a primeira tela de quem não entrou. Criar conta grátis e Entrar levam à tela de entrar; o voltar do navegador (ou Conheça o Peregrino) volta para cá. */
-function mostraIntro(){if(!document.body.classList.contains('locked'))return;document.body.classList.add('intro');introPreco();window.scrollTo(0,0);gcTela('inicio')}
+function mostraIntro(){if(!document.body.classList.contains('locked'))return;document.body.classList.add('intro');introPreco();if(location.hash==='#aulas'&&BR)requestAnimationFrame(()=>rola('inAulas'));else window.scrollTo(0,0);gcTela('inicio')}
+/* Menu do topo da apresentação. O link do site com #aulas também abre direto na parte das aulas. */
+const rola=(id,suave)=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto',block:'start'})};
+document.querySelectorAll('[data-rola]').forEach(b=>b.onclick=()=>rola(b.dataset.rola,true));
 function irAuth(m,hist){document.body.classList.remove('intro');authMode(m);window.scrollTo(0,0);gcTela('inicio');
   if(hist)try{history.pushState({pi:'auth'},'')}catch(e){}}
 function introPreco(){const P=PRECOS[LOC.pais],pg=PAGAMENTO[LOC.pais],fm=v=>(+v).toLocaleString(LG,{style:'currency',currency:LOC.cur,minimumFractionDigits:v%1?2:0});
   $('#inPreco').textContent=P&&pg?tl` por ${fm(P.mes)} por mês ou ${fm(P.ano)} por ano`:T(', em breve');
-  $('#inPlan').hidden=!cobrando();document.querySelectorAll('.in-teste,.in-teste2').forEach(e=>e.hidden=!TESTE_DIAS||!pg);introChamada();demoLista()}
+  $('#inPlan').hidden=!cobrando();document.querySelectorAll('.in-teste,.in-teste2').forEach(e=>e.hidden=!TESTE_DIAS||!pg);introChamada();demoLista();
+  $('#inAuSelo').textContent=ESTUDOS_ABERTO?'Inscrições abertas':'Em breve';$('#inAuF').hidden=ESTUDOS_ABERTO;$('#inAuP').hidden=!ESTUDOS_ABERTO}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{if(b.dataset.lugar)gcEvento('quero-criar-conta/'+b.dataset.lugar);irAuth(b.dataset.ir,true)});
 /* De dentro do app (uso sem conta) para a tela de criar conta. Os dados deste aparelho continuam e vão junto no primeiro login (onLogin). */
 function irCriarConta(lugar){gcEvento('quero-criar-conta/'+lugar);try{localStorage.removeItem('pi-anon');sessionStorage.setItem('pi-ir','criar')}catch(e){}setTimeout(()=>location.reload(),150)}
@@ -3184,7 +3253,7 @@ if(EN){$('#inDemoI').placeholder='groceries 120';['groceries 120','uber 23.50 ye
 $('#inExs').onclick=e=>{const b=e.target.closest('button');if(b)demoAnota(b.textContent)};
 /* Botão fixo: aparece quando nenhum outro botão de criar conta está na tela. */
 if('IntersectionObserver' in window){const vis=new Set(),io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?vis.add(e.target):vis.delete(e.target);$('#inFixo').hidden=vis.size>0||scrollY<200});
-  document.querySelectorAll('#intro .in-go[data-ir=criar]:not(.in-fixo),#inDemoF').forEach(b=>io.observe(b))}
+  document.querySelectorAll('#intro .in-go[data-ir=criar]:not(.in-fixo),#inDemoF,#inAuF').forEach(b=>io.observe(b))}
 /* Mede quem começou a preencher o cadastro (só o evento, nunca o que foi digitado). */
 $('#aEmail').addEventListener('input',function f(){if(am!=='criar')return;gcEvento('cadastro-comecou');$('#aEmail').removeEventListener('input',f)});
 $('#aVolta').onclick=()=>{if(history.state&&history.state.pi==='auth')history.back();else mostraIntro()};
@@ -3552,12 +3621,22 @@ async function cancelarAssinatura(b,m){if(ASS.sim){m.textContent=T('Simulação:
 $('#paCancel').addEventListener('click',()=>cancelarAssinatura($('#paCancel'),$('#paMsg')));
 $('#pCancel').addEventListener('click',()=>cancelarAssinatura($('#pCancel'),$('#pCancelMsg')));
 /* "Quero ser avisado": guarda o pedido na mesma tabela da bolha de sugestões (supabase/feedback.sql), que ninguém lê pelo site. */
+/* Pedidos de "Quero ser avisado": ficam na tabela feedback do Supabase, com o e-mail em "contato". */
+async function pedirAviso(em,mensagem,pagina){const r=await fetch(SUPA_URL+'/rest/v1/feedback',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({tipo:'ideia',mensagem,contato:em.slice(0,200),pagina:pagina+' · '+LOC.pais,aparelho:navigator.userAgent.slice(0,400)})});if(!r.ok)throw 0}
+$('#inAuF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#inAuE').value.trim(),m=$('#inAuM'),b=$('#inAuB');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='Digite um e-mail válido.';$('#inAuE').focus();return}
+  b.disabled=true;m.textContent='Enviando...';
+  try{await pedirAviso(em,'[Aulas] Quero ser avisado quando as inscrições abrirem.','#aulas');gcEvento('aulas-quero-aviso');$('#inAuE').value='';m.textContent='Pronto! Avisamos você quando as inscrições abrirem.'}
+  catch(x){m.textContent='Não deu para enviar agora. Tente de novo em instantes.'}
+  b.disabled=false});
+/* Aluno: entra e cai na área de estudos (aulas.js lê pi-aulas-ir). Com as inscrições abertas: cria a conta e cai em Planos. */
+$('#inAuA').onclick=()=>{try{localStorage.setItem('pi-aulas-ir','1')}catch(e){}irAuth('entrar',true)};
+$('#inAuP').onclick=()=>{gcEvento('quero-criar-conta/aulas');history.replaceState(history.state,'','#planos');route();irAuth('criar',true)};
 $('#plAvisar').addEventListener('click',async()=>{const em=$('#plEmail').value.trim(),m=$('#plMsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent=T('Digite um e-mail válido.');$('#plEmail').focus();return}
   $('#plAvisar').disabled=true;m.textContent=T('Enviando...');
-  try{const r=await fetch(SUPA_URL+'/rest/v1/feedback',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({tipo:'ideia',mensagem:'[Peregrino+] Quero ser avisado quando o plano abrir.',contato:em.slice(0,200),pagina:'#planos · '+LOC.pais,aparelho:navigator.userAgent.slice(0,400)})});
-    if(!r.ok)throw 0;try{localStorage.setItem('pi-plus-aviso','1')}catch(e){}m.textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}
+  try{await pedirAviso(em,'[Peregrino+] Quero ser avisado quando o plano abrir.','#planos');try{localStorage.setItem('pi-plus-aviso','1')}catch(e){}m.textContent=T('Pronto! Avisamos você quando o Peregrino+ abrir.')}
   catch(e){m.textContent=T('Não deu para enviar agora. Tente de novo em instantes.')}
   $('#plAvisar').disabled=false});
 /* Importar extrato e baixar Excel/PDF: antes de abrir, confere o plano (roda antes dos botões, na fase de captura). */
