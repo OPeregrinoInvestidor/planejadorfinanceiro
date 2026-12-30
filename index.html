@@ -3468,12 +3468,11 @@ const PAGAMENTO={BR:'mercadopago',US:null};
 const PRECOS={BR:{mes:14.90,ano:119},US:{mes:2.99,ano:24}};
 const PLANO_NOME={gratis:'Grátis',plus:'Peregrino+'};
 /* Peregrino Estudioso: o Peregrino+ mais as aulas (aulas.js). Só no Brasil, sem mês grátis. Os preços também estão em supabase/functions/assinatura/index.ts.
-   Enquanto ESTUDOS_ABERTO for false, o cartão mostra "Em breve", sem preço, e ninguém consegue assinar. Alunos liberados pelo CPF entram mesmo assim.
-   Para ver aberto antes, no computador de quem desenvolve: ?estudos=aberto. */
+   As vendas abriram em 29/12/2026. Com ESTUDOS_ABERTO=false, o cartão mostra "Em breve", sem preço, e ninguém consegue assinar. Alunos liberados pelo CPF entram mesmo assim. */
 const PRECOS_ESTUDOS={mes:197,ano:1997};
 /* Segurança: as simulações (?planos=...) só valem no computador de quem desenvolve (localhost). No site de verdade, ninguém libera o Peregrino+ pela URL. */
 const SIM_LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.protocol==='file:';
-const ESTUDOS_ABERTO=false||(SIM_LOCAL&&/[?&]estudos=aberto/.test(location.search));
+const ESTUDOS_ABERTO=true;
 let PL_TESTE=null;try{if(!SIM_LOCAL)localStorage.removeItem('pi-planos-teste');else{const q=new URLSearchParams(location.search).get('planos');if(q==='off')localStorage.removeItem('pi-planos-teste');else if(q==='gratis'||q==='plus'||q==='real'||q==='assinante'||q==='estudos')localStorage.setItem('pi-planos-teste',q);PL_TESTE=localStorage.getItem('pi-planos-teste')}}catch(e){}
 /* ?planos=real liga a cobrança de verdade só neste navegador, para testar o pagamento antes de ligar para todos. */
 const PL_REAL=PL_TESTE==='real';if(PL_REAL)PL_TESTE=null;
