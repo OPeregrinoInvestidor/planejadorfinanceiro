@@ -985,7 +985,7 @@ body:has(#pinConv) .cs-dica{display:none!important}
     </div>
     <div class="in-plan" id="inPlan">
       <h2>Comece grátis</h2>
-      <p><b>Grátis, para sempre:</b> orçamento do mês e registro de gastos, com faturas, parcelas e contas fixas.</p>
+      <p><b>Grátis, para sempre:</b> orçamento do mês e registro de gastos, com faturas, parcelas e contas fixas.<span class="br-only"> Os artigos e a trilha do Peregrino Investidor também são grátis.</span></p>
       <p><b>Peregrino+:</b> todos os módulos<span id="inPreco"></span>.</p>
       <p class="in-teste">O primeiro mês do Peregrino+ é por nossa conta.</p>
       <p class="in-teste2">Acabou o mês, você escolhe: assina ou continua no Grátis. Nada é cobrado sozinho.</p>
@@ -2263,7 +2263,7 @@ function renderFim(){const el=$('#fimBan');if(!el)return;const n=cobrando()&&!PL
   const f=fimTeste(),d=f.toLocaleDateString(LG,{day:'numeric',month:'long'}),paga=!!PAGAMENTO[LOC.pais],pr=PRECOS[LOC.pais]||PRECOS.BR;
   $('#fimT').textContent=iso(f)===today()?T('Seu mês grátis acaba hoje'):n<=1?tl`Seu mês grátis acaba amanhã, ${d}`:tl`Seu mês grátis acaba em ${d}`;
   const nomes=[['investimentos','Investimentos'],['metas','Metas'],['dividas','Dívidas'],['reserva','Reserva'],['receber','Acertos']].filter(([k])=>MODULOS[k][0]==='plus').map(x=>T(x[1])).join(', ');
-  $('#fimP').textContent=tl`Orçamento e Gastos continuam grátis. ${nomes} e os outros módulos passam a ser do Peregrino+. Seus dados ficam guardados.`+(paga?' '+tl`Custa ${precoFmt(pr.mes)} por mês, e a cobrança só começa quando o mês grátis acabar.`:'');
+  $('#fimP').textContent=(BR?tl`Orçamento, Gastos e Conteúdo continuam grátis. ${nomes} e os outros módulos passam a ser do Peregrino+. Seus dados ficam guardados.`:tl`Orçamento e Gastos continuam grátis. ${nomes} e os outros módulos passam a ser do Peregrino+. Seus dados ficam guardados.`)+(paga?' '+tl`Custa ${precoFmt(pr.mes)} por mês, e a cobrança só começa quando o mês grátis acabar.`:'');
   $('#fimGo').textContent=T(paga?'Assinar o Peregrino+':'Ver os planos')}
 const fimEtapa=()=>iso(fimTeste())+(diasDeTeste()<=1?':1':':7');
 $('#fimX').onclick=()=>{S.perfil.fimT=fimEtapa();touched();$('#fimBan').hidden=true};
@@ -3452,7 +3452,7 @@ const COBRANCA_ATIVA=true;
 const MODULOS={
   orcamento:    ['gratis','Orçamento do mês'],
   gastos:       ['gratis','Registro de gastos por chat e voz'],
-  conteudo:     ['plus','Artigos e trilha do Peregrino Investidor'],
+  conteudo:     ['gratis','Artigos e trilha do Peregrino Investidor'],
   reserva:      ['plus','Reserva de emergência'],
   metas:        ['plus','Metas'],
   dividas:      ['plus','Controle de dívidas'],
@@ -3509,9 +3509,9 @@ async function carregarAssinatura(){
     ASS={uid:user.id,plano:ok?data.plano:'gratis',status:data&&data.status,periodo:data&&data.periodo,valor:data&&data.valor,ultimo:data&&data.ultimo_pagamento,proxima:data&&data.proxima_cobranca,valido:data&&data.valido_ate}}catch(e){ASS={uid:user.id,plano:'gratis',err:true}}
   marcarModulos();renderHome();const pg=(document.querySelector('[data-page].show')||{}).dataset;if(pg&&(pg.page==='bloqueado'||pg.page==='planos'||pg.page==='perfil'))route()}
 /* Menu do Grátis: quem está no Grátis, já sem o mês de teste, não vê no menu (nem nos cartões do Início) os módulos que não tem.
-   Os de VITRINE continuam no menu, com cadeado, e a aba Peregrino+ aparece no fim. Para um módulo voltar ao menu do Grátis, ponha o nome dele em VITRINE.
+   Aulas continua no menu, com cadeado, e a aba Peregrino+ aparece no fim. Para um módulo pago aparecer no menu do Grátis com cadeado, ponha o nome dele em VITRINE.
    Só vale depois de saber quem é a pessoa e o plano dela: se a consulta falhar, quem assina não perde as abas. */
-const VITRINE=['conteudo','aulas'];
+const VITRINE=[];
 const menuGratis=()=>cobrando()&&planoAtual()==='gratis'&&(!!PL_TESTE||(user?ASS.uid===user.id&&!ASS.err:gcAuth));
 const foraDoMenu=k=>menuGratis()&&!temRecurso(k)&&!VITRINE.includes(k);
 /* Mostra a página Planos e, no menu, esconde ou marca com cadeado o que a pessoa não tem. */
@@ -3817,7 +3817,7 @@ const PASSOS=[
   {t:()=>user?'Sua conta':'Entre ou crie sua conta',p:()=>user?'No Perfil você troca a foto, o nome e a senha e vê o seu plano. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.':'Você está usando sem conta, então os dados ficam só neste aparelho. Crie uma conta grátis para guardar tudo com segurança e usar no celular e no computador. Mais abaixo ficam o país e o idioma, o seu peregrino da trilha e as cores do app.',pg:'perfil',el:()=>$('[data-page=perfil] .box')},
   {t:'Planos e mês grátis',p:()=>{const d=diasDeTeste();if(assinante())return 'Você assina o '+nomeAss()+'. Aqui você vê o seu plano, a próxima cobrança e pode cancelar quando quiser.';
       if(d>0)return tl`Você está no mês grátis do Peregrino+, com todos os módulos liberados. Faltam ${d} dias. No fim, a conta volta sozinha para o Grátis, sem cobrança nenhuma.`;
-      return 'O Grátis tem orçamento e registro de gastos. O Peregrino+ libera todos os módulos, e no primeiro acesso você ganha 30 dias grátis, sem cartão de crédito.'},
+      return BR?'O Grátis tem orçamento, registro de gastos e o Conteúdo do Peregrino Investidor. O Peregrino+ libera todos os módulos, e no primeiro acesso você ganha 30 dias grátis, sem cartão de crédito.':'O Grátis tem orçamento e registro de gastos. O Peregrino+ libera todos os módulos, e no primeiro acesso você ganha 30 dias grátis, sem cartão de crédito.'},
     pg:'planos',el:()=>{const a=$('#plAtivo');return a&&!a.hidden?a:$('#plPlus')},se:()=>cobrando()},
   {t:'Pronto, é só começar',p:'Para rever, toque em “Ver o tutorial” no Início para assistir ao vídeo, ou no “?” ao lado dele para fazer este passo a passo de novo.',el:()=>$('#avBtn')}
 ];
